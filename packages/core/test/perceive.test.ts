@@ -91,6 +91,11 @@ describe("perceivePhoto", () => {
     expect(r.retake?.why).toContain("manufacturer unreadable");
   });
 
+  test("433 V is a plausible voltage", () => {
+    expect(validateField("voltage", "433")).toBe(true);
+    expect(validateField("voltage", "433/250")).toBe(true);
+  });
+
   test("dual voltages must agree on every number", async () => {
     const r = await run(
       { model: "C2000D6", voltage: "415/240" },
