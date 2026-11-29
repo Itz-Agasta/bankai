@@ -1,0 +1,16 @@
+Image 1 is a real phone photo of an equipment rating label. Use it only as the reference for camera, lighting and everyday photo quality, not for layout or text.
+
+Scene: an outdoor diesel generator yard at a data center construction site in Navi Mumbai, overcast daylight.
+Subject: a riveted brushed-aluminium rating nameplate on the green sheet-metal canopy door of a Cummins diesel generator set.
+Details: photorealistic handheld iPhone photo, taken straight on from arm's length, slightly off-centre, light dust and a few scratches on the plate, realistic paint texture around it, mild sensor noise, ordinary everyday snapshot, quality high.
+EXACT TEXT, engraved black, each line rendered exactly once, in this order, and no other words anywhere:
+"CUMMINS INDIA LIMITED"
+"DIESEL GENERATING SET"
+"MODEL  C1250D5P"
+"SERIAL NO.  KJ25-104471" (K, J, 2, 5, dash, 1, 0, 4, 4, 7, 1)
+"RATING  1250 kVA / 1000 kWe  PRIME"
+"VOLTAGE  415 V"
+"PHASE  3"
+"FREQUENCY  50 Hz"
+"POWER FACTOR  0.8"
+Constraints: no people, no hands, no other labels or logos.
