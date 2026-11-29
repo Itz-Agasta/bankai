@@ -96,7 +96,7 @@ A missing `decisions.json` or `actions.json` means no rows. `tag`, `activity`, `
 
 ## Photos
 
-`eval/photos/`, JPEG or PNG only. No people, no faces, no screens with names. Run `just strip-exif eval/photos` before every commit; it rewrites only photos that still carry EXIF, XMP or IPTC. CI fails on any photo with that metadata. Name files `<tag or unit>-<view>.<jpg|jpeg|png>`, lower case, for example `gen-3-plate-front.jpg`. The prefix sets the tier the report scores a photo under: `syn-gpt-` and `syn-nb-` for generated images (gpt-image-2, Nano Banana 2), `prop-` for a photographed print, anything else is a real photo.
+`eval/photos/`, JPEG or PNG only. No people, no faces, no screens with names. Run `just strip-exif eval/photos` before every commit; it rewrites only photos that still carry EXIF, XMP or IPTC. CI fails on any photo with that metadata. Name files `<tag or unit>-<view>.<jpg|jpeg|png>`, lower case, for example `gen-3-plate-front.jpg`. The prefix sets the tier the report scores a photo under: `syn-` for a generated image (`syn-gpt-` names gpt-image-2 and `syn-nb-` Nano Banana 2 as the generator, any other `syn-` name reports generator `unknown`), `prop-` for a photographed print, anything else is a real photo.
 
 ## Photo labels
 

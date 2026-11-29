@@ -50,7 +50,7 @@ export function renderReport(r: EvalResult, meta: { set?: string; at?: string } 
       ? [
           "## Wrong cases",
           "",
-          "A case is right only when status, unit and the set of failing checks all match.",
+          "A case is right only when status, unit and the set of failing checks all match, plus the candidate list when the scenario gives one.",
           "",
           ...wrong.map(
             (c) =>

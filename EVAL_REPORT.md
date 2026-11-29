@@ -47,7 +47,7 @@ Still the hand-set 0.7. `eval/calibrate.py` found no threshold with (wrong + 1) 
 
 ## Wrong cases
 
-A case is right only when status, unit and the set of failing checks all match.
+A case is right only when status, unit and the set of failing checks all match, plus the candidate list when the scenario gives one.
 
 - `s009-esb-a-yard-1`: expected confirmed ESB-A (no failing checks), got needs_human ESB-A (no failing checks)
 - `s016-pdu-e-hall-2`: expected flagged PDU-E (location), got flagged PDU-E (substitution, location)

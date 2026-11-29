@@ -139,7 +139,7 @@ Split labelled data three ways:
 - Selective accuracy vs coverage (of cases answered, how often right; how many handed to a human)
 - Fabrication rate (must be 0)
 - Cost and latency per run
-- Every number per tier (real, synthetic by generator, props)
+- A By tier table with verdict, selective, coverage and field accuracy per split, tier and generator
 
 ## Rules that never bend
 
