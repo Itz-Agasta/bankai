@@ -1,7 +1,7 @@
 {
   "id": "s059-skagit-gorge21",
   "project": "alpha",
-  "photos": ["skagit-gorge21-plate.jpg", "skagit-gorge21-whole.jpg"],
+  "photos": ["skagit-gorge21-plate.jpg"],
   "location": "PAD-E",
   "expected": {
     "status": "needs_human",
