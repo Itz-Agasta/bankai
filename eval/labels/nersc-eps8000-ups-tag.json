@@ -5,5 +5,6 @@
     "tag": "UPS"
   },
   "hard": false,
-  "people_checked": true
+  "people_checked": true,
+  "split": "test"
 }

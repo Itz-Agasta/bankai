@@ -6,5 +6,6 @@
     "tag": "UPS A"
   },
   "hard": true,
-  "people_checked": true
+  "people_checked": true,
+  "split": "calibration"
 }

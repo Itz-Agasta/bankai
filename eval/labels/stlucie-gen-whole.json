@@ -3,5 +3,6 @@
   "equipment_type": "generator",
   "fields": {},
   "hard": false,
-  "people_checked": true
+  "people_checked": true,
+  "split": "test"
 }

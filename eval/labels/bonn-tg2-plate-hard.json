@@ -11,5 +11,6 @@
     "frequency": "60"
   },
   "hard": true,
-  "people_checked": true
+  "people_checked": true,
+  "split": "calibration"
 }

@@ -1,0 +1,11 @@
+{
+  "photo": "nersc-crac7-plate-hard.jpg",
+  "equipment_type": "crah",
+  "fields": {
+    "manufacturer": "unreadable",
+    "tag": "CRAC-7"
+  },
+  "hard": true,
+  "people_checked": true,
+  "split": "calibration"
+}

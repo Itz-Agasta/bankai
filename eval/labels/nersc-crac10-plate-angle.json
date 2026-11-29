@@ -1,0 +1,11 @@
+{
+  "photo": "nersc-crac10-plate-angle.jpg",
+  "equipment_type": "crah",
+  "fields": {
+    "manufacturer": "Stulz",
+    "tag": "CRAC-10"
+  },
+  "hard": false,
+  "people_checked": true,
+  "split": "test"
+}

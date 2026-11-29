@@ -1,0 +1,12 @@
+{
+  "photo": "nersc-ats-edpa-plate-angle.jpg",
+  "equipment_type": "ats",
+  "fields": {
+    "manufacturer": "Zenith Controls",
+    "model": "Entelli-Switch 250",
+    "tag": "ATS EDPA"
+  },
+  "hard": false,
+  "people_checked": true,
+  "split": "test"
+}

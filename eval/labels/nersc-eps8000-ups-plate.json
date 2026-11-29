@@ -6,5 +6,6 @@
     "model": "EPS 8000A"
   },
   "hard": false,
-  "people_checked": true
+  "people_checked": true,
+  "split": "test"
 }

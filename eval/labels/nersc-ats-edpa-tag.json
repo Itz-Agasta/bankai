@@ -1,0 +1,10 @@
+{
+  "photo": "nersc-ats-edpa-tag.jpg",
+  "equipment_type": "ats",
+  "fields": {
+    "tag": "ATS EDPA"
+  },
+  "hard": false,
+  "people_checked": true,
+  "split": "test"
+}

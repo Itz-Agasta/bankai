@@ -7,5 +7,6 @@
     "phase": "3"
   },
   "hard": false,
-  "people_checked": true
+  "people_checked": true,
+  "split": "calibration"
 }

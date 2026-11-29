@@ -5,5 +5,6 @@
     "model": "CJ 300 D5P"
   },
   "hard": false,
-  "people_checked": true
+  "people_checked": true,
+  "split": "calibration"
 }

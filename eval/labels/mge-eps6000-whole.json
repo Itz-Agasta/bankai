@@ -3,5 +3,6 @@
   "equipment_type": "ups",
   "fields": {},
   "hard": false,
-  "people_checked": true
+  "people_checked": true,
+  "split": "calibration"
 }
