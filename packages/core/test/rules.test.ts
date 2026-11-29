@@ -153,6 +153,13 @@ describe("substitution", () => {
     expect(check).toMatchObject({ result: "pass", reason: "matches_po" });
   });
 
+  test("a maker name with a company suffix is the same maker", () => {
+    const check = run({ fields: { manufacturer: "CUMMINS INDIA LIMITED", model: "C2000D6" } })(
+      "substitution",
+    );
+    expect(check).toMatchObject({ result: "pass", reason: "matches_po" });
+  });
+
   test("the ordered model under another maker name needs a human", () => {
     const check = run({ fields: { manufacturer: "GE SYSTEMS", model: "C2000D6" } })("substitution");
     expect(check.result).toBe("unknown");
@@ -163,7 +170,7 @@ describe("substitution", () => {
   test("a model with an extra digit or numbered token is a different model", () => {
     for (const model of ["C2000D6P", "C2000D6 500"]) {
       const check = run({ fields: { manufacturer: "Cummins", model } })("substitution");
-      expect(check.reason).not.toBe("matches_po");
+      expect(check.result).toBe("fail");
     }
   });
 

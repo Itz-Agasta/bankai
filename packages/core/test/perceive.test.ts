@@ -187,7 +187,9 @@ describe("tags", () => {
     expect(maker?.value).toBe("Zenith Controls");
     expect(maker?.evidence).toEqual({ kind: "photo_region", ref: "plate.jpg#full" });
     expect(r.observations.some((o) => o.field === "model")).toBe(true);
-    expect(tracer.events().map((e) => e.step)).toContain("read.checker");
+    const steps = tracer.events().map((e) => e.step);
+    expect(steps).toContain("read.primary");
+    expect(steps).toContain("read.checker");
   });
 
   test("only blank tags and no plate is no nameplate", async () => {
