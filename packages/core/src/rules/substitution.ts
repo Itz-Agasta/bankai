@@ -4,6 +4,18 @@ import { check, observed, type Rule } from "./context";
 
 const same = (a: string, b: string) => normalizeModel(a) === normalizeModel(b);
 
+/** Plates often print a description after the model ("GEAFOL CAST-RESIN TRANSFORMER"); words without digits never change the model. */
+function sameModel(read: string, ordered: string): boolean {
+  if (same(read, ordered)) return true;
+  const words = read.trim().split(/\s+/);
+  return words.some(
+    (_, k) =>
+      k > 0 &&
+      same(words.slice(0, k).join(" "), ordered) &&
+      words.slice(k).every((w) => !/\d/.test(w)),
+  );
+}
+
 export const substitution: Rule = (ctx) => {
   const tag = ctx.tag!;
   const po = ctx.project.poByTag.get(tag);
@@ -13,7 +25,7 @@ export const substitution: Rule = (ctx) => {
   if (!model) return check("substitution", "unknown", "no_model_read");
 
   const matches = (m: { manufacturer: string; model: string }) =>
-    same(model.value, m.model) && (!maker || same(maker.value, m.manufacturer));
+    sameModel(model.value, m.model) && (!maker || same(maker.value, m.manufacturer));
   const seen = [model.evidence, ...(maker ? [maker.evidence] : [])];
   if (matches(po)) return check("substitution", "pass", "matches_po", [cite.poLine(po), ...seen]);
 
