@@ -2,6 +2,7 @@ import type { Field, Scenario, Verdict } from "@bankai/schemas";
 import type { Project } from "../project/types";
 import { normalizeModel, normalizeTag } from "../link/normalize";
 import { firstNumber, numbersIn } from "../readings";
+import { decideStatus } from "../verify/status";
 import type { CaseResult, EvalGroup, EvalResult, FieldResult } from "./types";
 
 const RATINGS = new Set<Field>(["voltage", "kva", "kw", "phase", "frequency"]);
@@ -17,6 +18,11 @@ export function caseCorrect(expected: Scenario["expected"], v: Verdict): boolean
     sameSet(failing, expected.failing_checks) &&
     (expected.candidates === undefined || sameSet(v.candidates, expected.candidates))
   );
+}
+
+/** Would the verdict be right had confidence cleared the threshold? Calibration fits on this. */
+export function correctIfAnswered(expected: Scenario["expected"], v: Verdict): boolean {
+  return caseCorrect(expected, { ...v, status: decideStatus(v.checks, 1, 0) });
 }
 
 /** An answered case naming a unit the project does not have, or any unit for a not-in-project scenario. */

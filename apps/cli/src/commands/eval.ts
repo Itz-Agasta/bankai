@@ -49,6 +49,7 @@ export async function evalCommand(opts: EvalOptions): Promise<number> {
         id: c.id,
         kind: c.kind,
         correct: c.correct,
+        correct_if_answered: c.correctIfAnswered,
         fabricated: c.fabricated,
         split: c.split,
         tier: c.tier,

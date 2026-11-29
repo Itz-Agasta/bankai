@@ -12,6 +12,7 @@ export interface CaseResult {
   expected: Scenario["expected"];
   actual: Verdict;
   correct: boolean;
+  correctIfAnswered: boolean;
   fabricated: boolean;
   split: Split;
   tier: Tier;

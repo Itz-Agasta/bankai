@@ -1,9 +1,9 @@
 # Bankai eval report
 
-Set: `eval` | 65 scenarios, 466 labelled fields | nameplate crop | 2026-11-29T12:59:31.957Z
+Set: `eval` | 65 scenarios, 466 labelled fields | nameplate crop | 2026-11-29T16:08:30.886Z
 Models: gemini-3.8-flash, openai/gpt-6.1-terra
 
-Headline numbers: held-out (test) split only. Fabrication counts every split.
+Headline numbers: held-out (test) split only, all tiers pooled; the `real` rows under By tier show real photos alone. Fabrication counts every split.
 
 | Metric | Value |
 |---|---|
@@ -12,8 +12,10 @@ Headline numbers: held-out (test) split only. Fabrication counts every split.
 | Coverage (not handed to a human) | 67.6% |
 | Field accuracy | 77.2% |
 | Fabricated records | 0 |
-| Cost, whole run | $0.3495 (first live run; this report was re-scored from the answer cache after two label fixes) |
+| Cost, whole run | $0.3495 (first live run) |
 | Mean latency per case | 2.6 s (first live run) |
+
+Re-scored from the answer cache after label fixes made once the first live run was in. Each label was changed to what its photo shows: `nersc-esb-whole` (tag and maker are legible), `mge-pdu-e-plate` and `mge-pdu-e-plate-hard`, and `nersc-pdu2-plate-angle` (tag, voltage and phase are legible). Commits `be33156` and the PR #25 review fix.
 
 ## Abstention threshold
 
@@ -23,7 +25,7 @@ Still the hand-set 0.7. `eval/calibrate.py` found no threshold with (wrong + 1) 
 
 | Split | Tier | Generator | Cases | Verdict | Selective | Coverage | Fields | Field accuracy |
 |---|---|---|---|---|---|---|---|---|
-| calibration | real | - | 12 | 75.0% | n/a | 0.0% | 84 | 61.9% |
+| calibration | real | - | 12 | 75.0% | n/a | 0.0% | 84 | 60.7% |
 | calibration | synthetic | gpt-image-2 | 14 | 100.0% | 100.0% | 100.0% | 86 | 90.7% |
 | calibration | synthetic | nano-banana-2 | 5 | 60.0% | 60.0% | 100.0% | 46 | 87.0% |
 | test | real | - | 14 | 64.3% | 75.0% | 28.6% | 106 | 65.1% |
@@ -45,16 +47,18 @@ Still the hand-set 0.7. `eval/calibrate.py` found no threshold with (wrong + 1) 
 
 ## Wrong cases
 
-- `s009-esb-a-yard-1`: expected confirmed ESB-A, got needs_human ESB-A (no failing checks)
-- `s016-pdu-e-hall-2`: expected flagged PDU-E, got flagged PDU-E (substitution, location)
-- `s021-ats-ui-a-rm-2`: expected flagged ATS-UI-A, got needs_human ATS-UI-A (location, revision)
-- `s022-ats-ui-a-rm-2-angle`: expected flagged ATS-UI-A, got needs_human ATS-UI-A (location, revision)
-- `s025-tx1-yard-4`: expected flagged TX-1, got needs_human - (no failing checks)
-- `s026-gen5-433v`: expected flagged GEN-5, got confirmed GEN-5 (no failing checks)
-- `s027-gen5-433v-angle`: expected flagged GEN-5, got confirmed GEN-5 (no failing checks)
-- `s028-gen5-433v-tag`: expected flagged GEN-5, got confirmed GEN-5 (no failing checks)
-- `s029-tx4-2000kva`: expected flagged TX-4, got flagged TX-4 (spec, substitution)
-- `s031-tx4-2000kva-tag`: expected flagged TX-4, got flagged TX-4 (spec, substitution)
-- `s047-ats-edpa-zenith`: expected flagged ATS-EDPA, got needs_human ATS-EDPA (no failing checks)
-- `s048-ats-edpa-zenith-angle`: expected flagged ATS-EDPA, got needs_human ATS-EDPA (no failing checks)
-- `s049-ats-edpa-zenith-tag`: expected flagged ATS-EDPA, got needs_human ATS-EDPA (no failing checks)
+A case is right only when status, unit and the set of failing checks all match.
+
+- `s009-esb-a-yard-1`: expected confirmed ESB-A (no failing checks), got needs_human ESB-A (no failing checks)
+- `s016-pdu-e-hall-2`: expected flagged PDU-E (location), got flagged PDU-E (substitution, location)
+- `s021-ats-ui-a-rm-2`: expected flagged ATS-UI-A (location, revision), got needs_human ATS-UI-A (location, revision)
+- `s022-ats-ui-a-rm-2-angle`: expected flagged ATS-UI-A (location, revision), got needs_human ATS-UI-A (location, revision)
+- `s025-tx1-yard-4`: expected flagged TX-1 (location, revision), got needs_human - (no failing checks)
+- `s026-gen5-433v`: expected flagged GEN-5 (spec), got confirmed GEN-5 (no failing checks)
+- `s027-gen5-433v-angle`: expected flagged GEN-5 (spec), got confirmed GEN-5 (no failing checks)
+- `s028-gen5-433v-tag`: expected flagged GEN-5 (spec), got confirmed GEN-5 (no failing checks)
+- `s029-tx4-2000kva`: expected flagged TX-4 (spec), got flagged TX-4 (spec, substitution)
+- `s031-tx4-2000kva-tag`: expected flagged TX-4 (spec), got flagged TX-4 (spec, substitution)
+- `s047-ats-edpa-zenith`: expected flagged ATS-EDPA (substitution), got needs_human ATS-EDPA (no failing checks)
+- `s048-ats-edpa-zenith-angle`: expected flagged ATS-EDPA (substitution), got needs_human ATS-EDPA (no failing checks)
+- `s049-ats-edpa-zenith-tag`: expected flagged ATS-EDPA (substitution), got needs_human ATS-EDPA (no failing checks)

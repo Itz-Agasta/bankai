@@ -1,4 +1,4 @@
-export { caseCorrect, caseFabricated, fieldMatches, summarize } from "./metrics";
+export { caseCorrect, caseFabricated, correctIfAnswered, fieldMatches, summarize } from "./metrics";
 export { renderReport } from "./report";
 export { fakeModelsFor, runEval } from "./run";
 export type { CaseResult, EvalGroup, EvalResult, FieldResult, ModelsFor } from "./types";

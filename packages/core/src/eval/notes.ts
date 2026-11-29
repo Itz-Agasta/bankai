@@ -38,7 +38,8 @@ export interface NotesResult {
 
 const ratio = (n: number, d: number) => (d === 0 ? null : n / d);
 const refOf = (c: Claim, kind: string) => c.links.find((l) => l.kind === kind)?.ref;
-const tagOf = (c: Claim) => refOf(c, "equipment_schedule_row")?.split("#")[1];
+// Tags can hold "#" themselves (PDU-#2), so cut at the first one only.
+const tagOf = (c: Claim) => refOf(c, "equipment_schedule_row")?.replace(/^[^#]*#/, "");
 /** Claim and update share their content key: clm_<note>_<key> and upd_<note>_<key>. */
 const updateOf = (c: Claim, us: ProposedUpdate[]) =>
   us.find((u) => u.id.split("_").at(-1) === c.id.split("_").at(-1));

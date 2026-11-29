@@ -3,10 +3,11 @@
 usage: python3 eval/calibrate.py eval/out/results.jsonl [packages/core/calibrator.json]
 
 A case Bankai linked to a unit is "answered" at threshold t when its confidence is at least t.
-Each case is re-scored as if answered (status from its own checks), so the threshold the run
-used does not hide what a lower one would have said. The fitted t is the lowest one whose
-answered cases satisfy (wrong + 1) / (answered + 1) <= 0.05, a conservative bound that holds
-only while test inputs resemble the calibration set.
+Each case is scored as if answered (`correct_if_answered`, written by `bankai eval`), so the
+threshold the run used does not hide what a lower one would have said. The fitted t is the
+lowest one whose answered cases satisfy (wrong + 1) / (answered + 1) <= 0.05. That is a
+conformal-style estimate aimed at the 5% target, valid only while test inputs resemble the
+calibration set. It is not a high-probability bound on the error rate.
 """
 
 import json
@@ -16,25 +17,12 @@ from datetime import date
 RISK = 0.05
 
 
-def answered_correct(row: dict) -> bool:
-    exp, act = row["expected"], row["actual"]
-    failing = sorted(c["name"] for c in act["checks"] if c["result"] == "fail")
-    status = "flagged" if failing else "confirmed"
-    cands = exp.get("candidates")
-    return (
-        status == exp["status"]
-        and act["subject_tag"] == exp["subject_tag"]
-        and failing == sorted(exp["failing_checks"])
-        and (cands is None or sorted(act["candidates"]) == sorted(cands))
-    )
-
-
 def fit(rows: list[dict]) -> tuple[float | None, int, int]:
-    """Lowest threshold meeting the bound, with its answered and wrong counts."""
+    """Lowest threshold meeting the target, with its answered and wrong counts."""
     linked = [r for r in rows if r["actual"]["subject_tag"] is not None]
     for t in sorted({r["actual"]["confidence"] for r in linked}):
         answered = [r for r in linked if r["actual"]["confidence"] >= t]
-        wrong = sum(not answered_correct(r) for r in answered)
+        wrong = sum(not r["correct_if_answered"] for r in answered)
         if (wrong + 1) / (len(answered) + 1) <= RISK:
             return t, len(answered), wrong
     return None, 0, 0
@@ -52,7 +40,7 @@ def main() -> None:
     json.dump(
         {
             "threshold": t,
-            "source": f"eval/calibrate.py on {len(cal)} calibration cases ({n} answered, {wrong} wrong), {date.today()}",
+            "source": f"eval/calibrate.py, target risk {RISK} on {len(cal)} calibration cases ({n} answered, {wrong} wrong), {date.today()}",
         },
         open(out, "w"),
         indent=2,

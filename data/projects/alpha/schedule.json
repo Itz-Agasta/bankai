@@ -76,7 +76,7 @@
     "duration_days": 3,
     "duration_low_days": 2,
     "duration_high_days": 6,
-    "predecessors": ["A30", "A60"],
+    "predecessors": ["A30", "A40", "A60"],
     "milestone": false
   },
   {
@@ -111,8 +111,18 @@
   },
   {
     "id": "B30",
-    "name": "Set CRAC-7 and CRAC-10",
+    "name": "Set CRAC-7",
     "tag": "CRAC-7",
+    "duration_days": 2,
+    "duration_low_days": 1,
+    "duration_high_days": 3,
+    "predecessors": [],
+    "milestone": false
+  },
+  {
+    "id": "B31",
+    "name": "Set CRAC-10",
+    "tag": "CRAC-10",
     "duration_days": 2,
     "duration_low_days": 1,
     "duration_high_days": 3,
@@ -126,7 +136,7 @@
     "duration_days": 4,
     "duration_low_days": 3,
     "duration_high_days": 7,
-    "predecessors": ["B20", "B30"],
+    "predecessors": ["B20", "B30", "B31"],
     "milestone": false
   },
   {
@@ -176,7 +186,7 @@
     "duration_days": 0,
     "duration_low_days": 0,
     "duration_high_days": 0,
-    "predecessors": ["C30", "A90"],
+    "predecessors": ["C30", "A90", "B50"],
     "milestone": true
   }
 ]

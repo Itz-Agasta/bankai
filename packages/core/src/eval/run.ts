@@ -9,7 +9,7 @@ import { perceivePhoto } from "../perceive";
 import { loadProject } from "../project/load";
 import type { Project } from "../project/types";
 import { verifyEquipment } from "../verify";
-import { caseCorrect, caseFabricated, fieldMatches, summarize } from "./metrics";
+import { caseCorrect, caseFabricated, correctIfAnswered, fieldMatches, summarize } from "./metrics";
 import { runNotes, type NoteModelsFor } from "./notes";
 import { caseGenerator, caseTier } from "./tier";
 import type { CaseResult, EvalResult, FieldResult, ModelsFor } from "./types";
@@ -78,6 +78,7 @@ export async function runEval(opts: {
       expected: s.expected,
       actual,
       correct: caseCorrect(s.expected, actual),
+      correctIfAnswered: correctIfAnswered(s.expected, actual),
       fabricated: caseFabricated(s, actual, p),
       split: s.split,
       tier: caseTier(s.photos),
