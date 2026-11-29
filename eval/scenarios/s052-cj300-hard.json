@@ -1,0 +1,13 @@
+{
+  "id": "s052-cj300-hard",
+  "project": "alpha",
+  "photos": ["cummins-cj300-gen-plate-hard.jpg"],
+  "location": "GEN-YARD-3",
+  "expected": {
+    "status": "needs_human",
+    "subject_tag": null,
+    "failing_checks": []
+  },
+  "kind": "unreadable",
+  "split": "calibration"
+}

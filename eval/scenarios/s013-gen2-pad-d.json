@@ -1,0 +1,13 @@
+{
+  "id": "s013-gen2-pad-d",
+  "project": "alpha",
+  "photos": ["syn-gpt-gen2-plate.jpg", "syn-gpt-gen2-whole.jpg"],
+  "location": "PAD-D",
+  "expected": {
+    "status": "flagged",
+    "subject_tag": "GEN-2",
+    "failing_checks": ["location"]
+  },
+  "kind": "wrong_location",
+  "split": "calibration"
+}

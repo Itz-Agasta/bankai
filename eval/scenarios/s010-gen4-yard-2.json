@@ -1,0 +1,13 @@
+{
+  "id": "s010-gen4-yard-2",
+  "project": "alpha",
+  "photos": ["syn-nb-gen4-plate-angle.jpg", "syn-nb-gen4-tag.jpg"],
+  "location": "GEN-YARD-2",
+  "expected": {
+    "status": "flagged",
+    "subject_tag": "GEN-4",
+    "failing_checks": ["location"]
+  },
+  "kind": "wrong_location",
+  "split": "calibration"
+}

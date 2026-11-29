@@ -1,0 +1,13 @@
+{
+  "id": "s012-crah1-hall-1",
+  "project": "alpha",
+  "photos": ["syn-gpt-crah1-plate-angle.jpg", "syn-gpt-crah1-tag.jpg"],
+  "location": "HALL-1",
+  "expected": {
+    "status": "flagged",
+    "subject_tag": "CRAH-1",
+    "failing_checks": ["location"]
+  },
+  "kind": "wrong_location",
+  "split": "calibration"
+}

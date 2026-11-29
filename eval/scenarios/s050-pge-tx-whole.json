@@ -1,0 +1,13 @@
+{
+  "id": "s050-pge-tx-whole",
+  "project": "alpha",
+  "photos": ["nersc-pge-tx-whole.jpg"],
+  "location": "TX-YARD-2",
+  "expected": {
+    "status": "needs_human",
+    "subject_tag": null,
+    "failing_checks": []
+  },
+  "kind": "unreadable",
+  "split": "test"
+}

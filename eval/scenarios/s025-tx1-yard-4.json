@@ -1,0 +1,13 @@
+{
+  "id": "s025-tx1-yard-4",
+  "project": "alpha",
+  "photos": ["cast-resin-tx-plate-angle.jpg"],
+  "location": "TX-YARD-4",
+  "expected": {
+    "status": "flagged",
+    "subject_tag": "TX-1",
+    "failing_checks": ["location", "revision"]
+  },
+  "kind": "superseded_revision",
+  "split": "test"
+}

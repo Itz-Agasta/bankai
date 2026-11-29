@@ -1,0 +1,13 @@
+{
+  "id": "s020-gen1-pad-a-tag",
+  "project": "alpha",
+  "photos": ["syn-gpt-gen1-plate.jpg", "syn-gpt-gen1-tag.jpg"],
+  "location": "PAD-A",
+  "expected": {
+    "status": "flagged",
+    "subject_tag": "GEN-1",
+    "failing_checks": ["location", "revision", "schedule_impact"]
+  },
+  "kind": "superseded_revision",
+  "split": "test"
+}

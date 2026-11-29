@@ -1,0 +1,14 @@
+{
+  "id": "s037-gen2-no-controls-hard",
+  "project": "alpha",
+  "photos": ["syn-gpt-gen2-plate-hard.jpg", "syn-gpt-gen2-whole.jpg"],
+  "location": "PAD-C",
+  "expected": {
+    "status": "flagged",
+    "subject_tag": "GEN-2",
+    "failing_checks": ["completeness"]
+  },
+  "kind": "partial_shipment",
+  "split": "calibration",
+  "observed_components": ["generator", "day tank"]
+}
