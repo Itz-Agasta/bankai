@@ -1,0 +1,15 @@
+{
+  "photo": "syn-gpt-crah1-plate-hard.jpg",
+  "equipment_type": "crah",
+  "fields": {
+    "manufacturer": "Vertiv",
+    "model": "PX040DA1",
+    "serial": "unreadable",
+    "voltage": "415",
+    "phase": "3",
+    "frequency": "50"
+  },
+  "hard": true,
+  "people_checked": true,
+  "split": "calibration"
+}

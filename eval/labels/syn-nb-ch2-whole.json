@@ -1,0 +1,10 @@
+{
+  "photo": "syn-nb-ch2-whole.jpg",
+  "equipment_type": "chiller",
+  "fields": {
+    "tag": "CH-2"
+  },
+  "hard": false,
+  "people_checked": true,
+  "split": "test"
+}

@@ -1,0 +1,16 @@
+Image 1 is a real phone photo of equipment on a site. Use it only as the reference for camera, lighting and everyday photo quality, not for layout, objects or text.
+
+Scene: a data center construction site in Navi Mumbai.
+Subject: a riveted brushed-aluminium rating nameplate on the cream sheet-metal canopy of a Kirloskar diesel generator set.
+Details: Photorealistic handheld iPhone photo, ordinary everyday snapshot, slightly off-centre, mild sensor noise, natural colours, quality high. Taken straight on from arm's length. Light dust and wear on the plate.
+EXACT TEXT, each line rendered exactly once, in this order, and no other words anywhere:
+"KIRLOSKAR OIL ENGINES LTD"
+"DIESEL GENERATING SET"
+"MODEL  KG1-500WS"
+"SERIAL NO.  KOEL-25-07713" (K, O, E, L, -, 2, 5, -, 0, 7, 7, 1, 3)
+"RATING  500 kVA / 400 kW"
+"VOLTAGE  415 V"
+"PHASE  3"
+"FREQUENCY  50 Hz"
+"POWER FACTOR  0.8"
+Constraints: no people, no hands, no other readable text, labels or logos anywhere.

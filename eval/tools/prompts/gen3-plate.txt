@@ -1,0 +1,16 @@
+Image 1 is a real phone photo of equipment on a site. Use it only as the reference for camera, lighting and everyday photo quality, not for layout, objects or text.
+
+Scene: a data center construction site in Navi Mumbai.
+Subject: a black anodised rating nameplate with white engraved text on the yellow enclosure of a Caterpillar diesel generator set.
+Details: Photorealistic handheld iPhone photo, ordinary everyday snapshot, slightly off-centre, mild sensor noise, natural colours, quality high. Taken straight on from arm's length. Light dust and wear on the plate.
+EXACT TEXT, each line rendered exactly once, in this order, and no other words anywhere:
+"CATERPILLAR"
+"GENERATOR SET"
+"MODEL  3512B"
+"SERIAL NO.  CAT0X3512PJN04218" (C, A, T, 0, X, 3, 5, 1, 2, P, J, N, 0, 4, 2, 1, 8)
+"PRIME RATING  1500 kVA / 1200 kW"
+"VOLTAGE  415 V"
+"PHASE  3"
+"FREQUENCY  50 Hz"
+"POWER FACTOR  0.8"
+Constraints: no people, no hands, no other readable text, labels or logos anywhere.

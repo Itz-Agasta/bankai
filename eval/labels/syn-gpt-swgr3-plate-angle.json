@@ -1,0 +1,15 @@
+{
+  "photo": "syn-gpt-swgr3-plate-angle.jpg",
+  "equipment_type": "switchgear",
+  "fields": {
+    "manufacturer": "Schneider Electric",
+    "model": "MTZ2 40H1",
+    "serial": "M25-0617733",
+    "voltage": "415",
+    "phase": "3",
+    "frequency": "50"
+  },
+  "hard": false,
+  "people_checked": true,
+  "split": "calibration"
+}

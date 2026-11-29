@@ -1,16 +1,16 @@
 tag,type,location,manufacturer,model,voltage,kva,kw,phase,frequency,drawing,revision
-GEN-1,generator,PAD-B,Cummins,C1250D5P,415,1250,1000,3,50,E-201,C
-GEN-2,generator,PAD-C,Cummins,C1010D5P,415,1010,808,3,50,E-201,C
-GEN-3,generator,PAD-D,Cummins,C1250D5P,415,1250,1000,3,50,E-201,C
-GEN-4,generator,GEN-YARD-1,Kirloskar,KG1-500WS,415,500,400,3,50,E-202,B
-GEN-5,generator,GEN-YARD-2,Kirloskar,KG1-500WS,415,500,400,3,50,E-202,B
+GEN-1,generator,PAD-B,Cummins India Limited,C1250D5P,415,1250,1000,3,50,E-201,C
+GEN-2,generator,PAD-C,Cummins India Limited,C1010D5P,415,1010,808,3,50,E-201,C
+GEN-3,generator,PAD-D,Cummins India Limited,C1250D5P,415,1250,1000,3,50,E-201,C
+GEN-4,generator,GEN-YARD-1,Kirloskar Oil Engines Ltd,KG1-500WS,415,500,400,3,50,E-202,B
+GEN-5,generator,GEN-YARD-2,Kirloskar Oil Engines Ltd,KG1-500WS,415,500,400,3,50,E-202,B
 UPS-3,ups,UPS-RM-B,Vertiv,Liebert EXL S1,415,800,800,3,50,E-401,B
-CH-1,chiller,CHILLER-YARD-1,Trane,CenTraVac CVHF,415,,,3,50,M-101,A
-CH-2,chiller,CHILLER-YARD-2,Carrier,AquaForce 30XA,415,,,3,50,M-101,A
-TX-3,transformer,TX-YARD-3,ABB,Oil-immersed 2500 kVA,11000/433,2500,,3,50,E-101,B
-TX-4,transformer,TX-YARD-4,Siemens,GEAFOL 2000 kVA,11000/433,2000,,3,50,E-101,B
-CRAH-1,crah,HALL-3,Vertiv,Liebert PDX,415,,,3,50,M-301,B
-SWGR-3,switchgear,SWGR-RM-3,Schneider Electric,Masterpact MTZ2,415,,,3,50,E-301,A
+CH-1,chiller,CHILLER-YARD-1,Trane,CVHF1067,415,,,3,50,M-101,A
+CH-2,chiller,CHILLER-YARD-2,Carrier,30XA-1002,415,,,3,50,M-101,A
+TX-3,transformer,TX-YARD-3,ABB,Oil Immersed Transformer,11000/433,2500,,3,50,E-101,B
+TX-4,transformer,TX-YARD-4,Siemens,GEAFOL,11000/433,2000,,3,50,E-101,B
+CRAH-1,crah,HALL-3,Vertiv,PX040DA1,415,,,3,50,M-301,B
+SWGR-3,switchgear,SWGR-RM-3,Schneider Electric,MTZ2 40H1,415,,,3,50,E-301,A
 UPS-A,ups,UPS-RM-A,MGE,EPS 6000,480,500,,3,60,E-401,B
 UPS-2,ups,UPS-RM-A,MGE,EPS 8000A,480,750,,3,60,E-401,B
 PDU-E,pdu,HALL-1,MGE,PM126-42-075,480,125,,3,60,E-401,B
@@ -25,18 +25,18 @@ CPE:EX12,switchgear,SWGR-RM-2,S&C,4.16 kV Metal-Enclosed,4160,,,3,60,E-301,A
 TX-1,transformer,TX-YARD-1,Trafo-Union,TG 5644 D,20000/400,400,,3,50,E-101,B
 TX-2,transformer,TX-YARD-2,PG&E,Pad-mount 1500 kVA,12000/480,1500,,3,60,E-101,B
 GEN-6,generator,GEN-YARD-3,Cummins,CJ 300 D5P,415,300,240,3,50,E-202,B
-GEN-7,generator,PAD-E,Cummins,C1250D5P,415,1250,1000,3,50,E-201,C
+GEN-7,generator,PAD-E,Cummins India Limited,C1250D5P,415,1250,1000,3,50,E-201,C
 UPS-4,ups,UPS-RM-B,Eaton,9395P,415,600,600,3,50,E-401,B
 UPS-5,ups,UPS-RM-C,APC,Symmetra PX,415,500,500,3,50,E-401,B
 PDU-3,pdu,HALL-2,Eaton,PDI WaveStar,415,300,,3,50,E-401,B
 PDU-4,pdu,HALL-3,Vertiv,Liebert FPC,415,250,,3,50,E-401,B
 ATS-3,ats,ATS-RM-2,Eaton,ATC-900,415,,,3,50,E-301,A
 CRAH-2,crah,HALL-3,Vertiv,Liebert PX080,415,,,3,50,M-301,B
-CH-3,chiller,CHILLER-YARD-3,Carrier,AquaForce 30XA,415,,,3,50,M-101,A
+CH-3,chiller,CHILLER-YARD-3,Carrier,30XA-0902,415,,,3,50,M-101,A
 TX-5,transformer,TX-YARD-5,Schneider Electric,Trihal 2000 kVA,11000/433,2000,,3,50,E-101,B
 SWGR-4,switchgear,SWGR-RM-3,ABB,UniGear ZS1,11000,,,3,50,E-301,A
 PUMP-1,pump,PUMP-RM-1,Grundfos,CR 45-2,415,,75,3,50,M-101,A
-GEN-1,generator,PAD-A,Cummins,C1250D5P,415,1250,1000,3,50,E-201,B
+GEN-1,generator,PAD-A,Cummins India Limited,C1250D5P,415,1250,1000,3,50,E-201,B
 ATS-UI-A,ats,ATS-RM-2,ASCO,7000 SERIES,480,,,3,60,E-301,0
-CH-2,chiller,CHILLER-YARD-3,Carrier,AquaForce 30XA,415,,,3,50,M-101,0
+CH-2,chiller,CHILLER-YARD-3,Carrier,30XA-1002,415,,,3,50,M-101,0
 TX-1,transformer,TX-YARD-4,Trafo-Union,TG 5644 D,20000/400,400,,3,50,E-101,A

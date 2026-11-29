@@ -1,0 +1,15 @@
+{
+  "photo": "syn-gpt-tx3-plate-hard.jpg",
+  "equipment_type": "transformer",
+  "fields": {
+    "manufacturer": "ABB",
+    "serial": "unreadable",
+    "kva": "unreadable",
+    "voltage": "11000/433",
+    "phase": "3",
+    "frequency": "50"
+  },
+  "hard": true,
+  "people_checked": true,
+  "split": "test"
+}

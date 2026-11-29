@@ -1,0 +1,17 @@
+{
+  "photo": "syn-nb-gen4-plate-hard.jpg",
+  "equipment_type": "generator",
+  "fields": {
+    "manufacturer": "KIRLOSKAR OIL ENGINES LTD",
+    "model": "unreadable",
+    "serial": "unreadable",
+    "kva": "unreadable",
+    "kw": "unreadable",
+    "voltage": "415",
+    "phase": "3",
+    "frequency": "50"
+  },
+  "hard": true,
+  "people_checked": true,
+  "split": "calibration"
+}

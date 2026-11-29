@@ -1,0 +1,10 @@
+{
+  "photo": "syn-gpt-crah1-tag.jpg",
+  "equipment_type": "crah",
+  "fields": {
+    "tag": "CRAH-1"
+  },
+  "hard": false,
+  "people_checked": true,
+  "split": "calibration"
+}

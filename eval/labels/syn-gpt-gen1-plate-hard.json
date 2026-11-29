@@ -1,0 +1,17 @@
+{
+  "photo": "syn-gpt-gen1-plate-hard.jpg",
+  "equipment_type": "generator",
+  "fields": {
+    "manufacturer": "CUMMINS INDIA LIMITED",
+    "model": "C1250D5P",
+    "serial": "unreadable",
+    "kva": "unreadable",
+    "kw": "unreadable",
+    "voltage": "415",
+    "phase": "3",
+    "frequency": "50"
+  },
+  "hard": true,
+  "people_checked": true,
+  "split": "test"
+}

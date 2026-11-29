@@ -1,0 +1,17 @@
+{
+  "photo": "syn-gpt-gen2-plate-angle.jpg",
+  "equipment_type": "generator",
+  "fields": {
+    "manufacturer": "CUMMINS INDIA LIMITED",
+    "model": "C1010D5P",
+    "serial": "KJ25-098216",
+    "kva": "1010",
+    "kw": "808",
+    "voltage": "415",
+    "phase": "3",
+    "frequency": "50"
+  },
+  "hard": false,
+  "people_checked": true,
+  "split": "calibration"
+}

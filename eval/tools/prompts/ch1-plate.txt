@@ -1,0 +1,15 @@
+Image 1 is a real phone photo of equipment on a site. Use it only as the reference for camera, lighting and everyday photo quality, not for layout, objects or text.
+
+Scene: a data center construction site in Navi Mumbai.
+Subject: a riveted stainless rating nameplate on the blue-grey shell of a large water-cooled centrifugal chiller in a plant room.
+Details: Photorealistic handheld iPhone photo, ordinary everyday snapshot, slightly off-centre, mild sensor noise, natural colours, quality high. Taken straight on from arm's length. Light dust and wear on the plate.
+EXACT TEXT, each line rendered exactly once, in this order, and no other words anywhere:
+"TRANE"
+"CenTraVac"
+"MODEL  CVHF1067"
+"SERIAL NO.  L25G04187" (L, 2, 5, G, 0, 4, 1, 8, 7)
+"VOLTAGE  415 V"
+"PHASE  3"
+"FREQUENCY  50 Hz"
+"REFRIGERANT  R-1233zd"
+Constraints: no people, no hands, no other readable text, labels or logos anywhere.

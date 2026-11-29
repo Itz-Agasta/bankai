@@ -1,0 +1,17 @@
+{
+  "photo": "syn-gpt-gen3-plate-angle.jpg",
+  "equipment_type": "generator",
+  "fields": {
+    "manufacturer": "CATERPILLAR",
+    "model": "3512B",
+    "serial": "CAT0X3512PJN04218",
+    "kva": "1500",
+    "kw": "1200",
+    "voltage": "415",
+    "phase": "3",
+    "frequency": "50"
+  },
+  "hard": false,
+  "people_checked": true,
+  "split": "test"
+}

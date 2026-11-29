@@ -1,0 +1,15 @@
+{
+  "photo": "syn-gpt-tx3-plate-angle.jpg",
+  "equipment_type": "transformer",
+  "fields": {
+    "manufacturer": "ABB",
+    "serial": "1ZVT-25-410832",
+    "kva": "2500",
+    "voltage": "11000/433",
+    "phase": "3",
+    "frequency": "50"
+  },
+  "hard": false,
+  "people_checked": true,
+  "split": "test"
+}

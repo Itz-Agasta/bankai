@@ -1,0 +1,15 @@
+Image 1 is a real phone photo of equipment on a site. Use it only as the reference for camera, lighting and everyday photo quality, not for layout, objects or text.
+
+Scene: a data center construction site in Navi Mumbai.
+Subject: a white printed rating label on the grey cabinet of an outdoor air-cooled screw chiller.
+Details: Photorealistic handheld iPhone photo, ordinary everyday snapshot, slightly off-centre, mild sensor noise, natural colours, quality high. Taken straight on from arm's length. Light dust and wear on the plate.
+EXACT TEXT, each line rendered exactly once, in this order, and no other words anywhere:
+"Carrier"
+"AquaForce"
+"MODEL  30XA-1002"
+"SERIAL NO.  4925Q71180" (4, 9, 2, 5, Q, 7, 1, 1, 8, 0)
+"VOLTAGE  415 V"
+"PHASE  3"
+"FREQUENCY  50 Hz"
+"REFRIGERANT  R-134a"
+Constraints: no people, no hands, no other readable text, labels or logos anywhere.

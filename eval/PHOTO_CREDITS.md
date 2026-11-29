@@ -210,3 +210,127 @@ cropped to the nameplate; the `Derived from` column says which.
 | File | Source | Author | Licence | Derived from |
 |---|---|---|---|---|
 | `nersc-pge-tx-whole.jpg` | [PGE Main Transformer.jpg](https://commons.wikimedia.org/wiki/File:PGE_Main_Transformer.jpg) | Robert.Harker | CC BY-SA 3.0 | no |
+
+## Synthetic units
+
+Files named `syn-gpt-*` and `syn-nb-*` are generated images, not photographs, made on 2026-11-29 for this dataset. No third-party rights are claimed in them. Each unit's plate and whole shot was generated from the prompt file named in the table; a real Commons photo was attached to each prompt as a reference for camera, light and photo quality only, and is credited in the Reference column. `-plate-angle` and `-plate-hard` come from `eval/tools/derive.sh`, `-tag` is a crop of the whole shot, and every file went through `eval/tools/finish.sh`, which strips all metadata, including the generator's provenance tag. The eval report scores these files on their own row, apart from real photos.
+
+### syn-gpt-gen1
+
+| File | Generator | Prompt | Reference | Derived from |
+|---|---|---|---|---|
+| `syn-gpt-gen1-plate.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/gen1-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | no |
+| `syn-gpt-gen1-plate-angle.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/gen1-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-gpt-gen1-plate.jpg` |
+| `syn-gpt-gen1-plate-hard.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/gen1-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-gpt-gen1-plate.jpg` |
+| `syn-gpt-gen1-whole.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/gen1-whole.txt` | [Cummins Generator.jpg](https://commons.wikimedia.org/wiki/File:Cummins_Generator.jpg), Mbrickn, CC BY 4.0 | no |
+| `syn-gpt-gen1-tag.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/gen1-whole.txt` | [Cummins Generator.jpg](https://commons.wikimedia.org/wiki/File:Cummins_Generator.jpg), Mbrickn, CC BY 4.0 | `syn-gpt-gen1-whole.jpg` |
+
+### syn-gpt-gen2
+
+| File | Generator | Prompt | Reference | Derived from |
+|---|---|---|---|---|
+| `syn-gpt-gen2-plate.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/gen2-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | no |
+| `syn-gpt-gen2-plate-angle.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/gen2-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-gpt-gen2-plate.jpg` |
+| `syn-gpt-gen2-plate-hard.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/gen2-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-gpt-gen2-plate.jpg` |
+| `syn-gpt-gen2-whole.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/gen2-whole.txt` | [Cummins Generator.jpg](https://commons.wikimedia.org/wiki/File:Cummins_Generator.jpg), Mbrickn, CC BY 4.0 | no |
+| `syn-gpt-gen2-tag.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/gen2-whole.txt` | [Cummins Generator.jpg](https://commons.wikimedia.org/wiki/File:Cummins_Generator.jpg), Mbrickn, CC BY 4.0 | `syn-gpt-gen2-whole.jpg` |
+
+### syn-gpt-gen3
+
+| File | Generator | Prompt | Reference | Derived from |
+|---|---|---|---|---|
+| `syn-gpt-gen3-plate.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/gen3-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | no |
+| `syn-gpt-gen3-plate-angle.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/gen3-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-gpt-gen3-plate.jpg` |
+| `syn-gpt-gen3-plate-hard.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/gen3-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-gpt-gen3-plate.jpg` |
+| `syn-gpt-gen3-whole.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/gen3-whole.txt` | [Cummins Generator.jpg](https://commons.wikimedia.org/wiki/File:Cummins_Generator.jpg), Mbrickn, CC BY 4.0 | no |
+| `syn-gpt-gen3-tag.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/gen3-whole.txt` | [Cummins Generator.jpg](https://commons.wikimedia.org/wiki/File:Cummins_Generator.jpg), Mbrickn, CC BY 4.0 | `syn-gpt-gen3-whole.jpg` |
+
+### syn-nb-gen4
+
+| File | Generator | Prompt | Reference | Derived from |
+|---|---|---|---|---|
+| `syn-nb-gen4-plate.jpg` | Nano Banana 2 (Google, gemini-3.1-flash-image) | `eval/tools/prompts/gen4-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | no |
+| `syn-nb-gen4-plate-angle.jpg` | Nano Banana 2 (Google, gemini-3.1-flash-image) | `eval/tools/prompts/gen4-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-nb-gen4-plate.jpg` |
+| `syn-nb-gen4-plate-hard.jpg` | Nano Banana 2 (Google, gemini-3.1-flash-image) | `eval/tools/prompts/gen4-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-nb-gen4-plate.jpg` |
+| `syn-nb-gen4-whole.jpg` | Nano Banana 2 (Google, gemini-3.1-flash-image) | `eval/tools/prompts/gen4-whole.txt` | [Kirloskar - Silent Diesel Generator Set - Kolkata 2017-12-12 6083.JPG](https://commons.wikimedia.org/wiki/File:Kirloskar_-_Silent_Diesel_Generator_Set_-_Kolkata_2017-12-12_6083.JPG), Biswarup Ganguly, CC BY 3.0 | no |
+| `syn-nb-gen4-tag.jpg` | Nano Banana 2 (Google, gemini-3.1-flash-image) | `eval/tools/prompts/gen4-whole.txt` | [Kirloskar - Silent Diesel Generator Set - Kolkata 2017-12-12 6083.JPG](https://commons.wikimedia.org/wiki/File:Kirloskar_-_Silent_Diesel_Generator_Set_-_Kolkata_2017-12-12_6083.JPG), Biswarup Ganguly, CC BY 3.0 | `syn-nb-gen4-whole.jpg` |
+
+### syn-nb-gen5
+
+| File | Generator | Prompt | Reference | Derived from |
+|---|---|---|---|---|
+| `syn-nb-gen5-plate.jpg` | Nano Banana 2 (Google, gemini-3.1-flash-image) | `eval/tools/prompts/gen5-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | no |
+| `syn-nb-gen5-plate-angle.jpg` | Nano Banana 2 (Google, gemini-3.1-flash-image) | `eval/tools/prompts/gen5-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-nb-gen5-plate.jpg` |
+| `syn-nb-gen5-plate-hard.jpg` | Nano Banana 2 (Google, gemini-3.1-flash-image) | `eval/tools/prompts/gen5-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-nb-gen5-plate.jpg` |
+| `syn-nb-gen5-whole.jpg` | Nano Banana 2 (Google, gemini-3.1-flash-image) | `eval/tools/prompts/gen5-whole.txt` | [Kirloskar - Silent Diesel Generator Set - Kolkata 2017-12-12 6083.JPG](https://commons.wikimedia.org/wiki/File:Kirloskar_-_Silent_Diesel_Generator_Set_-_Kolkata_2017-12-12_6083.JPG), Biswarup Ganguly, CC BY 3.0 | no |
+| `syn-nb-gen5-tag.jpg` | Nano Banana 2 (Google, gemini-3.1-flash-image) | `eval/tools/prompts/gen5-whole.txt` | [Kirloskar - Silent Diesel Generator Set - Kolkata 2017-12-12 6083.JPG](https://commons.wikimedia.org/wiki/File:Kirloskar_-_Silent_Diesel_Generator_Set_-_Kolkata_2017-12-12_6083.JPG), Biswarup Ganguly, CC BY 3.0 | `syn-nb-gen5-whole.jpg` |
+
+### syn-gpt-ups3
+
+| File | Generator | Prompt | Reference | Derived from |
+|---|---|---|---|---|
+| `syn-gpt-ups3-plate.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/ups3-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | no |
+| `syn-gpt-ups3-plate-angle.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/ups3-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-gpt-ups3-plate.jpg` |
+| `syn-gpt-ups3-plate-hard.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/ups3-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-gpt-ups3-plate.jpg` |
+| `syn-gpt-ups3-whole.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/ups3-whole.txt` | [CRAC Cabinets 2.jpg](https://commons.wikimedia.org/wiki/File:CRAC_Cabinets_2.jpg), Robert.Harker, CC BY-SA 3.0 | no |
+| `syn-gpt-ups3-tag.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/ups3-whole.txt` | [CRAC Cabinets 2.jpg](https://commons.wikimedia.org/wiki/File:CRAC_Cabinets_2.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-gpt-ups3-whole.jpg` |
+
+### syn-gpt-ch1
+
+| File | Generator | Prompt | Reference | Derived from |
+|---|---|---|---|---|
+| `syn-gpt-ch1-plate.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/ch1-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | no |
+| `syn-gpt-ch1-plate-angle.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/ch1-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-gpt-ch1-plate.jpg` |
+| `syn-gpt-ch1-plate-hard.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/ch1-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-gpt-ch1-plate.jpg` |
+| `syn-gpt-ch1-whole.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/ch1-whole.txt` | [CRAC Cabinets 2.jpg](https://commons.wikimedia.org/wiki/File:CRAC_Cabinets_2.jpg), Robert.Harker, CC BY-SA 3.0 | no |
+| `syn-gpt-ch1-tag.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/ch1-whole.txt` | [CRAC Cabinets 2.jpg](https://commons.wikimedia.org/wiki/File:CRAC_Cabinets_2.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-gpt-ch1-whole.jpg` |
+
+### syn-nb-ch2
+
+| File | Generator | Prompt | Reference | Derived from |
+|---|---|---|---|---|
+| `syn-nb-ch2-plate.jpg` | Nano Banana 2 (Google, gemini-3.1-flash-image) | `eval/tools/prompts/ch2-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | no |
+| `syn-nb-ch2-plate-angle.jpg` | Nano Banana 2 (Google, gemini-3.1-flash-image) | `eval/tools/prompts/ch2-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-nb-ch2-plate.jpg` |
+| `syn-nb-ch2-plate-hard.jpg` | Nano Banana 2 (Google, gemini-3.1-flash-image) | `eval/tools/prompts/ch2-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-nb-ch2-plate.jpg` |
+| `syn-nb-ch2-whole.jpg` | Nano Banana 2 (Google, gemini-3.1-flash-image) | `eval/tools/prompts/ch2-whole.txt` | [Trane AquaStream 3G chiller (7a).jpg](https://commons.wikimedia.org/wiki/File:Trane_AquaStream_3G_chiller_(7a).jpg), Cjp24, CC BY-SA 4.0 | no |
+| `syn-nb-ch2-tag.jpg` | Nano Banana 2 (Google, gemini-3.1-flash-image) | `eval/tools/prompts/ch2-whole.txt` | [Trane AquaStream 3G chiller (7a).jpg](https://commons.wikimedia.org/wiki/File:Trane_AquaStream_3G_chiller_(7a).jpg), Cjp24, CC BY-SA 4.0 | `syn-nb-ch2-whole.jpg` |
+
+### syn-gpt-tx3
+
+| File | Generator | Prompt | Reference | Derived from |
+|---|---|---|---|---|
+| `syn-gpt-tx3-plate.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/tx3-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | no |
+| `syn-gpt-tx3-plate-angle.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/tx3-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-gpt-tx3-plate.jpg` |
+| `syn-gpt-tx3-plate-hard.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/tx3-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-gpt-tx3-plate.jpg` |
+| `syn-gpt-tx3-whole.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/tx3-whole.txt` | [Cummins Generator.jpg](https://commons.wikimedia.org/wiki/File:Cummins_Generator.jpg), Mbrickn, CC BY 4.0 | no |
+| `syn-gpt-tx3-tag.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/tx3-whole.txt` | [Cummins Generator.jpg](https://commons.wikimedia.org/wiki/File:Cummins_Generator.jpg), Mbrickn, CC BY 4.0 | `syn-gpt-tx3-whole.jpg` |
+
+### syn-nb-tx4
+
+| File | Generator | Prompt | Reference | Derived from |
+|---|---|---|---|---|
+| `syn-nb-tx4-plate.jpg` | Nano Banana 2 (Google, gemini-3.1-flash-image) | `eval/tools/prompts/tx4-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | no |
+| `syn-nb-tx4-plate-angle.jpg` | Nano Banana 2 (Google, gemini-3.1-flash-image) | `eval/tools/prompts/tx4-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-nb-tx4-plate.jpg` |
+| `syn-nb-tx4-plate-hard.jpg` | Nano Banana 2 (Google, gemini-3.1-flash-image) | `eval/tools/prompts/tx4-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-nb-tx4-plate.jpg` |
+| `syn-nb-tx4-whole.jpg` | Nano Banana 2 (Google, gemini-3.1-flash-image) | `eval/tools/prompts/tx4-whole.txt` | [CRAC Cabinets 2.jpg](https://commons.wikimedia.org/wiki/File:CRAC_Cabinets_2.jpg), Robert.Harker, CC BY-SA 3.0 | no |
+| `syn-nb-tx4-tag.jpg` | Nano Banana 2 (Google, gemini-3.1-flash-image) | `eval/tools/prompts/tx4-whole.txt` | [CRAC Cabinets 2.jpg](https://commons.wikimedia.org/wiki/File:CRAC_Cabinets_2.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-nb-tx4-whole.jpg` |
+
+### syn-gpt-crah1
+
+| File | Generator | Prompt | Reference | Derived from |
+|---|---|---|---|---|
+| `syn-gpt-crah1-plate.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/crah1-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | no |
+| `syn-gpt-crah1-plate-angle.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/crah1-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-gpt-crah1-plate.jpg` |
+| `syn-gpt-crah1-plate-hard.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/crah1-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-gpt-crah1-plate.jpg` |
+| `syn-gpt-crah1-whole.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/crah1-whole.txt` | [CRAC Cabinets 2.jpg](https://commons.wikimedia.org/wiki/File:CRAC_Cabinets_2.jpg), Robert.Harker, CC BY-SA 3.0 | no |
+| `syn-gpt-crah1-tag.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/crah1-whole.txt` | [CRAC Cabinets 2.jpg](https://commons.wikimedia.org/wiki/File:CRAC_Cabinets_2.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-gpt-crah1-whole.jpg` |
+
+### syn-gpt-swgr3
+
+| File | Generator | Prompt | Reference | Derived from |
+|---|---|---|---|---|
+| `syn-gpt-swgr3-plate.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/swgr3-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | no |
+| `syn-gpt-swgr3-plate-angle.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/swgr3-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-gpt-swgr3-plate.jpg` |
+| `syn-gpt-swgr3-plate-hard.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/swgr3-plate.txt` | [UPS PDU Label.jpg](https://commons.wikimedia.org/wiki/File:UPS_PDU_Label.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-gpt-swgr3-plate.jpg` |
+| `syn-gpt-swgr3-whole.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/swgr3-whole.txt` | [CRAC Cabinets 2.jpg](https://commons.wikimedia.org/wiki/File:CRAC_Cabinets_2.jpg), Robert.Harker, CC BY-SA 3.0 | no |
+| `syn-gpt-swgr3-tag.jpg` | gpt-image-2 (OpenAI, via the codex CLI) | `eval/tools/prompts/swgr3-whole.txt` | [CRAC Cabinets 2.jpg](https://commons.wikimedia.org/wiki/File:CRAC_Cabinets_2.jpg), Robert.Harker, CC BY-SA 3.0 | `syn-gpt-swgr3-whole.jpg` |
