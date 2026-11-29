@@ -171,6 +171,25 @@ describe("tags", () => {
     expect(r.retake?.region).toBe("nameplate");
   });
 
+  test("a tag with no plate still reads the photo", async () => {
+    const badge = { manufacturer: "Zenith Controls", model: "Entelli-Switch 250" };
+    const tracer = memoryTracer("t");
+    const r = await perceivePhoto(
+      [PLATE],
+      {
+        primary: fakeVision("p", { "*": { plate: null, tags: ["ATS EDPA"], fields: badge } }),
+        checker: fakeVision("c", { "*": { plate: null, tags: [], fields: badge } }),
+      },
+      memoryMeter(),
+      tracer,
+    );
+    const maker = r.observations.find((o) => o.field === "manufacturer");
+    expect(maker?.value).toBe("Zenith Controls");
+    expect(maker?.evidence).toEqual({ kind: "photo_region", ref: "plate.jpg#full" });
+    expect(r.observations.some((o) => o.field === "model")).toBe(true);
+    expect(tracer.events().map((e) => e.step)).toContain("read.checker");
+  });
+
   test("only blank tags and no plate is no nameplate", async () => {
     const r = await perceivePhoto([PLATE], scripted([" "], null), memoryMeter(), memoryTracer("t"));
     expect(r.noNameplate).toBe(true);

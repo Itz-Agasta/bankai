@@ -83,10 +83,10 @@ export async function perceivePhoto(
         evidence,
       });
     }
-    if (!plate) continue;
 
-    // noCrop reads the whole photo: the spot check compares it against the crop.
-    const crop = opts.noCrop ? img : await cropPadded(img, plate);
+    // A tag with no plate is still a unit photo: maker and model may sit on a badge, so read it whole.
+    // noCrop reads the whole photo too: the spot check compares it against the crop.
+    const crop = !plate || opts.noCrop ? img : await cropPadded(img, plate);
     crops.push({ img: crop, region });
     const [p, c] = await Promise.all([
       call(() => models.primary.read(crop)),
