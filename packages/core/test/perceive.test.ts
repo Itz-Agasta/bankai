@@ -91,6 +91,11 @@ describe("perceivePhoto", () => {
     expect(r.retake?.why).toContain("manufacturer unreadable");
   });
 
+  test("433 V is a plausible voltage", () => {
+    expect(validateField("voltage", "433")).toBe(true);
+    expect(validateField("voltage", "433/250")).toBe(true);
+  });
+
   test("dual voltages must agree on every number", async () => {
     const r = await run(
       { model: "C2000D6", voltage: "415/240" },
@@ -164,6 +169,27 @@ describe("tags", () => {
       memoryTracer("t"),
     );
     expect(r.retake?.region).toBe("nameplate");
+  });
+
+  test("a tag with no plate still reads the photo", async () => {
+    const badge = { manufacturer: "Zenith Controls", model: "Entelli-Switch 250" };
+    const tracer = memoryTracer("t");
+    const r = await perceivePhoto(
+      [PLATE],
+      {
+        primary: fakeVision("p", { "*": { plate: null, tags: ["ATS EDPA"], fields: badge } }),
+        checker: fakeVision("c", { "*": { plate: null, tags: [], fields: badge } }),
+      },
+      memoryMeter(),
+      tracer,
+    );
+    const maker = r.observations.find((o) => o.field === "manufacturer");
+    expect(maker?.value).toBe("Zenith Controls");
+    expect(maker?.evidence).toEqual({ kind: "photo_region", ref: "plate.jpg#full" });
+    expect(r.observations.some((o) => o.field === "model")).toBe(true);
+    const steps = tracer.events().map((e) => e.step);
+    expect(steps).toContain("read.primary");
+    expect(steps).toContain("read.checker");
   });
 
   test("only blank tags and no plate is no nameplate", async () => {

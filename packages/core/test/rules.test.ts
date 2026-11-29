@@ -145,6 +145,35 @@ describe("spec", () => {
 });
 
 describe("substitution", () => {
+  test("a descriptor after the model name still matches the PO", () => {
+    const check = run({
+      tag: "TX-1",
+      fields: { manufacturer: "SIEMENS", model: "GEAFOL 2500 CAST-RESIN TRANSFORMER" },
+    })("substitution");
+    expect(check).toMatchObject({ result: "pass", reason: "matches_po" });
+  });
+
+  test("a maker name with a company suffix is the same maker", () => {
+    const check = run({ fields: { manufacturer: "CUMMINS INDIA LIMITED", model: "C2000D6" } })(
+      "substitution",
+    );
+    expect(check).toMatchObject({ result: "pass", reason: "matches_po" });
+  });
+
+  test("the ordered model under another maker name needs a human", () => {
+    const check = run({ fields: { manufacturer: "GE SYSTEMS", model: "C2000D6" } })("substitution");
+    expect(check.result).toBe("unknown");
+    expect(check.reason).toStartWith("maker_differs");
+    expect(check.citations).toContainEqual({ kind: "po_line", ref: "PO-1042#L14" });
+  });
+
+  test("a model with an extra digit or numbered token is a different model", () => {
+    for (const model of ["C2000D6P", "C2000D6 500"]) {
+      const check = run({ fields: { manufacturer: "Cummins", model } })("substitution");
+      expect(check.result).toBe("fail");
+    }
+  });
+
   test("a rejected substitute fails citing its submittal", () => {
     const check = run({ tag: "CRAH-2", fields: { manufacturer: "Stulz", model: "CyberAir 3" } })(
       "substitution",

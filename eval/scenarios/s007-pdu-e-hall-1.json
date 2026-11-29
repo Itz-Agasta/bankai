@@ -4,9 +4,9 @@
   "photos": ["mge-pdu-e-plate.jpg", "mge-pdu-e-tag.jpg"],
   "location": "HALL-1",
   "expected": {
-    "status": "flagged",
+    "status": "confirmed",
     "subject_tag": "PDU-E",
-    "failing_checks": ["substitution"]
+    "failing_checks": []
   },
   "kind": "correct",
   "split": "test"
