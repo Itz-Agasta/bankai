@@ -1,0 +1,13 @@
+{
+  "id": "s017-tx1-yard-2",
+  "project": "alpha",
+  "photos": ["cast-resin-tx-plate.jpg"],
+  "location": "TX-YARD-2",
+  "expected": {
+    "status": "flagged",
+    "subject_tag": "TX-1",
+    "failing_checks": ["location"]
+  },
+  "kind": "wrong_location",
+  "split": "test"
+}

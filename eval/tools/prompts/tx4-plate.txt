@@ -1,0 +1,15 @@
+Image 1 is a real phone photo of equipment on a site. Use it only as the reference for camera, lighting and everyday photo quality, not for layout, objects or text.
+
+Scene: a data center construction site in Navi Mumbai.
+Subject: a printed aluminium rating plate on the enclosure of a cast-resin dry-type transformer indoors.
+Details: Photorealistic handheld iPhone photo, ordinary everyday snapshot, slightly off-centre, mild sensor noise, natural colours, quality high. Taken straight on from arm's length. Light dust and wear on the plate.
+EXACT TEXT, each line rendered exactly once, in this order, and no other words anywhere:
+"SIEMENS"
+"GEAFOL CAST-RESIN TRANSFORMER"
+"RATED POWER  2000 kVA"
+"SERIAL NO.  GE-25-88412" (G, E, -, 2, 5, -, 8, 8, 4, 1, 2)
+"VOLTAGE  11000/433 V"
+"PHASE  3"
+"FREQUENCY  50 Hz"
+"VECTOR GROUP  Dyn11"
+Constraints: no people, no hands, no other readable text, labels or logos anywhere.

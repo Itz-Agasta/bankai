@@ -1,0 +1,13 @@
+{
+  "id": "s055-gen5-glare",
+  "project": "alpha",
+  "photos": ["syn-nb-gen5-plate-hard.jpg"],
+  "location": "GEN-YARD-2",
+  "expected": {
+    "status": "needs_human",
+    "subject_tag": null,
+    "failing_checks": []
+  },
+  "kind": "unreadable",
+  "split": "test"
+}

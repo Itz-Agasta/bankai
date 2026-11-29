@@ -12,11 +12,14 @@ export function renderReport(r: EvalResult, meta: { set?: string; at?: string } 
     kinds.set(c.kind, k);
   }
   const wrong = r.cases.filter((c) => !c.correct);
+  const checks = (names: string[]) => names.join(", ") || "no failing checks";
   return [
     "# Bankai eval report",
     "",
     `Set: \`${meta.set ?? "?"}\` | ${r.cases.length} scenarios, ${r.fields.length} labelled fields | ${r.noCrop ? "full photo (no crop)" : "nameplate crop"} | ${meta.at ?? new Date().toISOString()}`,
     `Models: ${r.models.join(", ") || "none"}`,
+    "",
+    "Headline numbers: held-out (test) split only, all tiers pooled; the `real` rows under By tier show real photos alone. Fabrication counts every split.",
     "",
     "| Metric | Value |",
     "|---|---|",
@@ -28,6 +31,15 @@ export function renderReport(r: EvalResult, meta: { set?: string; at?: string } 
     `| Cost, whole run | $${r.costUsd.toFixed(4)} |`,
     `| Mean latency per case | ${(r.meanLatencyMs / 1000).toFixed(1)} s |`,
     "",
+    "## By tier",
+    "",
+    "| Split | Tier | Generator | Cases | Verdict | Selective | Coverage | Fields | Field accuracy |",
+    "|---|---|---|---|---|---|---|---|---|",
+    ...r.groups.map(
+      (g) =>
+        `| ${g.split} | ${g.tier} | ${g.generator ?? "-"} | ${g.cases} | ${pct(g.verdictAccuracy)} | ${pct(g.selectiveAccuracy)} | ${pct(g.coverage)} | ${g.fields} | ${pct(g.fieldAccuracy)} |`,
+    ),
+    "",
     "## By scenario kind",
     "",
     "| Kind | Correct |",
@@ -38,14 +50,13 @@ export function renderReport(r: EvalResult, meta: { set?: string; at?: string } 
       ? [
           "## Wrong cases",
           "",
+          "A case is right only when status, unit and the set of failing checks all match, plus the candidate list when the scenario gives one.",
+          "",
           ...wrong.map(
             (c) =>
-              `- \`${c.id}\`: expected ${c.expected.status} ${c.expected.subject_tag ?? "-"}, got ${c.actual.status} ${c.actual.subject_tag ?? "-"} (${
-                c.actual.checks
-                  .filter((x) => x.result === "fail")
-                  .map((x) => x.name)
-                  .join(", ") || "no failing checks"
-              })`,
+              `- \`${c.id}\`: expected ${c.expected.status} ${c.expected.subject_tag ?? "-"} (${checks(c.expected.failing_checks)}), got ${c.actual.status} ${c.actual.subject_tag ?? "-"} (${checks(
+                c.actual.checks.filter((x) => x.result === "fail").map((x) => x.name),
+              )})`,
           ),
           "",
         ]

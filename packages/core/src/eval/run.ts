@@ -9,8 +9,9 @@ import { perceivePhoto } from "../perceive";
 import { loadProject } from "../project/load";
 import type { Project } from "../project/types";
 import { verifyEquipment } from "../verify";
-import { caseCorrect, caseFabricated, fieldMatches, summarize } from "./metrics";
+import { caseCorrect, caseFabricated, correctIfAnswered, fieldMatches, summarize } from "./metrics";
 import { runNotes, type NoteModelsFor } from "./notes";
+import { caseGenerator, caseTier } from "./tier";
 import type { CaseResult, EvalResult, FieldResult, ModelsFor } from "./types";
 
 /** A set may name files only inside its own folders: "../" would let it read, or upload, anything. */
@@ -61,7 +62,12 @@ export async function runEval(opts: {
     const photos = s.photos.map(photo);
     const p = await project(s.project);
     const actual = await verifyEquipment(
-      { photos, location: s.location, noCrop: opts.noCrop },
+      {
+        photos,
+        location: s.location,
+        observedComponents: s.observed_components,
+        noCrop: opts.noCrop,
+      },
       { project: p, models: opts.models(photos), tracer: memoryTracer(s.id) },
     );
     actual.models.forEach((m) => models.add(m));
@@ -72,7 +78,11 @@ export async function runEval(opts: {
       expected: s.expected,
       actual,
       correct: caseCorrect(s.expected, actual),
+      correctIfAnswered: correctIfAnswered(s.expected, actual),
       fabricated: caseFabricated(s, actual, p),
+      split: s.split,
+      tier: caseTier(s.photos),
+      generator: caseGenerator(s.photos),
     });
   }
 
@@ -94,6 +104,9 @@ export async function runEval(opts: {
         expected,
         actual,
         correct: fieldMatches(field, expected, actual),
+        split: label.split,
+        tier: caseTier([label.photo]),
+        generator: caseGenerator([label.photo]),
       });
     }
   }

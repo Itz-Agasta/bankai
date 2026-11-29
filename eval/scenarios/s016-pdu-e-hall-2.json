@@ -1,0 +1,13 @@
+{
+  "id": "s016-pdu-e-hall-2",
+  "project": "alpha",
+  "photos": ["mge-pdu-e-plate-angle.jpg", "mge-pdu-e-tag.jpg"],
+  "location": "HALL-2",
+  "expected": {
+    "status": "flagged",
+    "subject_tag": "PDU-E",
+    "failing_checks": ["location"]
+  },
+  "kind": "wrong_location",
+  "split": "test"
+}

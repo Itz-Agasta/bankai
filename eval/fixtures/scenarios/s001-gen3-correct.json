@@ -4,5 +4,6 @@
   "photos": ["gen-3-plate.jpg"],
   "location": "PAD-B",
   "expected": { "status": "confirmed", "subject_tag": "GEN-3", "failing_checks": [] },
-  "kind": "correct"
+  "kind": "correct",
+  "split": "test"
 }

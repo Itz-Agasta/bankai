@@ -1,0 +1,16 @@
+Image 1 is a real phone photo of equipment on a site. Use it only as the reference for camera, lighting and everyday photo quality, not for layout, objects or text.
+
+Scene: a data center construction site in Navi Mumbai.
+Subject: a stainless steel rating plate with engraved black text on the grey tank of an oil-immersed distribution transformer.
+Details: Photorealistic handheld iPhone photo, ordinary everyday snapshot, slightly off-centre, mild sensor noise, natural colours, quality high. Taken straight on from arm's length. Light dust and wear on the plate.
+EXACT TEXT, each line rendered exactly once, in this order, and no other words anywhere:
+"ABB"
+"OIL IMMERSED TRANSFORMER"
+"RATED POWER  2500 kVA"
+"SERIAL NO.  1ZVT-25-410832" (1, Z, V, T, -, 2, 5, -, 4, 1, 0, 8, 3, 2)
+"VOLTAGE  11000/433 V"
+"PHASE  3"
+"FREQUENCY  50 Hz"
+"VECTOR GROUP  Dyn11"
+"COOLING  ONAN"
+Constraints: no people, no hands, no other readable text, labels or logos anywhere.

@@ -1,0 +1,192 @@
+[
+  {
+    "id": "A10",
+    "name": "Set GEN-1 on PAD-B",
+    "tag": "GEN-1",
+    "duration_days": 2,
+    "duration_low_days": 1,
+    "duration_high_days": 4,
+    "predecessors": [],
+    "milestone": false
+  },
+  {
+    "id": "A20",
+    "name": "Terminate GEN-1 cables",
+    "tag": null,
+    "duration_days": 3,
+    "duration_low_days": 2,
+    "duration_high_days": 5,
+    "predecessors": ["A10"],
+    "milestone": false
+  },
+  {
+    "id": "A30",
+    "name": "Load bank test GEN-1",
+    "tag": null,
+    "duration_days": 2,
+    "duration_low_days": 1,
+    "duration_high_days": 3,
+    "predecessors": ["A20"],
+    "milestone": false
+  },
+  {
+    "id": "A40",
+    "name": "Set GEN-2 on PAD-C",
+    "tag": "GEN-2",
+    "duration_days": 2,
+    "duration_low_days": 1,
+    "duration_high_days": 3,
+    "predecessors": [],
+    "milestone": false
+  },
+  {
+    "id": "A50",
+    "name": "Set ATS-UI-A in ATS-RM-1",
+    "tag": "ATS-UI-A",
+    "duration_days": 1,
+    "duration_low_days": 1,
+    "duration_high_days": 2,
+    "predecessors": [],
+    "milestone": false
+  },
+  {
+    "id": "A60",
+    "name": "Wire ATS-UI-A to UO-B",
+    "tag": null,
+    "duration_days": 2,
+    "duration_low_days": 1,
+    "duration_high_days": 4,
+    "predecessors": ["A50", "A70"],
+    "milestone": false
+  },
+  {
+    "id": "A70",
+    "name": "Set switchboard UO-B",
+    "tag": "UO-B",
+    "duration_days": 2,
+    "duration_low_days": 1,
+    "duration_high_days": 3,
+    "predecessors": [],
+    "milestone": false
+  },
+  {
+    "id": "A80",
+    "name": "Integrated systems test",
+    "tag": null,
+    "duration_days": 3,
+    "duration_low_days": 2,
+    "duration_high_days": 6,
+    "predecessors": ["A30", "A40", "A60"],
+    "milestone": false
+  },
+  {
+    "id": "A90",
+    "name": "Energization",
+    "tag": null,
+    "duration_days": 0,
+    "duration_low_days": 0,
+    "duration_high_days": 0,
+    "predecessors": ["A80"],
+    "milestone": true
+  },
+  {
+    "id": "B10",
+    "name": "Set CH-2 in CHILLER-YARD-2",
+    "tag": "CH-2",
+    "duration_days": 2,
+    "duration_low_days": 1,
+    "duration_high_days": 4,
+    "predecessors": [],
+    "milestone": false
+  },
+  {
+    "id": "B20",
+    "name": "Flush chilled water loop",
+    "tag": null,
+    "duration_days": 3,
+    "duration_low_days": 2,
+    "duration_high_days": 5,
+    "predecessors": ["B10"],
+    "milestone": false
+  },
+  {
+    "id": "B30",
+    "name": "Set CRAC-7",
+    "tag": "CRAC-7",
+    "duration_days": 2,
+    "duration_low_days": 1,
+    "duration_high_days": 3,
+    "predecessors": [],
+    "milestone": false
+  },
+  {
+    "id": "B31",
+    "name": "Set CRAC-10",
+    "tag": "CRAC-10",
+    "duration_days": 2,
+    "duration_low_days": 1,
+    "duration_high_days": 3,
+    "predecessors": [],
+    "milestone": false
+  },
+  {
+    "id": "B40",
+    "name": "Cooling commissioning",
+    "tag": null,
+    "duration_days": 4,
+    "duration_low_days": 3,
+    "duration_high_days": 7,
+    "predecessors": ["B20", "B30", "B31"],
+    "milestone": false
+  },
+  {
+    "id": "B50",
+    "name": "Cooling ready",
+    "tag": null,
+    "duration_days": 0,
+    "duration_low_days": 0,
+    "duration_high_days": 0,
+    "predecessors": ["B40"],
+    "milestone": true
+  },
+  {
+    "id": "C10",
+    "name": "Set TX-1 on TX-YARD-1",
+    "tag": "TX-1",
+    "duration_days": 2,
+    "duration_low_days": 1,
+    "duration_high_days": 3,
+    "predecessors": [],
+    "milestone": false
+  },
+  {
+    "id": "C20",
+    "name": "Set UPS-2 in UPS-RM-A",
+    "tag": "UPS-2",
+    "duration_days": 2,
+    "duration_low_days": 1,
+    "duration_high_days": 3,
+    "predecessors": [],
+    "milestone": false
+  },
+  {
+    "id": "C30",
+    "name": "UPS battery commissioning",
+    "tag": null,
+    "duration_days": 2,
+    "duration_low_days": 1,
+    "duration_high_days": 4,
+    "predecessors": ["C20", "C10"],
+    "milestone": false
+  },
+  {
+    "id": "C40",
+    "name": "IT load ready",
+    "tag": null,
+    "duration_days": 0,
+    "duration_low_days": 0,
+    "duration_high_days": 0,
+    "predecessors": ["C30", "A90", "B50"],
+    "milestone": true
+  }
+]

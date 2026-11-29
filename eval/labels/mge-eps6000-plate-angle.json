@@ -1,0 +1,11 @@
+{
+  "photo": "mge-eps6000-plate-angle.jpg",
+  "equipment_type": "ups",
+  "fields": {
+    "manufacturer": "unreadable",
+    "tag": "unreadable"
+  },
+  "hard": false,
+  "people_checked": true,
+  "split": "calibration"
+}

@@ -1,0 +1,10 @@
+{
+  "photo": "syn-nb-gen4-tag.jpg",
+  "equipment_type": "generator",
+  "fields": {
+    "tag": "GEN-4"
+  },
+  "hard": false,
+  "people_checked": true,
+  "split": "calibration"
+}

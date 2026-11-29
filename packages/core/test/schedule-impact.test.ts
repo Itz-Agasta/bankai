@@ -79,12 +79,66 @@ describe("forwardPass", () => {
   });
 });
 
+const act = (
+  id: string,
+  pred: string[],
+  days: number,
+  extra: Partial<Activity> = {},
+): Activity => ({
+  id,
+  name: id,
+  tag: null,
+  duration_days: days,
+  duration_low_days: days,
+  duration_high_days: days * 2,
+  predecessors: pred,
+  milestone: false,
+  ...extra,
+});
+
+describe("impact counts only what this delay causes", () => {
+  test("a delay that reaches no milestone passes, whatever the network's own spread", async () => {
+    const { impactOf } = await import("../src/rules/schedule-impact");
+    const acts = [
+      act("U", [], 2, { tag: "X" }),
+      act("B", [], 5),
+      act("M", ["B"], 0, { milestone: true }),
+    ];
+    const c = impactOf(acts, [acts[0]!], { low: 1, likely: 3, high: 6, unit: "days" });
+    expect(c.result).toBe("pass");
+  });
+
+  test("a delay inside a path's float slips nothing at any end of the range", async () => {
+    const { impactOf } = await import("../src/rules/schedule-impact");
+    const acts = [
+      act("U", [], 1, { tag: "X" }),
+      act("B", [], 6),
+      act("M", ["U", "B"], 0, { milestone: true }),
+    ];
+    const c = impactOf(acts, [acts[0]!], { low: 1, likely: 2, high: 3, unit: "days" });
+    expect(c.result).toBe("pass");
+  });
+
+  test("the reported milestone is the one the unit feeds", async () => {
+    const { impactOf } = await import("../src/rules/schedule-impact");
+    const acts = [
+      act("U", [], 2, { tag: "X" }),
+      act("M1", ["U"], 0, { name: "Cooling ready", milestone: true }),
+      act("B", [], 20),
+      act("M2", ["B"], 0, { name: "Energization", milestone: true }),
+    ];
+    const c = impactOf(acts, [acts[0]!], { low: 1, likely: 3, high: 6, unit: "days" });
+    expect(c.result).toBe("fail");
+    expect(c.reason).toContain("Cooling ready slips 3 days");
+  });
+});
+
 describe("scheduleImpact", () => {
   test("a GEN-3 delay slips energization by a range", () => {
     const check = scheduleImpact(ctx("GEN-3"), { low: 2, likely: 4, high: 7, unit: "days" });
     expect(check.result).toBe("fail");
-    expect(check.reason).toBe("3 activities blocked; Energization slips 4 days (range 0 to 11)");
-    expect(check.range).toEqual({ low: 0, likely: 4, high: 11, unit: "days" });
+    expect(check.reason).toBe("3 activities blocked; Energization slips 4 days (range 2 to 7)");
+    expect(check.range).toEqual({ low: 2, likely: 4, high: 7, unit: "days" });
     for (const ref of ["A10", "A20", "A30", "A40"]) {
       expect(check.citations).toContainEqual({ kind: "schedule_activity", ref });
     }
@@ -96,7 +150,7 @@ describe("scheduleImpact", () => {
       { ...ctx("GEN-3"), project: { ...mini, activities } },
       { low: 2, likely: 4, high: 7, unit: "days" },
     );
-    expect(check.range).toEqual({ low: 0, likely: 4, high: 11, unit: "days" });
+    expect(check.range).toEqual({ low: 2, likely: 4, high: 7, unit: "days" });
   });
 
   test("an invalid network fails even with no delay", () => {

@@ -2,7 +2,8 @@ import type { Field, Scenario, Verdict } from "@bankai/schemas";
 import type { Project } from "../project/types";
 import { normalizeModel, normalizeTag } from "../link/normalize";
 import { firstNumber, numbersIn } from "../readings";
-import type { CaseResult, EvalResult, FieldResult } from "./types";
+import { decideStatus } from "../verify/status";
+import type { CaseResult, EvalGroup, EvalResult, FieldResult } from "./types";
 
 const RATINGS = new Set<Field>(["voltage", "kva", "kw", "phase", "frequency"]);
 const sameSet = (a: string[], b: string[]) =>
@@ -17,6 +18,11 @@ export function caseCorrect(expected: Scenario["expected"], v: Verdict): boolean
     sameSet(failing, expected.failing_checks) &&
     (expected.candidates === undefined || sameSet(v.candidates, expected.candidates))
   );
+}
+
+/** Would the verdict be right had confidence cleared the threshold? Calibration fits on this. */
+export function correctIfAnswered(expected: Scenario["expected"], v: Verdict): boolean {
+  return caseCorrect(expected, { ...v, status: decideStatus(v.checks, 1, 0) });
 }
 
 /** An answered case naming a unit the project does not have, or any unit for a not-in-project scenario. */
@@ -43,6 +49,29 @@ export function fieldMatches(field: Field, expected: string, actual: string | nu
 /** Nothing to measure is "not measured", never a measured 0%. */
 const ratio = (n: number, d: number) => (d === 0 ? null : n / d);
 
+function accuracy(cases: CaseResult[], fields: FieldResult[]) {
+  const covered = cases.filter((c) => c.actual.status !== "needs_human");
+  return {
+    fieldAccuracy: ratio(fields.filter((f) => f.correct).length, fields.length),
+    verdictAccuracy: ratio(cases.filter((c) => c.correct).length, cases.length),
+    selectiveAccuracy: ratio(covered.filter((c) => c.correct).length, covered.length),
+    coverage: ratio(covered.length, cases.length),
+  };
+}
+
+type Keyed = Pick<CaseResult, "split" | "tier" | "generator">;
+const keyOf = (x: Keyed) => `${x.split}|${x.tier}|${x.generator ?? ""}`;
+
+function groupsOf(cases: CaseResult[], fields: FieldResult[]): EvalGroup[] {
+  const keys = new Map<string, Keyed>();
+  for (const x of [...cases, ...fields]) keys.set(keyOf(x), x);
+  return [...keys.entries()].sort().map(([key, { split, tier, generator }]) => {
+    const c = cases.filter((x) => keyOf(x) === key);
+    const f = fields.filter((x) => keyOf(x) === key);
+    return { split, tier, generator, cases: c.length, fields: f.length, ...accuracy(c, f) };
+  });
+}
+
 export function summarize(
   cases: CaseResult[],
   fields: FieldResult[],
@@ -53,14 +82,13 @@ export function summarize(
     noCrop: boolean;
   },
 ): EvalResult {
-  const covered = cases.filter((c) => c.actual.status !== "needs_human");
+  const test = <T extends Keyed>(xs: T[]) => xs.filter((x) => x.split === "test");
   return {
     cases,
     fields,
-    fieldAccuracy: ratio(fields.filter((f) => f.correct).length, fields.length),
-    verdictAccuracy: ratio(cases.filter((c) => c.correct).length, cases.length),
-    selectiveAccuracy: ratio(covered.filter((c) => c.correct).length, covered.length),
-    coverage: ratio(covered.length, cases.length),
+    groups: groupsOf(cases, fields),
+    ...accuracy(test(cases), test(fields)),
+    // Fabrication counts on every split: one invented record anywhere fails the run.
     fabricated: cases.filter((c) => c.fabricated).length,
     costUsd: Math.round(extra.costUsd * 1e6) / 1e6,
     meanLatencyMs: Math.round(

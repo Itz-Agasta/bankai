@@ -4,5 +4,6 @@
   "photos": ["cat-plate.jpg"],
   "location": "PAD-B",
   "expected": { "status": "needs_human", "subject_tag": null, "failing_checks": [] },
-  "kind": "not_in_project"
+  "kind": "not_in_project",
+  "split": "test"
 }

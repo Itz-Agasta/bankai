@@ -1,0 +1,15 @@
+{
+  "photo": "massarelos-gen-plate-angle.jpg",
+  "equipment_type": "generator",
+  "fields": {
+    "manufacturer": "Siemens-Schuckert Werke",
+    "model": "unreadable",
+    "serial": "470830 N",
+    "voltage": "unreadable",
+    "kw": "unreadable",
+    "frequency": "unreadable"
+  },
+  "hard": false,
+  "people_checked": true,
+  "split": "calibration"
+}

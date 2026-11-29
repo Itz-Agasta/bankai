@@ -2,7 +2,15 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fakeModelsFor, fakeNoteModelsFor, fieldMatches, renderReport, runEval } from "../src/eval";
+import {
+  caseCorrect,
+  correctIfAnswered,
+  fakeModelsFor,
+  fakeNoteModelsFor,
+  fieldMatches,
+  renderReport,
+  runEval,
+} from "../src/eval";
 import { firstNumber } from "../src/readings";
 
 const ROOT = join(import.meta.dir, "../../..");
@@ -105,6 +113,22 @@ describe("runEval on the fixture set", () => {
     expect(r.selectiveAccuracy).toBe(1);
   });
 
+  test("observed components reach the completeness rule", async () => {
+    const set = await copySet();
+    const file = join(set, "scenarios/s001-gen3-correct.json");
+    const s = JSON.parse(await readFile(file, "utf8"));
+    await writeFile(file, JSON.stringify({ ...s, observed_components: ["generator"] }));
+    const c = (await evaluate(set)).cases.find((x) => x.id === "s001-gen3-correct")!;
+    const completeness = c.actual.checks.find((x) => x.name === "completeness")!;
+    expect(completeness.result).toBe("fail");
+    expect(completeness.reason).toStartWith("missing:");
+  });
+
+  test("a scenario without observed components leaves completeness unknown", async () => {
+    const c = (await evaluate()).cases.find((x) => x.id === "s001-gen3-correct")!;
+    expect(c.actual.checks.find((x) => x.name === "completeness")!.result).toBe("unknown");
+  });
+
   test("a wrong expectation lowers verdict accuracy to 2 of 3", async () => {
     const set = await copySet();
     const file = join(set, "scenarios/s002-gen3-wrong-pad.json");
@@ -113,6 +137,13 @@ describe("runEval on the fixture set", () => {
       (await readFile(file, "utf8")).replace('"status": "flagged"', '"status": "confirmed"'),
     );
     expect((await evaluate(set)).verdictAccuracy).toBeCloseTo(2 / 3, 9);
+  });
+
+  test("a case handed to a human on confidence alone is scored as if answered", async () => {
+    const c = (await evaluate()).cases.find((x) => x.id === "s002-gen3-wrong-pad")!;
+    const held = { ...c.actual, status: "needs_human" as const };
+    expect(caseCorrect(c.expected, held)).toBe(false);
+    expect(correctIfAnswered(c.expected, held)).toBe(true);
   });
 
   test("the report shows the headline metrics and per-kind accuracy", async () => {

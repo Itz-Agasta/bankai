@@ -66,8 +66,11 @@ const needPhoto = (file: string, photo: string) => {
 const RATING_FIELDS = ["voltage", "kva", "kw", "phase", "frequency"] as const;
 const RATING = /^\d+(\.\d+)?(\/\d+(\.\d+)?)*$/;
 
+// Photos used together in a scenario are one unit, and one unit never straddles splits.
+const splitOf = new Map<string, string>();
 const labels = await check(`${SET}/labels`, PhotoLabel, (file, l) => {
   needPhoto(file, l.photo);
+  splitOf.set(l.photo, l.split);
   for (const f of RATING_FIELDS) {
     const v = l.fields[f];
     if (v !== undefined && v !== "unreadable" && !RATING.test(v)) {
@@ -80,6 +83,11 @@ const labels = await check(`${SET}/labels`, PhotoLabel, (file, l) => {
 
 const scenarios = await check(`${SET}/scenarios`, Scenario, (file, s) => {
   s.photos.forEach((p) => needPhoto(file, p));
+  for (const p of s.photos) {
+    const split = splitOf.get(p);
+    if (split && split !== s.split)
+      errors.push(`${rel(file)}: split ${s.split}, but ${p} is labelled ${split}`);
+  }
   if (basename(file, ".json") !== s.id) errors.push(`${rel(file)}: name the file ${s.id}.json`);
   if (bareName(file, "project", s.project) && !existsSync(join(ROOT, PROJECTS, s.project))) {
     errors.push(`${rel(file)}: project ${PROJECTS}/${s.project} not found`);

@@ -1,0 +1,17 @@
+{
+  "photo": "syn-nb-gen5-plate-hard.jpg",
+  "equipment_type": "generator",
+  "fields": {
+    "manufacturer": "KIRLOSKAR OIL ENGINES LTD",
+    "model": "unreadable",
+    "serial": "unreadable",
+    "kva": "unreadable",
+    "kw": "unreadable",
+    "voltage": "unreadable",
+    "phase": "unreadable",
+    "frequency": "unreadable"
+  },
+  "hard": true,
+  "people_checked": true,
+  "split": "test"
+}

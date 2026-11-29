@@ -1,0 +1,13 @@
+{
+  "id": "s029-tx4-2000kva",
+  "project": "alpha",
+  "photos": ["syn-nb-tx4-plate.jpg", "syn-nb-tx4-whole.jpg"],
+  "location": "TX-YARD-4",
+  "expected": {
+    "status": "flagged",
+    "subject_tag": "TX-4",
+    "failing_checks": ["spec"]
+  },
+  "kind": "spec_mismatch",
+  "split": "calibration"
+}

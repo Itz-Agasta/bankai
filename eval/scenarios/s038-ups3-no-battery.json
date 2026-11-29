@@ -1,0 +1,14 @@
+{
+  "id": "s038-ups3-no-battery",
+  "project": "alpha",
+  "photos": ["syn-gpt-ups3-plate.jpg", "syn-gpt-ups3-whole.jpg"],
+  "location": "UPS-RM-B",
+  "expected": {
+    "status": "flagged",
+    "subject_tag": "UPS-3",
+    "failing_checks": ["completeness"]
+  },
+  "kind": "partial_shipment",
+  "split": "test",
+  "observed_components": ["ups module", "bypass panel"]
+}

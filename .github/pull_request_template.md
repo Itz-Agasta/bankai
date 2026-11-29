@@ -9,7 +9,7 @@ What changes and why, in two or three lines. Add a small diagram, file tree or d
 
 ## Merge danger
 
-**Door:** two-way (easy to roll back) or one-way (hard to undo)
+**Door:** two-way (a revert undoes it) or one-way (hard to undo)
 
 **Blast radius:** what this can break, in one word, then a line if needed
 

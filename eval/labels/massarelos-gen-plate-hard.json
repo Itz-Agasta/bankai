@@ -1,0 +1,15 @@
+{
+  "photo": "massarelos-gen-plate-hard.jpg",
+  "equipment_type": "generator",
+  "fields": {
+    "manufacturer": "Siemens-Schuckert Werke",
+    "model": "unreadable",
+    "serial": "unreadable",
+    "voltage": "unreadable",
+    "kw": "unreadable",
+    "frequency": "unreadable"
+  },
+  "hard": true,
+  "people_checked": true,
+  "split": "calibration"
+}

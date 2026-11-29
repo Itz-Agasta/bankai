@@ -1,0 +1,13 @@
+{
+  "id": "s045-gen3-caterpillar-hard",
+  "project": "alpha",
+  "photos": ["syn-gpt-gen3-plate-hard.jpg", "syn-gpt-gen3-whole.jpg"],
+  "location": "PAD-D",
+  "expected": {
+    "status": "flagged",
+    "subject_tag": "GEN-3",
+    "failing_checks": ["substitution"]
+  },
+  "kind": "unapproved_substitution",
+  "split": "test"
+}

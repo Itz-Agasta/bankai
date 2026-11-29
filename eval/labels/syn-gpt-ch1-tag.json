@@ -1,0 +1,10 @@
+{
+  "photo": "syn-gpt-ch1-tag.jpg",
+  "equipment_type": "chiller",
+  "fields": {
+    "tag": "CH-1"
+  },
+  "hard": false,
+  "people_checked": true,
+  "split": "calibration"
+}

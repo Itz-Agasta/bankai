@@ -1,0 +1,15 @@
+{
+  "photo": "syn-gpt-crah1-plate-angle.jpg",
+  "equipment_type": "crah",
+  "fields": {
+    "manufacturer": "Vertiv",
+    "model": "PX040DA1",
+    "serial": "2509LP04411",
+    "voltage": "415",
+    "phase": "3",
+    "frequency": "50"
+  },
+  "hard": false,
+  "people_checked": true,
+  "split": "calibration"
+}

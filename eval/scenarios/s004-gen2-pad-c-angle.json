@@ -1,0 +1,13 @@
+{
+  "id": "s004-gen2-pad-c-angle",
+  "project": "alpha",
+  "photos": ["syn-gpt-gen2-plate-angle.jpg", "syn-gpt-gen2-whole.jpg"],
+  "location": "PAD-C",
+  "expected": {
+    "status": "confirmed",
+    "subject_tag": "GEN-2",
+    "failing_checks": []
+  },
+  "kind": "correct",
+  "split": "calibration"
+}

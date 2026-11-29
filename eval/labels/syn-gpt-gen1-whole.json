@@ -1,0 +1,10 @@
+{
+  "photo": "syn-gpt-gen1-whole.jpg",
+  "equipment_type": "generator",
+  "fields": {
+    "tag": "GEN-1"
+  },
+  "hard": false,
+  "people_checked": true,
+  "split": "test"
+}

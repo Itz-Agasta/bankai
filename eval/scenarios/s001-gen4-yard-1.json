@@ -1,0 +1,13 @@
+{
+  "id": "s001-gen4-yard-1",
+  "project": "alpha",
+  "photos": ["syn-nb-gen4-plate.jpg", "syn-nb-gen4-whole.jpg"],
+  "location": "GEN-YARD-1",
+  "expected": {
+    "status": "confirmed",
+    "subject_tag": "GEN-4",
+    "failing_checks": []
+  },
+  "kind": "correct",
+  "split": "calibration"
+}

@@ -1,0 +1,16 @@
+{
+  "photo": "bonn-tg2-plate.jpg",
+  "equipment_type": "generator",
+  "fields": {
+    "manufacturer": "General Electric",
+    "model": "ATI 96",
+    "serial": "5268354",
+    "voltage": "13800",
+    "kva": "48000",
+    "phase": "unreadable",
+    "frequency": "unreadable"
+  },
+  "hard": false,
+  "people_checked": true,
+  "split": "test"
+}

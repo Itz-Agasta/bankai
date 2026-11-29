@@ -1,0 +1,13 @@
+{
+  "id": "s019-gen1-pad-a-angle",
+  "project": "alpha",
+  "photos": ["syn-gpt-gen1-plate-angle.jpg", "syn-gpt-gen1-whole.jpg"],
+  "location": "PAD-A",
+  "expected": {
+    "status": "flagged",
+    "subject_tag": "GEN-1",
+    "failing_checks": ["location", "revision", "schedule_impact"]
+  },
+  "kind": "superseded_revision",
+  "split": "test"
+}

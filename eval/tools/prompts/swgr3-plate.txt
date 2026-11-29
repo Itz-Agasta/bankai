@@ -1,0 +1,15 @@
+Image 1 is a real phone photo of equipment on a site. Use it only as the reference for camera, lighting and everyday photo quality, not for layout, objects or text.
+
+Scene: a data center construction site in Navi Mumbai.
+Subject: a white printed rating label on the front of a grey low-voltage switchgear panel.
+Details: Photorealistic handheld iPhone photo, ordinary everyday snapshot, slightly off-centre, mild sensor noise, natural colours, quality high. Taken straight on from arm's length. Light dust and wear on the plate.
+EXACT TEXT, each line rendered exactly once, in this order, and no other words anywhere:
+"Schneider Electric"
+"Masterpact MTZ2"
+"MODEL  MTZ2 40H1"
+"SERIAL NO.  M25-0617733" (M, 2, 5, -, 0, 6, 1, 7, 7, 3, 3)
+"RATED VOLTAGE  415 V"
+"RATED CURRENT  4000 A"
+"PHASE  3"
+"FREQUENCY  50 Hz"
+Constraints: no people, no hands, no other readable text, labels or logos anywhere.

@@ -1,0 +1,10 @@
+{
+  "photo": "syn-gpt-gen2-tag.jpg",
+  "equipment_type": "generator",
+  "fields": {
+    "tag": "GEN-2"
+  },
+  "hard": false,
+  "people_checked": true,
+  "split": "calibration"
+}

@@ -1,0 +1,10 @@
+{
+  "photo": "nersc-swbd-tag.jpg",
+  "equipment_type": "switchgear",
+  "fields": {
+    "tag": "UO-B"
+  },
+  "hard": false,
+  "people_checked": true,
+  "split": "calibration"
+}

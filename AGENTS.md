@@ -13,7 +13,7 @@ Bankai checks data center equipment on site. It reads photos and voice notes, li
 | `skills/bankai` | The `bankai` skill the MCP server serves to agents |
 | `data/templates` | Empty project files to start from |
 | `data/fixtures/mini` | Tiny complete project used by tests |
-| `data/projects/` | Eval projects (Project Alpha, being built) |
+| `data/projects/` | Eval projects (Project Alpha) |
 | `eval/` | Photos, labels, scenarios |
 | `docs/` | Overview, architecture, dataset plan, data format, web API |
 | `.agents/skills/` | Skills for coding agents |

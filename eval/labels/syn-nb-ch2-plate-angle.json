@@ -1,0 +1,15 @@
+{
+  "photo": "syn-nb-ch2-plate-angle.jpg",
+  "equipment_type": "chiller",
+  "fields": {
+    "manufacturer": "Carrier",
+    "model": "30XA-1002",
+    "serial": "4925Q71180",
+    "voltage": "415",
+    "phase": "3",
+    "frequency": "50"
+  },
+  "hard": false,
+  "people_checked": true,
+  "split": "test"
+}

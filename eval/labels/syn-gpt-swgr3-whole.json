@@ -1,0 +1,10 @@
+{
+  "photo": "syn-gpt-swgr3-whole.jpg",
+  "equipment_type": "switchgear",
+  "fields": {
+    "tag": "SWGR-3"
+  },
+  "hard": false,
+  "people_checked": true,
+  "split": "calibration"
+}

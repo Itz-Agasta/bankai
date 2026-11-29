@@ -1,0 +1,10 @@
+{
+  "photo": "nersc-crac7-tag.jpg",
+  "equipment_type": "crah",
+  "fields": {
+    "tag": "CRAC-7"
+  },
+  "hard": false,
+  "people_checked": true,
+  "split": "calibration"
+}

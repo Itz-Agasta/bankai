@@ -1,0 +1,11 @@
+{
+  "photo": "cummins-cj300-gen-plate-hard.jpg",
+  "equipment_type": "generator",
+  "fields": {
+    "manufacturer": "unreadable",
+    "model": "unreadable"
+  },
+  "hard": true,
+  "people_checked": true,
+  "split": "calibration"
+}

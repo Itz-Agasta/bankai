@@ -3,7 +3,7 @@
 The exact shape of every file Bankai reads. CI rejects anything that does not match. Check locally before you push:
 
 ```bash
-just validate-data data/fixtures/mini    # project files (use data/projects/alpha once it exists)
+just validate-data data/projects/alpha   # project files
 just validate-eval                       # labels, scenarios, photos
 ```
 
@@ -96,7 +96,7 @@ A missing `decisions.json` or `actions.json` means no rows. `tag`, `activity`, `
 
 ## Photos
 
-`eval/photos/`, JPEG or PNG only. No people, no faces, no screens with names. Run `just strip-exif eval/photos` before every commit; it rewrites only photos that still carry EXIF, XMP or IPTC. CI fails on any photo with that metadata. Name files `<tag or unit>-<view>.<jpg|jpeg|png>`, lower case, for example `gen-3-plate-front.jpg`.
+`eval/photos/`, JPEG or PNG only. No people, no faces, no screens with names. Run `just strip-exif eval/photos` before every commit; it rewrites only photos that still carry EXIF, XMP or IPTC. CI fails on any photo with that metadata. Name files `<tag or unit>-<view>.<jpg|jpeg|png>`, lower case, for example `gen-3-plate-front.jpg`. The prefix sets the tier the report scores a photo under: `syn-` for a generated image (`syn-gpt-` names gpt-image-2 and `syn-nb-` Nano Banana 2 as the generator, any other `syn-` name reports generator `unknown`), `prop-` for a photographed print, anything else is a real photo.
 
 ## Photo labels
 
@@ -105,12 +105,13 @@ A missing `decisions.json` or `actions.json` means no rows. `tag`, `activity`, `
 | Key | Meaning |
 |---|---|
 | `photo` | File name inside `eval/photos/`, no folders |
-| `equipment_type` | `generator`, `transformer`, `panel`, `ups`, `ahu`, `chiller`, `pump`, ... |
+| `equipment_type` | `generator`, `transformer`, `panel`, `ups`, `ahu`, `chiller`, `pump`, … |
 | `fields` | Any of `manufacturer`, `model`, `serial`, `tag`, `voltage`, `kva`, `kw`, `phase`, `frequency`, as printed. Ratings (`voltage`, `kva`, `kw`, `phase`, `frequency`) are the number only: no unit and no thousands comma (`415`, `415/240`, `1500` for a plate printed `1,500 kVA`). `just validate-eval` rejects `415 V` and `1,500`. Use `"unreadable"` when you cannot read it. Leave a field out when it is not on the plate. |
 | `hard` | `true` for the deliberate glare, shadow or blur shot |
 | `people_checked` | Must be `true`: you checked the photo has no people |
+| `split` | `calibration` or `test`. Every photo of one unit sits in the same split; `just validate-eval` rejects a scenario whose photos are labelled with another split |
 
-Never guess a value. `"unreadable"` is a correct label.
+Never guess a value. `"unreadable"` is a correct label. A whole-unit shot with no legible plate may have `fields: {}`: the photo is still part of the set, but nothing in it is being asserted.
 
 ## Scenarios
 
@@ -127,6 +128,8 @@ Never guess a value. `"unreadable"` is a correct label.
 | `expected.failing_checks` | Any of `identity`, `spec`, `substitution`, `location`, `revision`, `completeness`, `schedule_impact` |
 | `expected.candidates` | Optional: tags Bankai should list when it cannot pick one |
 | `kind` | `correct`, `wrong_location`, `superseded_revision`, `spec_mismatch`, `partial_shipment`, `unapproved_substitution`, `unreadable`, `not_in_project` |
+| `split` | `calibration` or `test`, the same split as its photos' unit |
+| `observed_components` | Optional: the PO components seen on site, for example `["generator", "day tank"]`. Leave it out when nobody checked; the completeness check then reports unknown |
 
 ## Voice notes
 

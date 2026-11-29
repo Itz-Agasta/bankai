@@ -1,0 +1,16 @@
+Image 1 is a real phone photo of equipment on a site. Use it only as the reference for camera, lighting and everyday photo quality, not for layout, objects or text.
+
+Scene: a data center construction site in Navi Mumbai.
+Subject: a riveted brushed-aluminium rating nameplate on the green sheet-metal canopy door of a diesel generator set.
+Details: Photorealistic handheld iPhone photo, ordinary everyday snapshot, slightly off-centre, mild sensor noise, natural colours, quality high. Taken straight on from arm's length. Light dust and wear on the plate.
+EXACT TEXT, each line rendered exactly once, in this order, and no other words anywhere:
+"CUMMINS INDIA LIMITED"
+"DIESEL GENERATING SET"
+"MODEL  C1010D5P"
+"SERIAL NO.  KJ25-098216" (K, J, 2, 5, -, 0, 9, 8, 2, 1, 6)
+"RATING  1010 kVA / 808 kWe  PRIME"
+"VOLTAGE  415 V"
+"PHASE  3"
+"FREQUENCY  50 Hz"
+"POWER FACTOR  0.8"
+Constraints: no people, no hands, no other readable text, labels or logos anywhere.

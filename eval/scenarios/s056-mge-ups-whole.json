@@ -1,0 +1,13 @@
+{
+  "id": "s056-mge-ups-whole",
+  "project": "alpha",
+  "photos": ["mge-eps6000-whole.jpg"],
+  "location": "UPS-RM-A",
+  "expected": {
+    "status": "needs_human",
+    "subject_tag": null,
+    "failing_checks": []
+  },
+  "kind": "unreadable",
+  "split": "calibration"
+}

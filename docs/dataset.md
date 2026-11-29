@@ -46,7 +46,7 @@ Privacy rules still apply: role and device IDs only (`SUPT-01`, `DRV-17`), synth
 
 ## 2. Photos, the input Bankai must read
 
-Photograph campus equipment with a nameplate: diesel generator (DG) sets, transformers, electrical panels and switchboards, UPS units, air handling units (AHUs), chillers, pumps.
+Photograph equipment with a nameplate: diesel generator (DG) sets, transformers, electrical panels and switchboards, UPS units, air handling units (AHUs), chillers, pumps.
 
 For each piece of equipment, take:
 
@@ -72,12 +72,32 @@ Never guess a value. `unreadable` is a valid label: it tests that Bankai reports
 
 Use the `label-photo` skill. File format: `data-format.md`.
 
+### How this set was built
+
+The eval knows three sources and scores each one on its own row, so no tier hides inside another. Real and synthetic photos are committed today; props are not yet.
+
+| Tier | Files | Where they come from |
+|---|---|---|
+| Real | everything not named `syn-*` or `prop-*` | Openly licensed Wikimedia Commons photos, most from one real data-center power room (UPS, PDU, transfer switches, CRAC units, switchboards). A few old generator plates stay as hard-to-read and not-in-project cases. |
+| Synthetic | `syn-gpt-*`, `syn-nb-*` | Generated plates and units for gear that has no openly licensed nameplate photos: diesel gensets, chillers, transformers, a CRAH unit, LV switchgear, a UPS. `syn-gpt-*` comes from gpt-image-2, `syn-nb-*` from Nano Banana 2, and the report splits the synthetic row by generator. |
+| Props | `prop-*` | Synthetic plates printed and photographed with a phone, for the demo. None in the set yet; once added they get their own row. |
+
+How the synthetic files were made:
+
+- Each prompt is in `eval/tools/prompts/`. A real Commons photo is attached as a reference for camera, light and photo quality only.
+- Plates use real makers and catalogue models with invented serial numbers.
+- `eval/tools/derive.sh` makes the angled and hard shots the same way every time, and `eval/tools/finish.sh` strips all metadata.
+- Every label is read off the final image, never copied from the prompt. Fields washed out on a hard shot are `unreadable`.
+- `eval/PHOTO_CREDITS.md` names the generator, prompt and reference for every file.
+
+Every label and scenario has a `split`. All photos of one unit share a split. `calibration` is for fitting the abstention threshold (`eval/calibrate.py`, real photos only, since live inputs are real), but no fit has met the target yet, so the threshold is still the hand-set 0.7 (see `EVAL_REPORT.md`); `test` gives the headline numbers in `EVAL_REPORT.md`.
+
 ## 3. Verification scenarios, the verdict key
 
 Each scenario is one exam question:
 
-- **Input:** photo or photos, location (room or pad), Project Alpha state at that moment
-- **Expect:** status (`confirmed`, `flagged`, `needs_human`), which checks pass or fail, and the citations the answer must carry
+- **Input**: photo or photos, location (room or pad), Project Alpha state at that moment
+- **Expect**: status (`confirmed`, `flagged`, `needs_human`), which checks pass or fail, and the citations the answer must carry
 
 Example: photo of a generator on Pad B, PO says Cat 3516, photo nameplate says Cummins C2000, no matching submittal. Expect a substitution failure, cited to the PO line, submittal (or its absence), and the photo region.
 
@@ -94,11 +114,11 @@ Build about 60 scenarios, balanced across:
 | Unreadable nameplate | Retake request, not a guess |
 | Not in project | Must flag; never invent a record |
 
-Use the `make-scenario` skill. CI checks format. The “not in project” cases prove fabrication rate stays at 0.
+Use the `make-scenario` skill. CI checks format. The “not in project” cases test that the fabrication rate stays at 0.
 
 ## 4. Voice notes, the ears
 
-Write about 30 scripts (“GEN-3 landed on pad B, controls cabinet missing”), turn them into audio with the `generate-voice-note` skill (synthetic voices only, rotate the six Groq voices), and write the expected claims for each. Format: `docs/data-format.md`, "Voice notes".
+Write about 30 scripts (“GEN-3 landed on pad B, controls cabinet missing”), turn them into audio with the `generate-voice-note` skill (synthetic voices only, rotate the six Groq voices), and write the expected claims for each. Format: `docs/data-format.md`, “Voice notes”.
 
 ## 5. Blind set, the anti-cheat
 
@@ -108,9 +128,9 @@ Write 20 test cases without reading the rules code. If accuracy collapses on bli
 
 Split labelled data three ways:
 
-- **Calibration:** fit the calibrator (when to be confident)
-- **Held-out test:** report accuracy here; never tune rules on this split
-- **Blind:** scored once at the end
+- **Calibration**: fit the abstention threshold (when to be confident)
+- **Held-out test**: report accuracy here; never tune rules on this split
+- **Blind**: scored once at the end
 
 `bankai eval` reports:
 
@@ -118,12 +138,13 @@ Split labelled data three ways:
 - Verdict accuracy (scenario status)
 - Selective accuracy vs coverage (of cases answered, how often right; how many handed to a human)
 - Fabrication rate (must be 0)
-- Calibration error, cost, and latency per run
+- Cost and latency per run
+- A By tier table with verdict, selective, coverage and field accuracy per split, tier and generator
 
 ## Rules that never bend
 
-- **Citation or drop:** any value without a citation is removed before output
-- **No real people:** no faces, names, GPS, or device identity in photos or audio; synthetic voices only for test audio
-- **Never invent:** vendors, products, model numbers, and sources; “not in project” must flag
-- **`unreadable` is success:** it drives retake and abstain, not a guessed field
-- **Honest numbers:** every accuracy figure shown is what `bankai eval` measured
+- **Citation or drop**: any value without a citation is removed before output
+- **No real people**: no faces, names, GPS, or device identity in photos or audio; synthetic voices only for test audio
+- **Never invent**: vendors, products, model numbers, and sources; “not in project” must flag
+- **`unreadable` is success**: it drives retake and abstain, not a guessed field
+- **Honest numbers**: every accuracy figure shown is what `bankai eval` measured

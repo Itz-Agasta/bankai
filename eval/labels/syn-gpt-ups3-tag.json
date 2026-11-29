@@ -1,0 +1,10 @@
+{
+  "photo": "syn-gpt-ups3-tag.jpg",
+  "equipment_type": "ups",
+  "fields": {
+    "tag": "UPS-3"
+  },
+  "hard": false,
+  "people_checked": true,
+  "split": "test"
+}

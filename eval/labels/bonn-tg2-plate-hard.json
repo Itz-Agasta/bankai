@@ -1,0 +1,16 @@
+{
+  "photo": "bonn-tg2-plate-hard.jpg",
+  "equipment_type": "generator",
+  "fields": {
+    "manufacturer": "General Electric",
+    "model": "unreadable",
+    "serial": "unreadable",
+    "voltage": "unreadable",
+    "kva": "unreadable",
+    "phase": "unreadable",
+    "frequency": "unreadable"
+  },
+  "hard": true,
+  "people_checked": true,
+  "split": "test"
+}
