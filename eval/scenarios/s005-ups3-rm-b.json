@@ -1,0 +1,13 @@
+{
+  "id": "s005-ups3-rm-b",
+  "project": "alpha",
+  "photos": ["syn-gpt-ups3-plate.jpg", "syn-gpt-ups3-whole.jpg"],
+  "location": "UPS-RM-B",
+  "expected": {
+    "status": "confirmed",
+    "subject_tag": "UPS-3",
+    "failing_checks": []
+  },
+  "kind": "correct",
+  "split": "test"
+}

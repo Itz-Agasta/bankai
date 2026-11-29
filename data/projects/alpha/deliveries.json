@@ -139,15 +139,6 @@
     "line": 2,
     "po": "PO-1002",
     "tag": "UPS-3",
-    "item": "battery cabinet",
-    "qty": 1,
-    "driver_id": "DRV-16"
-  },
-  {
-    "ticket": "DT-106",
-    "line": 3,
-    "po": "PO-1002",
-    "tag": "UPS-3",
     "item": "bypass panel",
     "qty": 1,
     "driver_id": "DRV-16"
@@ -158,15 +149,6 @@
     "po": "PO-1002",
     "tag": "CH-1",
     "item": "chiller",
-    "qty": 1,
-    "driver_id": "DRV-17"
-  },
-  {
-    "ticket": "DT-107",
-    "line": 2,
-    "po": "PO-1002",
-    "tag": "CH-1",
-    "item": "pump skid",
     "qty": 1,
     "driver_id": "DRV-17"
   },

@@ -1,0 +1,13 @@
+{
+  "id": "s013-ups3-rm-c",
+  "project": "alpha",
+  "photos": ["syn-gpt-ups3-plate-angle.jpg", "syn-gpt-ups3-whole.jpg"],
+  "location": "UPS-RM-C",
+  "expected": {
+    "status": "flagged",
+    "subject_tag": "UPS-3",
+    "failing_checks": ["location"]
+  },
+  "kind": "wrong_location",
+  "split": "test"
+}

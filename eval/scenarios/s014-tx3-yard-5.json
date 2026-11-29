@@ -1,0 +1,13 @@
+{
+  "id": "s014-tx3-yard-5",
+  "project": "alpha",
+  "photos": ["syn-gpt-tx3-plate-angle.jpg", "syn-gpt-tx3-tag.jpg"],
+  "location": "TX-YARD-5",
+  "expected": {
+    "status": "flagged",
+    "subject_tag": "TX-3",
+    "failing_checks": ["location"]
+  },
+  "kind": "wrong_location",
+  "split": "test"
+}

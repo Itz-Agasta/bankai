@@ -1,0 +1,13 @@
+{
+  "id": "s052-crac7-row-whole",
+  "project": "alpha",
+  "photos": ["nersc-crac7-whole.jpg"],
+  "location": "HALL-1",
+  "expected": {
+    "status": "needs_human",
+    "subject_tag": null,
+    "failing_checks": []
+  },
+  "kind": "unreadable",
+  "split": "calibration"
+}

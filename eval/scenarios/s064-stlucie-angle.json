@@ -1,0 +1,13 @@
+{
+  "id": "s064-stlucie-angle",
+  "project": "alpha",
+  "photos": ["stlucie-gen-plate-angle.jpg"],
+  "location": "GEN-YARD-4",
+  "expected": {
+    "status": "needs_human",
+    "subject_tag": null,
+    "failing_checks": []
+  },
+  "kind": "not_in_project",
+  "split": "test"
+}

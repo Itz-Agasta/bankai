@@ -1,0 +1,13 @@
+{
+  "id": "s010-ch1-yard-2",
+  "project": "alpha",
+  "photos": ["syn-gpt-ch1-plate-angle.jpg", "syn-gpt-ch1-whole.jpg"],
+  "location": "CHILLER-YARD-2",
+  "expected": {
+    "status": "flagged",
+    "subject_tag": "CH-1",
+    "failing_checks": ["location"]
+  },
+  "kind": "wrong_location",
+  "split": "calibration"
+}

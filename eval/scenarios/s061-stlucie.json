@@ -1,0 +1,13 @@
+{
+  "id": "s061-stlucie",
+  "project": "alpha",
+  "photos": ["stlucie-gen-plate.jpg", "stlucie-gen-whole.jpg"],
+  "location": "PAD-E",
+  "expected": {
+    "status": "needs_human",
+    "subject_tag": null,
+    "failing_checks": []
+  },
+  "kind": "not_in_project",
+  "split": "test"
+}

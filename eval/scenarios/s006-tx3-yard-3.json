@@ -1,0 +1,13 @@
+{
+  "id": "s006-tx3-yard-3",
+  "project": "alpha",
+  "photos": ["syn-gpt-tx3-plate.jpg", "syn-gpt-tx3-whole.jpg"],
+  "location": "TX-YARD-3",
+  "expected": {
+    "status": "confirmed",
+    "subject_tag": "TX-3",
+    "failing_checks": []
+  },
+  "kind": "correct",
+  "split": "test"
+}

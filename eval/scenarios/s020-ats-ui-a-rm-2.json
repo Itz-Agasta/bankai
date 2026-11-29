@@ -1,0 +1,13 @@
+{
+  "id": "s020-ats-ui-a-rm-2",
+  "project": "alpha",
+  "photos": ["asco-7000-ats-plate.jpg", "asco-7000-ats-tag.jpg"],
+  "location": "ATS-RM-2",
+  "expected": {
+    "status": "flagged",
+    "subject_tag": "ATS-UI-A",
+    "failing_checks": ["location", "revision"]
+  },
+  "kind": "superseded_revision",
+  "split": "calibration"
+}

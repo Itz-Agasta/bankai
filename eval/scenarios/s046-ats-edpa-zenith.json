@@ -1,0 +1,13 @@
+{
+  "id": "s046-ats-edpa-zenith",
+  "project": "alpha",
+  "photos": ["nersc-ats-edpa-plate.jpg"],
+  "location": "ATS-RM-1",
+  "expected": {
+    "status": "flagged",
+    "subject_tag": "ATS-EDPA",
+    "failing_checks": ["substitution"]
+  },
+  "kind": "unapproved_substitution",
+  "split": "test"
+}
