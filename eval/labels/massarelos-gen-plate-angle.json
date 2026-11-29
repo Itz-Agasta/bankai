@@ -3,11 +3,11 @@
   "equipment_type": "generator",
   "fields": {
     "manufacturer": "Siemens-Schuckert Werke",
-    "model": "D.U.G 400/40",
+    "model": "unreadable",
     "serial": "470830 N",
-    "voltage": "550",
-    "kw": "500",
-    "frequency": "50"
+    "voltage": "unreadable",
+    "kw": "unreadable",
+    "frequency": "unreadable"
   },
   "hard": false,
   "people_checked": true,

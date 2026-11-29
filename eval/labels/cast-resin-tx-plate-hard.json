@@ -3,11 +3,11 @@
   "equipment_type": "transformer",
   "fields": {
     "manufacturer": "Trafo-Union",
-    "model": "TG 5644 D",
-    "serial": "K 7 80099",
-    "voltage": "20000/400",
-    "kva": "400",
-    "frequency": "50"
+    "model": "unreadable",
+    "serial": "unreadable",
+    "voltage": "unreadable",
+    "kva": "unreadable",
+    "frequency": "unreadable"
   },
   "hard": true,
   "people_checked": true,

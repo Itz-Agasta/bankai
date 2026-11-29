@@ -1,8 +1,8 @@
 {
-  "id": "s062-ermen-engels",
+  "id": "s062-skagit-gorge21-angle",
   "project": "alpha",
-  "photos": ["ermen-engels-gen-plate.jpg", "ermen-engels-gen-whole.jpg"],
-  "location": "PAD-E",
+  "photos": ["skagit-gorge21-plate-angle.jpg"],
+  "location": "GEN-YARD-4",
   "expected": {
     "status": "needs_human",
     "subject_tag": null,

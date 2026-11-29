@@ -1,13 +1,13 @@
 {
-  "id": "s064-stlucie-angle",
+  "id": "s064-hoellenstein-hard",
   "project": "alpha",
-  "photos": ["stlucie-gen-plate-angle.jpg"],
-  "location": "GEN-YARD-4",
+  "photos": ["hoellenstein-gen-plate-hard.jpg"],
+  "location": "PAD-E",
   "expected": {
     "status": "needs_human",
     "subject_tag": null,
     "failing_checks": []
   },
   "kind": "not_in_project",
-  "split": "test"
+  "split": "calibration"
 }

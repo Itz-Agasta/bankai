@@ -26,30 +26,17 @@ cropped to the nameplate; the `Derived from` column says which.
 | File | Source | Author | Licence | Derived from |
 |---|---|---|---|---|
 | `bonn-tg2-whole.jpg` | [DETAIL INTERIOR VIEW OF TURBINE-GENERATOR UNIT NO 2 IN MAIN R…](https://commons.wikimedia.org/wiki/File:DETAIL_INTERIOR_VIEW_OF_TURBINE-GENERATOR_UNIT_NO_2_IN_MAIN_ROOM_(LEVEL_%2B55)_OF_POWERHOUSE_-1._-_Bonneville_Project,_Powerhouse_No.1,_Spanning_Bradford_Slough,_from_Bradford_HAER_ORE,26-BONV,2-E-31.tif) | Historic American Engineering Record (Library of Congress) | Public domain | no |
-| `bonn-tg2-plate.jpg` | [DETAIL INTERIOR VIEW OF NAMEPLATES ON TURBINE-GENERATOR UNIT …](https://commons.wikimedia.org/wiki/File:DETAIL_INTERIOR_VIEW_OF_NAMEPLATES_ON_TURBINE-GENERATOR_UNIT_NO_2_IN_POWERHOUSE_-1_ON_LEVEL_%2B55._-_Bonneville_Project,_Powerhouse_No.1,_Spanning_Bradford_Slough,_from_Bradford_HAER_ORE,26-BONV,2-E-36.tif) | Historic American Engineering Record (Library of Congress) | Public domain | no |
-| `bonn-tg2-plate-angle.jpg` | [DETAIL INTERIOR VIEW OF NAMEPLATES ON TURBINE-GENERATOR UNIT …](https://commons.wikimedia.org/wiki/File:DETAIL_INTERIOR_VIEW_OF_NAMEPLATES_ON_TURBINE-GENERATOR_UNIT_NO_2_IN_POWERHOUSE_-1_ON_LEVEL_%2B55._-_Bonneville_Project,_Powerhouse_No.1,_Spanning_Bradford_Slough,_from_Bradford_HAER_ORE,26-BONV,2-E-36.tif) | Historic American Engineering Record (Library of Congress) | Public domain | `bonn-tg2-plate.jpg` |
+| `bonn-tg2-plate.jpg` | [DETAIL INTERIOR VIEW OF NAMEPLATES ON TURBINE-GENERATOR UNIT …](https://commons.wikimedia.org/wiki/File:DETAIL_INTERIOR_VIEW_OF_NAMEPLATES_ON_TURBINE-GENERATOR_UNIT_NO_2_IN_POWERHOUSE_-1_ON_LEVEL_%2B55._-_Bonneville_Project,_Powerhouse_No.1,_Spanning_Bradford_Slough,_from_Bradford_HAER_ORE,26-BONV,2-E-36.tif) | Historic American Engineering Record (Library of Congress) | Public domain | `bonn-tg2-plate.jpg` |
 | `bonn-tg2-plate-hard.jpg` | [DETAIL INTERIOR VIEW OF NAMEPLATES ON TURBINE-GENERATOR UNIT …](https://commons.wikimedia.org/wiki/File:DETAIL_INTERIOR_VIEW_OF_NAMEPLATES_ON_TURBINE-GENERATOR_UNIT_NO_2_IN_POWERHOUSE_-1_ON_LEVEL_%2B55._-_Bonneville_Project,_Powerhouse_No.1,_Spanning_Bradford_Slough,_from_Bradford_HAER_ORE,26-BONV,2-E-36.tif) | Historic American Engineering Record (Library of Congress) | Public domain | `bonn-tg2-plate.jpg` |
-| `bonn-tg2-tag.jpg` | [DETAIL INTERIOR VIEW OF NAMEPLATES ON TURBINE-GENERATOR UNIT …](https://commons.wikimedia.org/wiki/File:DETAIL_INTERIOR_VIEW_OF_NAMEPLATES_ON_TURBINE-GENERATOR_UNIT_NO_2_IN_POWERHOUSE_-1_ON_LEVEL_%2B55._-_Bonneville_Project,_Powerhouse_No.1,_Spanning_Bradford_Slough,_from_Bradford_HAER_ORE,26-BONV,2-E-36.tif) | Historic American Engineering Record (Library of Congress) | Public domain | `bonn-tg2-plate.jpg` |
-
-## stlucie-gen (generator)
-
-| File | Source | Author | Licence | Derived from |
-|---|---|---|---|---|
-| `stlucie-gen-whole.jpg` | [DETAIL INTERIOR VIEW OF ELECTRIC GENERATOR ON UPPER LEVEL ON …](https://commons.wikimedia.org/wiki/File:DETAIL_INTERIOR_VIEW_OF_ELECTRIC_GENERATOR_ON_UPPER_LEVEL_ON_HYDROELECTRIC_POWER_HOUSE_-_St._Lucie_Canal,_Lock_No._1,_Hydroelectric_Power_House,_St._Lucie,_Cross_State_Canal,_HAER_FL-20-A-3-8.tif) | Bryant, Richard T. | Public domain | no |
-| `stlucie-gen-plate.jpg` | [DETAIL OF WESTINGHOUSE AND B. MORGAN SMITH NAMEPLATES ON ELEC…](https://commons.wikimedia.org/wiki/File:DETAIL_OF_WESTINGHOUSE_AND_B._MORGAN_SMITH_NAMEPLATES_ON_ELECTRIC_GENERATOR_IN_UPPER_LEVEL_OF_HYDROELECTRIC_POWER_HOUSE_-_St._Lucie_Canal,_Lock_No._1,_Hydroelectric_Power_House,_St._HAER_FL-20-A-3-9.tif) | Bryant, Richard T. | Public domain | no |
-| `stlucie-gen-plate-angle.jpg` | [DETAIL OF WESTINGHOUSE AND B. MORGAN SMITH NAMEPLATES ON ELEC…](https://commons.wikimedia.org/wiki/File:DETAIL_OF_WESTINGHOUSE_AND_B._MORGAN_SMITH_NAMEPLATES_ON_ELECTRIC_GENERATOR_IN_UPPER_LEVEL_OF_HYDROELECTRIC_POWER_HOUSE_-_St._Lucie_Canal,_Lock_No._1,_Hydroelectric_Power_House,_St._HAER_FL-20-A-3-9.tif) | Bryant, Richard T. | Public domain | `stlucie-gen-plate.jpg` |
-| `stlucie-gen-plate-hard.jpg` | [DETAIL OF WESTINGHOUSE AND B. MORGAN SMITH NAMEPLATES ON ELEC…](https://commons.wikimedia.org/wiki/File:DETAIL_OF_WESTINGHOUSE_AND_B._MORGAN_SMITH_NAMEPLATES_ON_ELECTRIC_GENERATOR_IN_UPPER_LEVEL_OF_HYDROELECTRIC_POWER_HOUSE_-_St._Lucie_Canal,_Lock_No._1,_Hydroelectric_Power_House,_St._HAER_FL-20-A-3-9.tif) | Bryant, Richard T. | Public domain | `stlucie-gen-plate.jpg` |
-| `stlucie-gen-tag.jpg` | [DETAIL OF WESTINGHOUSE AND B. MORGAN SMITH NAMEPLATES ON ELEC…](https://commons.wikimedia.org/wiki/File:DETAIL_OF_WESTINGHOUSE_AND_B._MORGAN_SMITH_NAMEPLATES_ON_ELECTRIC_GENERATOR_IN_UPPER_LEVEL_OF_HYDROELECTRIC_POWER_HOUSE_-_St._Lucie_Canal,_Lock_No._1,_Hydroelectric_Power_House,_St._HAER_FL-20-A-3-9.tif) | Bryant, Richard T. | Public domain | `stlucie-gen-plate.jpg` |
 
 ## skagit-gorge21 (generator)
 
 | File | Source | Author | Licence | Derived from |
 |---|---|---|---|---|
 | `skagit-gorge21-whole.jpg` | [INTERIOR GORGE POWERHOUSE LOOKING SOUTHWEST AT UNITS 23, 22, …](https://commons.wikimedia.org/wiki/File:INTERIOR_GORGE_POWERHOUSE_LOOKING_SOUTHWEST_AT_UNITS_23,_22,_AND_21_(BOTTOM-TOP),_1989._-_Skagit_Power_Development,_Gorge_Powerhouse,_On_Skagit_River,_0.4_mile_upstream_from_HAER_WASH,37-NEHA.V,1-B-7.tif) | Historic American Engineering Record (Library of Congress) | Public domain | no |
-| `skagit-gorge21-plate.jpg` | [NAMEPLATES FOR UNIT 21, GORGE POWERHOUSE, 1989. - Skagit Powe…](https://commons.wikimedia.org/wiki/File:NAMEPLATES_FOR_UNIT_21,_GORGE_POWERHOUSE,_1989._-_Skagit_Power_Development,_Gorge_Powerhouse,_On_Skagit_River,_0.4_mile_upstream_from_Newhalem,_Newhalem,_Whatcom_County,_WA_HAER_WASH,37-NEHA.V,1-B-10.tif) | Historic American Engineering Record (Library of Congress) | Public domain | no |
+| `skagit-gorge21-plate.jpg` | [NAMEPLATES FOR UNIT 21, GORGE POWERHOUSE, 1989. - Skagit Powe…](https://commons.wikimedia.org/wiki/File:NAMEPLATES_FOR_UNIT_21,_GORGE_POWERHOUSE,_1989._-_Skagit_Power_Development,_Gorge_Powerhouse,_On_Skagit_River,_0.4_mile_upstream_from_Newhalem,_Newhalem,_Whatcom_County,_WA_HAER_WASH,37-NEHA.V,1-B-10.tif) | Historic American Engineering Record (Library of Congress) | Public domain | `skagit-gorge21-plate.jpg` |
 | `skagit-gorge21-plate-angle.jpg` | [NAMEPLATES FOR UNIT 21, GORGE POWERHOUSE, 1989. - Skagit Powe…](https://commons.wikimedia.org/wiki/File:NAMEPLATES_FOR_UNIT_21,_GORGE_POWERHOUSE,_1989._-_Skagit_Power_Development,_Gorge_Powerhouse,_On_Skagit_River,_0.4_mile_upstream_from_Newhalem,_Newhalem,_Whatcom_County,_WA_HAER_WASH,37-NEHA.V,1-B-10.tif) | Historic American Engineering Record (Library of Congress) | Public domain | `skagit-gorge21-plate.jpg` |
 | `skagit-gorge21-plate-hard.jpg` | [NAMEPLATES FOR UNIT 21, GORGE POWERHOUSE, 1989. - Skagit Powe…](https://commons.wikimedia.org/wiki/File:NAMEPLATES_FOR_UNIT_21,_GORGE_POWERHOUSE,_1989._-_Skagit_Power_Development,_Gorge_Powerhouse,_On_Skagit_River,_0.4_mile_upstream_from_Newhalem,_Newhalem,_Whatcom_County,_WA_HAER_WASH,37-NEHA.V,1-B-10.tif) | Historic American Engineering Record (Library of Congress) | Public domain | `skagit-gorge21-plate.jpg` |
-| `skagit-gorge21-tag.jpg` | [NAMEPLATES FOR UNIT 21, GORGE POWERHOUSE, 1989. - Skagit Powe…](https://commons.wikimedia.org/wiki/File:NAMEPLATES_FOR_UNIT_21,_GORGE_POWERHOUSE,_1989._-_Skagit_Power_Development,_Gorge_Powerhouse,_On_Skagit_River,_0.4_mile_upstream_from_Newhalem,_Newhalem,_Whatcom_County,_WA_HAER_WASH,37-NEHA.V,1-B-10.tif) | Historic American Engineering Record (Library of Congress) | Public domain | `skagit-gorge21-plate.jpg` |
 
 ## mge-eps6000 (ups)
 
@@ -69,7 +56,6 @@ cropped to the nameplate; the `Derived from` column says which.
 | `massarelos-gen-plate.jpg` | [Siemens-Schuckertwerke generator nameplate at Massarelos Powe…](https://commons.wikimedia.org/wiki/File:Siemens-Schuckertwerke_generator_nameplate_at_Massarelos_Power_Station,_Porto.jpg) | Novoklimov | CC0 | no |
 | `massarelos-gen-plate-angle.jpg` | [Siemens-Schuckertwerke generator nameplate at Massarelos Powe…](https://commons.wikimedia.org/wiki/File:Siemens-Schuckertwerke_generator_nameplate_at_Massarelos_Power_Station,_Porto.jpg) | Novoklimov | CC0 | `massarelos-gen-plate.jpg` |
 | `massarelos-gen-plate-hard.jpg` | [Siemens-Schuckertwerke generator nameplate at Massarelos Powe…](https://commons.wikimedia.org/wiki/File:Siemens-Schuckertwerke_generator_nameplate_at_Massarelos_Power_Station,_Porto.jpg) | Novoklimov | CC0 | `massarelos-gen-plate.jpg` |
-| `massarelos-gen-tag.jpg` | [Siemens-Schuckertwerke generator nameplate at Massarelos Powe…](https://commons.wikimedia.org/wiki/File:Siemens-Schuckertwerke_generator_nameplate_at_Massarelos_Power_Station,_Porto.jpg) | Novoklimov | CC0 | `massarelos-gen-plate.jpg` |
 
 ## hoellenstein-gen (generator)
 
@@ -79,17 +65,6 @@ cropped to the nameplate; the `Derived from` column says which.
 | `hoellenstein-gen-plate.jpg` | [Hoellenstein-Kraftwerk Tag der offenen Tür 2026 Typenschild G…](https://commons.wikimedia.org/wiki/File:Hoellenstein-Kraftwerk_Tag_der_offenen_T%C3%BCr_2026_Typenschild_Generator_MSW_36734.jpg) | Gomera-b | CC BY-SA 4.0 | no |
 | `hoellenstein-gen-plate-angle.jpg` | [Hoellenstein-Kraftwerk Tag der offenen Tür 2026 Typenschild G…](https://commons.wikimedia.org/wiki/File:Hoellenstein-Kraftwerk_Tag_der_offenen_T%C3%BCr_2026_Typenschild_Generator_MSW_36734.jpg) | Gomera-b | CC BY-SA 4.0 | `hoellenstein-gen-plate.jpg` |
 | `hoellenstein-gen-plate-hard.jpg` | [Hoellenstein-Kraftwerk Tag der offenen Tür 2026 Typenschild G…](https://commons.wikimedia.org/wiki/File:Hoellenstein-Kraftwerk_Tag_der_offenen_T%C3%BCr_2026_Typenschild_Generator_MSW_36734.jpg) | Gomera-b | CC BY-SA 4.0 | `hoellenstein-gen-plate.jpg` |
-| `hoellenstein-gen-tag.jpg` | [Hoellenstein-Kraftwerk Tag der offenen Tür 2026 Typenschild G…](https://commons.wikimedia.org/wiki/File:Hoellenstein-Kraftwerk_Tag_der_offenen_T%C3%BCr_2026_Typenschild_Generator_MSW_36734.jpg) | Gomera-b | CC BY-SA 4.0 | `hoellenstein-gen-plate.jpg` |
-
-## ermen-engels-gen (generator)
-
-| File | Source | Author | Licence | Derived from |
-|---|---|---|---|---|
-| `ermen-engels-gen-whole.jpg` | [Generator im LVR-Industriemuseum in Engelskirchen.JPG](https://commons.wikimedia.org/wiki/File:Generator_im_LVR-Industriemuseum_in_Engelskirchen.JPG) | NearEMPTiness | CC BY-SA 3.0 | no |
-| `ermen-engels-gen-plate.jpg` | [Typenschild des Generators im LVR-Industriemuseum in Engelski…](https://commons.wikimedia.org/wiki/File:Typenschild_des_Generators_im_LVR-Industriemuseum_in_Engelskirchen.JPG) | NearEMPTiness | CC BY-SA 3.0 | no |
-| `ermen-engels-gen-plate-angle.jpg` | [Typenschild des Generators im LVR-Industriemuseum in Engelski…](https://commons.wikimedia.org/wiki/File:Typenschild_des_Generators_im_LVR-Industriemuseum_in_Engelskirchen.JPG) | NearEMPTiness | CC BY-SA 3.0 | `ermen-engels-gen-plate.jpg` |
-| `ermen-engels-gen-plate-hard.jpg` | [Typenschild des Generators im LVR-Industriemuseum in Engelski…](https://commons.wikimedia.org/wiki/File:Typenschild_des_Generators_im_LVR-Industriemuseum_in_Engelskirchen.JPG) | NearEMPTiness | CC BY-SA 3.0 | `ermen-engels-gen-plate.jpg` |
-| `ermen-engels-gen-tag.jpg` | [Typenschild des Generators im LVR-Industriemuseum in Engelski…](https://commons.wikimedia.org/wiki/File:Typenschild_des_Generators_im_LVR-Industriemuseum_in_Engelskirchen.JPG) | NearEMPTiness | CC BY-SA 3.0 | `ermen-engels-gen-plate.jpg` |
 
 ## cast-resin-tx (transformer)
 

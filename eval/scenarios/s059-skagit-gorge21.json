@@ -9,5 +9,5 @@
     "failing_checks": []
   },
   "kind": "not_in_project",
-  "split": "calibration"
+  "split": "test"
 }

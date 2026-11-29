@@ -2,7 +2,7 @@
   "photo": "cummins-cj300-gen-plate-angle.jpg",
   "equipment_type": "generator",
   "fields": {
-    "manufacturer": "Cummins",
+    "manufacturer": "unreadable",
     "model": "CJ 300 D5P"
   },
   "hard": false,

@@ -2,12 +2,12 @@
   "id": "s060-bonn-tg2",
   "project": "alpha",
   "photos": ["bonn-tg2-plate.jpg", "bonn-tg2-whole.jpg"],
-  "location": "PAD-E",
+  "location": "GEN-YARD-4",
   "expected": {
     "status": "needs_human",
     "subject_tag": null,
     "failing_checks": []
   },
   "kind": "not_in_project",
-  "split": "calibration"
+  "split": "test"
 }

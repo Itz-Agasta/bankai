@@ -1,7 +1,7 @@
 {
-  "id": "s061-stlucie",
+  "id": "s061-massarelos-angle",
   "project": "alpha",
-  "photos": ["stlucie-gen-plate.jpg", "stlucie-gen-whole.jpg"],
+  "photos": ["massarelos-gen-plate-angle.jpg"],
   "location": "PAD-E",
   "expected": {
     "status": "needs_human",
@@ -9,5 +9,5 @@
     "failing_checks": []
   },
   "kind": "not_in_project",
-  "split": "test"
+  "split": "calibration"
 }

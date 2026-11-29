@@ -2,10 +2,10 @@
   "photo": "nersc-pdu2-plate-angle.jpg",
   "equipment_type": "pdu",
   "fields": {
-    "manufacturer": "MGE",
-    "tag": "PDU-#2",
-    "voltage": "480",
-    "phase": "3"
+    "manufacturer": "unreadable",
+    "tag": "unreadable",
+    "voltage": "unreadable",
+    "phase": "unreadable"
   },
   "hard": false,
   "people_checked": true,

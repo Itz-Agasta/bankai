@@ -3,14 +3,14 @@
   "equipment_type": "generator",
   "fields": {
     "manufacturer": "General Electric",
-    "model": "ATI 96",
-    "serial": "5263352",
-    "voltage": "13800",
-    "kva": "43000",
-    "phase": "3",
-    "frequency": "60"
+    "model": "unreadable",
+    "serial": "unreadable",
+    "voltage": "unreadable",
+    "kva": "unreadable",
+    "phase": "unreadable",
+    "frequency": "unreadable"
   },
   "hard": true,
   "people_checked": true,
-  "split": "calibration"
+  "split": "test"
 }

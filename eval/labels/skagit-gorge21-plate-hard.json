@@ -11,5 +11,5 @@
   },
   "hard": true,
   "people_checked": true,
-  "split": "calibration"
+  "split": "test"
 }

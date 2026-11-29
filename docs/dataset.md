@@ -72,6 +72,26 @@ Never guess a value. `unreadable` is a valid label: it tests that Bankai reports
 
 Use the `label-photo` skill. File format: `data-format.md`.
 
+### How this set was built
+
+The committed set has three sources, and the eval scores each one on its own row so no tier hides inside another.
+
+| Tier | Files | Where they come from |
+|---|---|---|
+| Real | everything not named `syn-*` or `prop-*` | Openly licensed Wikimedia Commons photos, most from one real data-center power room (UPS, PDU, transfer switches, CRAC units, switchboards). A few old generator plates stay as hard-to-read and not-in-project cases. |
+| Synthetic | `syn-gpt-*`, `syn-nb-*` | Generated plates and units for gear that has no openly licensed nameplate photos: diesel gensets, chillers, transformers, a CRAH unit, LV switchgear. `syn-gpt-*` comes from gpt-image-2, `syn-nb-*` from Nano Banana 2, and the report splits the synthetic row by generator. |
+| Props | `prop-*` | Synthetic plates printed and photographed with a phone, used for the demo. |
+
+How the synthetic files were made:
+
+- Each prompt is in `eval/tools/prompts/`. A real Commons photo is attached as a reference for camera, light and photo quality only.
+- Plates use real makers and catalogue models with invented serial numbers.
+- `eval/tools/derive.sh` makes the angled and hard shots the same way every time, and `eval/tools/finish.sh` strips all metadata.
+- Every label is read off the final image, never copied from the prompt. Fields washed out on a hard shot are `unreadable`.
+- `eval/PHOTO_CREDITS.md` names the generator, prompt and reference for every file.
+
+Every label and scenario has a `split`. All photos of one unit share a split. `calibration` fits the abstention threshold (`eval/calibrate.py`); `test` gives the headline numbers in `EVAL_REPORT.md`.
+
 ## 3. Verification scenarios, the verdict key
 
 Each scenario is one exam question:
