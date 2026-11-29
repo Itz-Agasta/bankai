@@ -1,0 +1,60 @@
+# Bankai eval report
+
+Set: `eval` | 65 scenarios, 466 labelled fields | nameplate crop | 2026-11-29T12:59:31.957Z
+Models: gemini-3.8-flash, openai/gpt-6.1-terra
+
+Headline numbers: held-out (test) split only. Fabrication counts every split.
+
+| Metric | Value |
+|---|---|
+| Verdict accuracy | 76.5% |
+| Selective accuracy (answered cases) | 82.6% |
+| Coverage (not handed to a human) | 67.6% |
+| Field accuracy | 77.2% |
+| Fabricated records | 0 |
+| Cost, whole run | $0.3495 (first live run; this report was re-scored from the answer cache after two label fixes) |
+| Mean latency per case | 2.6 s (first live run) |
+
+## Abstention threshold
+
+Still the hand-set 0.7. `eval/calibrate.py` found no threshold with (wrong + 1) / (answered + 1) <= 5% on the 31 calibration cases: that bound needs at least 19 answered cases with none wrong, and two answered calibration cases are wrong. More calibration cases come first.
+
+## By tier
+
+| Split | Tier | Generator | Cases | Verdict | Selective | Coverage | Fields | Field accuracy |
+|---|---|---|---|---|---|---|---|---|
+| calibration | real | - | 12 | 75.0% | n/a | 0.0% | 84 | 61.9% |
+| calibration | synthetic | gpt-image-2 | 14 | 100.0% | 100.0% | 100.0% | 86 | 90.7% |
+| calibration | synthetic | nano-banana-2 | 5 | 60.0% | 60.0% | 100.0% | 46 | 87.0% |
+| test | real | - | 14 | 64.3% | 75.0% | 28.6% | 106 | 65.1% |
+| test | synthetic | gpt-image-2 | 14 | 100.0% | 100.0% | 100.0% | 98 | 91.8% |
+| test | synthetic | nano-banana-2 | 6 | 50.0% | 40.0% | 83.3% | 46 | 73.9% |
+
+## By scenario kind
+
+| Kind | Correct |
+|---|---|
+| correct | 8/9 |
+| not_in_project | 8/8 |
+| partial_shipment | 8/8 |
+| spec_mismatch | 3/8 |
+| superseded_revision | 5/8 |
+| unapproved_substitution | 5/8 |
+| unreadable | 8/8 |
+| wrong_location | 7/8 |
+
+## Wrong cases
+
+- `s009-esb-a-yard-1`: expected confirmed ESB-A, got needs_human ESB-A (no failing checks)
+- `s016-pdu-e-hall-2`: expected flagged PDU-E, got flagged PDU-E (substitution, location)
+- `s021-ats-ui-a-rm-2`: expected flagged ATS-UI-A, got needs_human ATS-UI-A (location, revision)
+- `s022-ats-ui-a-rm-2-angle`: expected flagged ATS-UI-A, got needs_human ATS-UI-A (location, revision)
+- `s025-tx1-yard-4`: expected flagged TX-1, got needs_human - (no failing checks)
+- `s026-gen5-433v`: expected flagged GEN-5, got confirmed GEN-5 (no failing checks)
+- `s027-gen5-433v-angle`: expected flagged GEN-5, got confirmed GEN-5 (no failing checks)
+- `s028-gen5-433v-tag`: expected flagged GEN-5, got confirmed GEN-5 (no failing checks)
+- `s029-tx4-2000kva`: expected flagged TX-4, got flagged TX-4 (spec, substitution)
+- `s031-tx4-2000kva-tag`: expected flagged TX-4, got flagged TX-4 (spec, substitution)
+- `s047-ats-edpa-zenith`: expected flagged ATS-EDPA, got needs_human ATS-EDPA (no failing checks)
+- `s048-ats-edpa-zenith-angle`: expected flagged ATS-EDPA, got needs_human ATS-EDPA (no failing checks)
+- `s049-ats-edpa-zenith-tag`: expected flagged ATS-EDPA, got needs_human ATS-EDPA (no failing checks)
