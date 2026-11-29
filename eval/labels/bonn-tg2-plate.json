@@ -7,8 +7,8 @@
     "serial": "5268354",
     "voltage": "13800",
     "kva": "48000",
-    "phase": "3",
-    "frequency": "60"
+    "phase": "unreadable",
+    "frequency": "unreadable"
   },
   "hard": false,
   "people_checked": true,

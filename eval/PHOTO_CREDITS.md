@@ -59,7 +59,7 @@ cropped to the nameplate; the `Derived from` column says which.
 
 | File | Source | Author | Licence | Derived from |
 |---|---|---|---|---|
-| `hoellenstein-gen-whole.jpg` | [Hoellenstein-Kraftwerk Tag der offenen Tür 2026 Generator.jpg](https://commons.wikimedia.org/wiki/File:Hoellenstein-Kraftwerk_Tag_der_offenen_T%C3%BCr_2026_Generator.jpg) | Gomera-b | CC BY-SA 4.0 | no |
+| `hoellenstein-gen-whole.jpg` | [Hoellenstein-Kraftwerk Tag der offenen Tür 2026 Generator.jpg](https://commons.wikimedia.org/wiki/File:Hoellenstein-Kraftwerk_Tag_der_offenen_T%C3%BCr_2026_Generator.jpg) | Gomera-b | CC BY-SA 4.0 | crop to remove bystanders |
 | `hoellenstein-gen-plate.jpg` | [Hoellenstein-Kraftwerk Tag der offenen Tür 2026 Typenschild G…](https://commons.wikimedia.org/wiki/File:Hoellenstein-Kraftwerk_Tag_der_offenen_T%C3%BCr_2026_Typenschild_Generator_MSW_36734.jpg) | Gomera-b | CC BY-SA 4.0 | no |
 | `hoellenstein-gen-plate-angle.jpg` | [Hoellenstein-Kraftwerk Tag der offenen Tür 2026 Typenschild G…](https://commons.wikimedia.org/wiki/File:Hoellenstein-Kraftwerk_Tag_der_offenen_T%C3%BCr_2026_Typenschild_Generator_MSW_36734.jpg) | Gomera-b | CC BY-SA 4.0 | `hoellenstein-gen-plate.jpg` |
 | `hoellenstein-gen-plate-hard.jpg` | [Hoellenstein-Kraftwerk Tag der offenen Tür 2026 Typenschild G…](https://commons.wikimedia.org/wiki/File:Hoellenstein-Kraftwerk_Tag_der_offenen_T%C3%BCr_2026_Typenschild_Generator_MSW_36734.jpg) | Gomera-b | CC BY-SA 4.0 | `hoellenstein-gen-plate.jpg` |
