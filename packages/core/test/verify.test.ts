@@ -52,11 +52,11 @@ const failing = (v: Verdict) =>
     .sort();
 
 describe("verifyEquipment", () => {
-  test("GEN-3 on the superseded pad is flagged with location and revision", async () => {
+  test("GEN-3 on the superseded pad is flagged with location, revision and the re-set slip", async () => {
     const v = await verify({ location: "PAD-A" });
     expect(v.status).toBe("flagged");
     expect(v.subject_tag).toBe("GEN-3");
-    expect(failing(v)).toEqual(["location", "revision"]);
+    expect(failing(v)).toEqual(["location", "revision", "schedule_impact"]);
     expect(v.install_readiness).toEqual({ status: "blocked", blockers: ["location", "revision"] });
     for (const c of v.checks.filter((c) => c.result !== "unknown"))
       expect(c.citations.length).toBeGreaterThan(0);

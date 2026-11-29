@@ -74,6 +74,28 @@ describe("location and revision", () => {
   });
 });
 
+describe("schedule impact on a photo", () => {
+  test("a unit set by a superseded drawing must be re-set, so the milestone slips by a range", () => {
+    const impact = run({ location: "PAD-A" })("schedule_impact");
+    expect(impact.result).toBe("fail");
+    const { low, likely, high, unit } = impact.range!;
+    expect(unit).toBe("days");
+    expect(likely).toBe(2);
+    expect(low).toBeLessThanOrEqual(likely);
+    expect(high).toBeGreaterThanOrEqual(likely);
+    expect(impact.citations).toContainEqual({ kind: "schedule_activity", ref: "A10" });
+  });
+
+  test("a correctly placed unit has no schedule impact check", () => {
+    expect(run({ location: "PAD-B" })("schedule_impact")).toBeUndefined();
+  });
+
+  test("a misplaced unit with no activity has no schedule impact check", () => {
+    const project = { ...mini, activities: mini.activities.filter((a) => a.tag !== "GEN-3") };
+    expect(run({ project, location: "PAD-A" })("schedule_impact")).toBeUndefined();
+  });
+});
+
 describe("spec", () => {
   test("a kVA unit suffix is not a thousands multiplier", () => {
     expect(run({ fields: { ...GEN3, kva: "1800 kVA" } })("spec").result).toBe("fail");
