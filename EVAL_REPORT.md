@@ -19,7 +19,7 @@ Re-scored from the answer cache after label fixes made once the first live run w
 
 ## Abstention threshold
 
-Still the hand-set 0.7. `eval/calibrate.py` found no threshold with (wrong + 1) / (answered + 1) <= 5% on the 31 calibration cases: that bound needs at least 19 answered cases with none wrong, and two answered calibration cases are wrong. More calibration cases come first.
+Still the hand-set 0.7, not calibrated. `eval/calibrate.py` fits only on real photos, because live inputs are real and synthetic plates score on a different confidence range (real 0.5 to 0.88, synthetic 0.92 to 1.0). The 5% target needs at least 19 answered real cases with none wrong. Only 3 of the 12 real calibration cases link to a unit, so the calibrator refuses to fit, and the threshold stays hand-set until it can.
 
 ## By tier
 

@@ -90,7 +90,7 @@ How the synthetic files were made:
 - Every label is read off the final image, never copied from the prompt. Fields washed out on a hard shot are `unreadable`.
 - `eval/PHOTO_CREDITS.md` names the generator, prompt and reference for every file.
 
-Every label and scenario has a `split`. All photos of one unit share a split. `calibration` is for fitting the abstention threshold (`eval/calibrate.py`), but no fit has met the target yet, so the threshold is still the hand-set 0.7 (see `EVAL_REPORT.md`); `test` gives the headline numbers in `EVAL_REPORT.md`.
+Every label and scenario has a `split`. All photos of one unit share a split. `calibration` is for fitting the abstention threshold (`eval/calibrate.py`, real photos only, since live inputs are real), but no fit has met the target yet, so the threshold is still the hand-set 0.7 (see `EVAL_REPORT.md`); `test` gives the headline numbers in `EVAL_REPORT.md`.
 
 ## 3. Verification scenarios, the verdict key
 

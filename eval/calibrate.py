@@ -1,6 +1,9 @@
-"""Fit the abstention threshold on the calibration split (D14, target risk 5%).
+"""Fit the abstention threshold on real photos in the calibration split (D14, target risk 5%).
 
 usage: python3 eval/calibrate.py eval/out/results.jsonl [packages/core/calibrator.json]
+
+Only real photos count: live inputs are real, and synthetic plates score on a different
+confidence range, so pooling them would set the threshold from the wrong cases.
 
 A case Bankai linked to a unit is "answered" at threshold t when its confidence is at least t.
 Each case is scored as if answered (`correct_if_answered`, written by `bankai eval`), so the
@@ -33,19 +36,23 @@ def main() -> None:
         sys.exit(__doc__)
     out = sys.argv[2] if len(sys.argv) > 2 else "packages/core/calibrator.json"
     rows = [json.loads(line) for line in open(sys.argv[1]) if line.strip()]
-    cal = [r for r in rows if r.get("type") == "case" and r.get("split") == "calibration"]
+    cal = [
+        r
+        for r in rows
+        if r.get("type") == "case" and r.get("split") == "calibration" and r.get("tier") == "real"
+    ]
     t, n, wrong = fit(cal)
     if t is None:
-        sys.exit(f"no threshold meets risk {RISK} on {len(cal)} calibration cases; calibrator unchanged")
+        sys.exit(f"no threshold meets risk {RISK} on {len(cal)} real calibration cases; calibrator unchanged")
     json.dump(
         {
             "threshold": t,
-            "source": f"eval/calibrate.py, target risk {RISK} on {len(cal)} calibration cases ({n} answered, {wrong} wrong), {date.today()}",
+            "source": f"eval/calibrate.py, target risk {RISK} on {len(cal)} real calibration cases ({n} answered, {wrong} wrong), {date.today()}",
         },
         open(out, "w"),
         indent=2,
     )
-    print(f"threshold {t}: {n} of {len(cal)} calibration cases answered, {wrong} wrong")
+    print(f"threshold {t}: {n} of {len(cal)} real calibration cases answered, {wrong} wrong")
 
 
 if __name__ == "__main__":
