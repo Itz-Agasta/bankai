@@ -25,6 +25,20 @@ describe("eval file schemas", () => {
     expect(Scenario.safeParse({ ...scenario, location: "" }).success).toBe(false);
   });
 
+  test("label and scenario need a calibration or test split", async () => {
+    const label = await readJson("eval/labels/_template.json");
+    const scenario = await readJson("eval/scenarios/_template.json");
+    for (const [schema, file] of [
+      [PhotoLabel, label],
+      [Scenario, scenario],
+    ] as const) {
+      const { split: _, ...noSplit } = file;
+      expect(schema.safeParse(noSplit).success).toBe(false);
+      expect(schema.safeParse({ ...file, split: "holdout" }).success).toBe(false);
+      expect(schema.safeParse({ ...file, split: "test" }).success).toBe(true);
+    }
+  });
+
   test("a scenario with an unknown kind is rejected", async () => {
     const scenario = await readJson("eval/scenarios/_template.json");
     expect(Scenario.safeParse({ ...scenario, kind: "vibes" }).success).toBe(false);

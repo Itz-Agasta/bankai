@@ -4,5 +4,6 @@
   "photos": ["gen-3-plate.jpg"],
   "location": "PAD-C",
   "expected": { "status": "flagged", "subject_tag": "GEN-3", "failing_checks": ["location"] },
-  "kind": "wrong_location"
+  "kind": "wrong_location",
+  "split": "test"
 }

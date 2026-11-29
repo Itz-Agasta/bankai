@@ -3,6 +3,10 @@ import { Field } from "./observation";
 import { ClaimType } from "./update";
 import { CheckName, Status } from "./verdict";
 
+/** Calibration fits the abstention threshold; test is the held-out split the headline numbers come from. */
+export const Split = z.enum(["calibration", "test"]);
+export type Split = z.infer<typeof Split>;
+
 /** Ground truth for one photo: each field exactly as printed, or "unreadable". */
 export const PhotoLabel = z.object({
   photo: z.string().min(1),
@@ -10,6 +14,7 @@ export const PhotoLabel = z.object({
   fields: z.partialRecord(Field, z.string().min(1)),
   hard: z.boolean(),
   people_checked: z.literal(true),
+  split: Split,
 });
 export type PhotoLabel = z.infer<typeof PhotoLabel>;
 
@@ -37,6 +42,9 @@ export const Scenario = z.object({
     candidates: z.array(z.string().min(1)).optional(),
   }),
   kind: ScenarioKind,
+  split: Split,
+  /** Components seen on site, for the completeness check; omit when nobody looked. */
+  observed_components: z.array(z.string().min(1)).optional(),
 });
 export type Scenario = z.infer<typeof Scenario>;
 

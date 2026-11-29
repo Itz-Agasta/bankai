@@ -61,7 +61,12 @@ export async function runEval(opts: {
     const photos = s.photos.map(photo);
     const p = await project(s.project);
     const actual = await verifyEquipment(
-      { photos, location: s.location, noCrop: opts.noCrop },
+      {
+        photos,
+        location: s.location,
+        observedComponents: s.observed_components,
+        noCrop: opts.noCrop,
+      },
       { project: p, models: opts.models(photos), tracer: memoryTracer(s.id) },
     );
     actual.models.forEach((m) => models.add(m));

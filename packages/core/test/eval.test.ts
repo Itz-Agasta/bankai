@@ -105,6 +105,22 @@ describe("runEval on the fixture set", () => {
     expect(r.selectiveAccuracy).toBe(1);
   });
 
+  test("observed components reach the completeness rule", async () => {
+    const set = await copySet();
+    const file = join(set, "scenarios/s001-gen3-correct.json");
+    const s = JSON.parse(await readFile(file, "utf8"));
+    await writeFile(file, JSON.stringify({ ...s, observed_components: ["generator"] }));
+    const c = (await evaluate(set)).cases.find((x) => x.id === "s001-gen3-correct")!;
+    const completeness = c.actual.checks.find((x) => x.name === "completeness")!;
+    expect(completeness.result).toBe("fail");
+    expect(completeness.reason).toStartWith("missing:");
+  });
+
+  test("a scenario without observed components leaves completeness unknown", async () => {
+    const c = (await evaluate()).cases.find((x) => x.id === "s001-gen3-correct")!;
+    expect(c.actual.checks.find((x) => x.name === "completeness")!.result).toBe("unknown");
+  });
+
   test("a wrong expectation lowers verdict accuracy to 2 of 3", async () => {
     const set = await copySet();
     const file = join(set, "scenarios/s002-gen3-wrong-pad.json");

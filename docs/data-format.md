@@ -109,6 +109,7 @@ A missing `decisions.json` or `actions.json` means no rows. `tag`, `activity`, `
 | `fields` | Any of `manufacturer`, `model`, `serial`, `tag`, `voltage`, `kva`, `kw`, `phase`, `frequency`, as printed. Ratings (`voltage`, `kva`, `kw`, `phase`, `frequency`) are the number only: no unit and no thousands comma (`415`, `415/240`, `1500` for a plate printed `1,500 kVA`). `just validate-eval` rejects `415 V` and `1,500`. Use `"unreadable"` when you cannot read it. Leave a field out when it is not on the plate. |
 | `hard` | `true` for the deliberate glare, shadow or blur shot |
 | `people_checked` | Must be `true`: you checked the photo has no people |
+| `split` | `calibration` or `test`. Every photo of one unit sits in the same split |
 
 Never guess a value. `"unreadable"` is a correct label. A whole-unit shot usually shows no legible
 plate, so its label may have `fields: {}`: the photo is still part of the set, but nothing in it is
@@ -129,6 +130,8 @@ being asserted.
 | `expected.failing_checks` | Any of `identity`, `spec`, `substitution`, `location`, `revision`, `completeness`, `schedule_impact` |
 | `expected.candidates` | Optional: tags Bankai should list when it cannot pick one |
 | `kind` | `correct`, `wrong_location`, `superseded_revision`, `spec_mismatch`, `partial_shipment`, `unapproved_substitution`, `unreadable`, `not_in_project` |
+| `split` | `calibration` or `test`, the same split as its photos' unit |
+| `observed_components` | Optional: the PO components seen on site, for example `["generator", "day tank"]`. Leave it out when nobody checked; the completeness check then reports unknown |
 
 ## Voice notes
 
