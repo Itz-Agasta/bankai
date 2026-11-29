@@ -92,7 +92,6 @@ export function scheduleImpact(ctx: RuleContext, delay: Range): Check {
 /** How far delaying `own` (their first activities) pushes the last milestone. */
 export function impactOf(acts: Activity[], own: Activity[], delay: Range): Check {
   const recorded = delaysOf(acts);
-  const baseline = forwardPass(acts, "likely", recorded);
   const points = [delay.low, delay.likely, delay.high];
   if (
     !points.every((d) => Number.isFinite(d) && d >= 0) ||
@@ -108,29 +107,37 @@ export function impactOf(acts: Activity[], own: Activity[], delay: Range): Check
       "no_delay",
       own.map((a) => cite.activity(a.id)),
     );
-  const milestone = acts
-    .filter((a) => a.milestone)
-    .sort((a, b) => baseline.get(b.id)!.ef - baseline.get(a.id)!.ef)[0];
-  if (!milestone) return check("schedule_impact", "unknown", "no_milestone");
-  const base = baseline.get(milestone.id)!.ef;
-
   const ownIds = new Set(own.map((a) => a.id));
+  const affected = downstream(acts, ownIds);
   const entries = own.filter((a) => !a.predecessors.some((p) => ownIds.has(p)));
-  const slip = (d: Durations, days: number) => {
-    // Delay only the unit's first activities; the pass carries it down the chain once.
+  // Each end of the range against its own baseline, so the network's own spread is not blamed on this unit.
+  const slip = (id: string, d: Durations, days: number) => {
     const delays = new Map(recorded);
     for (const a of entries) delays.set(a.id, (recorded.get(a.id) ?? 0) + days);
-    return Math.max(0, forwardPass(acts, d, delays).get(milestone.id)!.ef - base);
+    const before = forwardPass(acts, d, recorded).get(id)!.ef;
+    return Math.max(0, forwardPass(acts, d, delays).get(id)!.ef - before);
   };
-  const range: Range = {
-    low: slip("low", delay.low),
-    likely: slip("likely", delay.likely),
-    high: slip("high", delay.high),
+  const rangeFor = (id: string): Range => ({
+    low: slip(id, "low", delay.low),
+    likely: slip(id, "likely", delay.likely),
+    high: slip(id, "high", delay.high),
     unit: "days",
-  };
-
-  const affected = downstream(acts, new Set(own.map((a) => a.id)));
+  });
+  const fed = acts
+    .filter((a) => a.milestone && affected.has(a.id))
+    .map((m) => ({ m, range: rangeFor(m.id) }))
+    .sort((x, y) => y.range.likely - x.range.likely || y.range.high - x.range.high);
+  if (!fed.length && !acts.some((a) => a.milestone))
+    return check("schedule_impact", "unknown", "no_milestone");
   const blocked = affected.size - own.length;
+  if (!fed.length)
+    return check(
+      "schedule_impact",
+      "pass",
+      `${blocked} activities blocked; no milestone depends on them`,
+      own.map((a) => cite.activity(a.id)),
+    );
+  const { m: milestone, range } = fed[0]!;
   const reason = `${blocked} activities blocked; ${milestone.name} slips ${range.likely} days (range ${range.low} to ${range.high})`;
   const citations = acts.filter((a) => affected.has(a.id)).map((a) => cite.activity(a.id));
   return {
