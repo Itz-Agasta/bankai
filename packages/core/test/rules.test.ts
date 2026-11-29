@@ -154,9 +154,7 @@ describe("substitution", () => {
   });
 
   test("the ordered model under another maker name needs a human", () => {
-    const check = run({ fields: { manufacturer: "GE SYSTEMS", model: "C2000D6" } })(
-      "substitution",
-    );
+    const check = run({ fields: { manufacturer: "GE SYSTEMS", model: "C2000D6" } })("substitution");
     expect(check.result).toBe("unknown");
     expect(check.reason).toStartWith("maker_differs");
     expect(check.citations).toContainEqual({ kind: "po_line", ref: "PO-1042#L14" });
