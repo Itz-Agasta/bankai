@@ -1,0 +1,1 @@
+Gen one is set on pad A, matching the old layout.

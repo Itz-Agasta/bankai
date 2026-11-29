@@ -1,0 +1,15 @@
+{
+  "id": "n001-gen1-set-pad-b",
+  "project": "alpha",
+  "audio": "n001-gen1-set-pad-b.wav",
+  "expected": {
+    "status": "confirmed",
+    "claims": [
+      {
+        "type": "status",
+        "tag": "GEN-1",
+        "value": "set at PAD-B"
+      }
+    ]
+  }
+}

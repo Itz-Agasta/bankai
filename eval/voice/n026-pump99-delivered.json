@@ -1,0 +1,13 @@
+{
+  "id": "n026-pump99-delivered",
+  "project": "alpha",
+  "audio": "n026-pump99-delivered.wav",
+  "expected": {
+    "status": "needs_human",
+    "claims": [
+      {
+        "type": "status"
+      }
+    ]
+  }
+}

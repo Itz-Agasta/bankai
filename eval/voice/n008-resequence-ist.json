@@ -1,0 +1,14 @@
+{
+  "id": "n008-resequence-ist",
+  "project": "alpha",
+  "audio": "n008-resequence-ist.wav",
+  "expected": {
+    "status": "confirmed",
+    "claims": [
+      {
+        "type": "decision",
+        "value": "resequence the integrated systems test"
+      }
+    ]
+  }
+}

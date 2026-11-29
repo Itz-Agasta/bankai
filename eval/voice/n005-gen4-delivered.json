@@ -1,0 +1,15 @@
+{
+  "id": "n005-gen4-delivered",
+  "project": "alpha",
+  "audio": "n005-gen4-delivered.wav",
+  "expected": {
+    "status": "confirmed",
+    "claims": [
+      {
+        "type": "status",
+        "tag": "GEN-4",
+        "value": "delivered"
+      }
+    ]
+  }
+}

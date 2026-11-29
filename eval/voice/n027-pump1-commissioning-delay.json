@@ -1,0 +1,14 @@
+{
+  "id": "n027-pump1-commissioning-delay",
+  "project": "alpha",
+  "audio": "n027-pump1-commissioning-delay.wav",
+  "expected": {
+    "status": "needs_human",
+    "claims": [
+      {
+        "type": "date_change",
+        "tag": "PUMP-1"
+      }
+    ]
+  }
+}

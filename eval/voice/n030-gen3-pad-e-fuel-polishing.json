@@ -1,0 +1,18 @@
+{
+  "id": "n030-gen3-pad-e-fuel-polishing",
+  "project": "alpha",
+  "audio": "n030-gen3-pad-e-fuel-polishing.wav",
+  "expected": {
+    "status": "needs_human",
+    "claims": [
+      {
+        "type": "status",
+        "tag": "GEN-3"
+      },
+      {
+        "type": "issue",
+        "value": "fuel polishing unit"
+      }
+    ]
+  }
+}

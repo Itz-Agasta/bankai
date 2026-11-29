@@ -3,6 +3,9 @@ const TAG_ALIASES: Record<string, string> = {
   G: "GEN",
   TRANSFORMER: "TX",
   XFMR: "TX",
+  // Whisper's spelling of the spoken tags: "crack seven", "pmp ninety nine".
+  CRACK: "CRAC",
+  PMP: "PUMP",
 };
 
 const collapse = (raw: string) =>

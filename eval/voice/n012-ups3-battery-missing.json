@@ -1,0 +1,15 @@
+{
+  "id": "n012-ups3-battery-missing",
+  "project": "alpha",
+  "audio": "n012-ups3-battery-missing.wav",
+  "expected": {
+    "status": "confirmed",
+    "claims": [
+      {
+        "type": "issue",
+        "tag": "UPS-3",
+        "value": "battery cabinet"
+      }
+    ]
+  }
+}

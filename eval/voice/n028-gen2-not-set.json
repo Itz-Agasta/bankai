@@ -1,0 +1,14 @@
+{
+  "id": "n028-gen2-not-set",
+  "project": "alpha",
+  "audio": "n028-gen2-not-set.wav",
+  "expected": {
+    "status": "needs_human",
+    "claims": [
+      {
+        "type": "status",
+        "tag": "GEN-2"
+      }
+    ]
+  }
+}

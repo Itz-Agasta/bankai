@@ -1,0 +1,14 @@
+{
+  "id": "n022-crac10-wrong-hall",
+  "project": "alpha",
+  "audio": "n022-crac10-wrong-hall.wav",
+  "expected": {
+    "status": "flagged",
+    "claims": [
+      {
+        "type": "status",
+        "tag": "CRAC-10"
+      }
+    ]
+  }
+}

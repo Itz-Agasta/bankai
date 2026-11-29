@@ -1,0 +1,16 @@
+{
+  "id": "n015-gen2-set-2-weeks",
+  "project": "alpha",
+  "audio": "n015-gen2-set-2-weeks.wav",
+  "expected": {
+    "status": "flagged",
+    "claims": [
+      {
+        "type": "date_change",
+        "tag": "GEN-2",
+        "activity": "A40",
+        "value": "14"
+      }
+    ]
+  }
+}

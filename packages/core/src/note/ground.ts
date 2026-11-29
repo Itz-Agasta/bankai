@@ -179,7 +179,7 @@ export function activitySpoken(tokens: Token[], a: Vocab["activities"][number]):
 
 function roleSpoken(tokens: Token[], role: string): boolean {
   const compact = role.replace(/[^A-Za-z0-9]/g, "").toLowerCase();
-  for (const w of windows(tokens, 4)) if (w.map((x) => x.t).join("") === compact) return true;
+  for (const w of windows(tokens, 8)) if (w.map((x) => x.t).join("") === compact) return true;
   return false;
 }
 

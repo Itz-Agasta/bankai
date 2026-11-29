@@ -1,0 +1,14 @@
+{
+  "id": "n017-gen2-wrong-pad-b",
+  "project": "alpha",
+  "audio": "n017-gen2-wrong-pad-b.wav",
+  "expected": {
+    "status": "flagged",
+    "claims": [
+      {
+        "type": "status",
+        "tag": "GEN-2"
+      }
+    ]
+  }
+}

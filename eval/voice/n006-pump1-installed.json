@@ -1,0 +1,14 @@
+{
+  "id": "n006-pump1-installed",
+  "project": "alpha",
+  "audio": "n006-pump1-installed.wav",
+  "expected": {
+    "status": "confirmed",
+    "claims": [
+      {
+        "type": "status",
+        "tag": "PUMP-1"
+      }
+    ]
+  }
+}

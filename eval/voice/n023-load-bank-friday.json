@@ -1,0 +1,15 @@
+{
+  "id": "n023-load-bank-friday",
+  "project": "alpha",
+  "audio": "n023-load-bank-friday.wav",
+  "expected": {
+    "status": "needs_human",
+    "claims": [
+      {
+        "type": "date_change",
+        "tag": "GEN-1",
+        "activity": "A30"
+      }
+    ]
+  }
+}

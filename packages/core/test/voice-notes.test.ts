@@ -1,0 +1,113 @@
+import { beforeAll, describe, expect, test } from "bun:test";
+import type { Word } from "@bankai/schemas";
+import type { Transcript } from "../src/models/types";
+import { basename, join } from "node:path";
+import { runNotes, type NoteModelsFor } from "../src/eval/notes";
+import { fakeExtractor } from "../src/models/extract";
+import { fakeTranscriber } from "../src/models/speech";
+import { loadProject } from "../src/project/load";
+import type { Project } from "../src/project/types";
+import { NOTES, type Fact, type NoteSpec } from "../scripts/voice-notes/catalogue";
+import { deriveExpected, rawClaim, validateCatalogue } from "../scripts/voice-notes/lib";
+
+const EVAL = join(import.meta.dir, "../../../eval");
+
+let alpha: Project;
+beforeAll(async () => {
+  alpha = await loadProject(join(import.meta.dir, "../../../data/projects/alpha"));
+});
+
+/** The script as Whisper would hand it over: one word per token, with timings. */
+function transcriptOf(spec: NoteSpec): Transcript {
+  const words: Word[] = spec.script
+    .trim()
+    .split(/\s+/)
+    .map((text, i) => ({ i, text, start: i * 0.5, end: i * 0.5 + 0.4 }));
+  return {
+    words,
+    segments: [{ start: 0, end: words.length * 0.5, avgLogprob: -0.1, noSpeechProb: 0.01 }],
+    language: "en",
+    duration: words.length * 0.5,
+  };
+}
+
+/** A short claim text; the rules read the fields, the eval reads the text for values. */
+function textOf(fact: Fact): string {
+  switch (fact.type) {
+    case "status":
+      return [fact.tag, fact.status, fact.location ? `at ${fact.location}` : ""]
+        .filter(Boolean)
+        .join(" ");
+    case "date_change":
+      return [fact.activity ?? fact.tag, fact.days ? `${fact.days} days` : fact.date]
+        .filter(Boolean)
+        .join(" ");
+    case "issue":
+      return `${fact.component} ${fact.issue}`;
+    case "decision":
+    case "action_item":
+      return fact.phrase;
+  }
+}
+
+/** Fake models that answer with the catalogue's own facts, so the real rules are under test. */
+const modelsFor: NoteModelsFor = (audio) => {
+  const id = basename(audio, ".wav");
+  const spec = NOTES.find((n) => n.id === id);
+  if (!spec) throw new Error(`no catalogue entry for ${id}`);
+  const transcript = transcriptOf(spec);
+  const claims = spec.facts.map((fact) => ({
+    ...rawClaim(fact),
+    word_start: 0,
+    word_end: transcript.words.length - 1,
+    text: textOf(fact),
+  }));
+  return {
+    speech: fakeTranscriber("fake-speech", { "*": transcript }),
+    extract: fakeExtractor("fake-extract", { "*": { claims, names: [] } }),
+  };
+};
+
+describe("voice notes", () => {
+  test("the catalogue is valid against Project Alpha", () => {
+    expect(validateCatalogue(NOTES, alpha)).toEqual([]);
+  });
+
+  test("every note has its script, audio and expected answer on disk", async () => {
+    expect(NOTES).toHaveLength(30);
+    for (const spec of NOTES) {
+      const txt = Bun.file(join(EVAL, "voice", `${spec.id}.txt`));
+      const json = Bun.file(join(EVAL, "voice", `${spec.id}.json`));
+      const wav = Bun.file(join(EVAL, "audio", `${spec.id}.wav`));
+      expect(await txt.exists()).toBe(true);
+      expect((await txt.text()).trim()).toBe(spec.script.trim());
+      expect(await wav.exists()).toBe(true);
+      expect(await json.json()).toEqual({
+        id: spec.id,
+        project: "alpha",
+        audio: `${spec.id}.wav`,
+        expected: deriveExpected(spec, alpha),
+      });
+    }
+  });
+
+  test("the real note rules confirm, flag or escalate every note as expected", async () => {
+    const result = await runNotes({
+      set: EVAL,
+      project: async () => alpha,
+      models: modelsFor,
+      plain: (name) => name,
+    });
+    expect(result).not.toBeNull();
+    const bad = result!.cases
+      .filter((c) => !c.statusCorrect || c.matched < c.expected.claims.length)
+      .map(
+        (c) =>
+          `${c.id}: expected ${c.expected.status} (${c.expected.claims.length} claims), got ${c.actual.status} (${c.matched} matched)`,
+      );
+    expect(bad).toEqual([]);
+    expect(result!.claimPrecision).toBe(1);
+    expect(result!.claimRecall).toBe(1);
+    expect(result!.fabricated).toBe(0);
+  });
+});
