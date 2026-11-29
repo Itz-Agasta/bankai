@@ -39,6 +39,15 @@ export const substitution: Rule = (ctx) => {
       ...seen,
     ]);
   }
+  // Rebrands (Cutler-Hammer/Eaton, MGE/Schneider) and misread logos look like this; a swap rarely keeps the model.
+  if (!sub && maker && sameModel(model.value, po.model)) {
+    return check(
+      "substitution",
+      "unknown",
+      `maker_differs: ${maker.value} vs ${po.manufacturer}, model matches`,
+      [cite.poLine(po), ...seen],
+    );
+  }
   const citations = [cite.poLine(po), ...(sub ? [cite.submittal(sub.id)] : []), ...seen];
   return check(
     "substitution",
