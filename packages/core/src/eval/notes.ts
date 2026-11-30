@@ -6,9 +6,9 @@ import { fakeExtractor, type ExtractModel, type RawClaim } from "../models/extra
 import { memoryTracer } from "../models/meter";
 import { fakeTranscriber } from "../models/speech";
 import type { Transcript, TranscriptionModel } from "../models/types";
-import { activitySpoken, hasDelay, spokenAs, vocabOf } from "../note/ground";
+import { activitySpoken, hasDelay, isNegator, spokenAs, vocabOf } from "../note/ground";
 import { processNote } from "../note/process";
-import { foldTokens } from "../note/spoken";
+import { foldSpoken, foldTokens } from "../note/spoken";
 import type { Project } from "../project/types";
 
 export type NoteModels = { speech: TranscriptionModel; extract: ExtractModel };
@@ -44,16 +44,28 @@ const tagOf = (c: Claim) => refOf(c, "equipment_schedule_row")?.replace(/^[^#]*#
 const updateOf = (c: Claim, us: ProposedUpdate[]) =>
   us.find((u) => u.id.split("_").at(-1) === c.id.split("_").at(-1));
 
-function claimMatches(e: NoteScenario["expected"]["claims"][number], c: Claim, r: NoteResult) {
+export function claimMatches(
+  e: NoteScenario["expected"]["claims"][number],
+  c: Claim,
+  r: NoteResult,
+) {
   if (e.type !== c.type) return false;
   if (e.tag && tagOf(c) !== e.tag) return false;
   if (e.activity && refOf(c, "schedule_activity") !== e.activity) return false;
   if (e.value) {
-    const said = `${updateOf(c, r.updates)?.new ?? ""} ${c.text}`.toLowerCase();
-    if (!said.includes(e.value.toLowerCase())) return false;
+    const want = contentWords(e.value);
+    // The update holds the record change; the claim's wording ("not delivered") may say it with a "not".
+    const said = contentWords(updateOf(c, r.updates)?.new ?? c.text);
+    if (!want.every((t) => said.includes(t))) return false;
+    // "has not been set on pad C" must not pass for "set at PAD-C".
+    if (!want.some(isNegator) && said.some(isNegator)) return false;
   }
   return true;
 }
+
+const GLUE = new Set(["a", "an", "the", "at", "on", "in", "to", "for", "of"]);
+const contentWords = (s: string) =>
+  foldSpoken(s.toLowerCase().split(/\s+/)).filter((t) => !GLUE.has(t));
 
 /** Greedy one-to-one: each expected claim takes the first unused returned claim that fits. */
 function countMatches(s: NoteScenario, r: NoteResult): number {
