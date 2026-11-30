@@ -6,7 +6,7 @@ import { fakeExtractor, type ExtractModel, type RawClaim } from "../models/extra
 import { memoryTracer } from "../models/meter";
 import { fakeTranscriber } from "../models/speech";
 import type { Transcript, TranscriptionModel } from "../models/types";
-import { activitySpoken, hasDelay, spokenAs, vocabOf } from "../note/ground";
+import { activitySpoken, hasDelay, isNegator, spokenAs, vocabOf } from "../note/ground";
 import { processNote } from "../note/process";
 import { foldTokens } from "../note/spoken";
 import type { Project } from "../project/types";
@@ -59,8 +59,12 @@ function claimMatches(e: NoteScenario["expected"]["claims"][number], c: Claim, r
     // The proposal carries the record change; without one, the claim text must carry it.
     // The spoken span alone is not enough: that would hide a lost location or issue kind.
     const u = updateOf(c, r.updates);
-    const said = new Set(valueTokens(u ? u.new : c.text));
-    if (!valueTokens(e.value).every((t) => said.has(t))) return false;
+    const expected = valueTokens(e.value);
+    const said = valueTokens(u ? u.new : c.text);
+    const saidSet = new Set(said);
+    if (!expected.every((t) => saidSet.has(t))) return false;
+    // "controls cabinet is not missing" must not satisfy the positive value.
+    if (!expected.some(isNegator) && said.some(isNegator)) return false;
   }
   return true;
 }

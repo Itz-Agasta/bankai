@@ -163,6 +163,13 @@ describe("ground", () => {
     expect("claim" in unspoken && unspoken.claim.owner_role).toBeNull();
   });
 
+  test("Whisper's 'Crow-1' grounds as CRAH-1", () => {
+    const w = words("Crow", "1", "is", "set", "in", "hall", "1");
+    const r = g(claim({ tag: "CRAH-1", status_value: "set", location: "HALL-1", word_end: 6 }), w);
+    expect("claim" in r && r.claim.tag).toBe("CRAH-1");
+    expect("claim" in r && r.claim.doubt).toBeNull();
+  });
+
   test("a span of 61 words is span_too_long", () => {
     const w = words(...Array.from({ length: 70 }, () => "set"));
     expect(dropped(g(claim({ word_end: 60 }), w))).toBe("span_too_long");

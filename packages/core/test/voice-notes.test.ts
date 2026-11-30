@@ -121,4 +121,35 @@ describe("voice notes", () => {
     expect(result!.claimRecall).toBe(1);
     expect(result!.fabricated).toBe(0);
   });
+
+  test("a negated claim does not satisfy a positive expected value", async () => {
+    const spec = NOTES.find((n) => n.id === "n024-gen3-fuel-polishing")!;
+    const result = await runNotes({
+      set: EVAL,
+      project: async () => alpha,
+      models: (audio) => {
+        if (basename(audio, ".wav") !== spec.id) return modelsFor(audio);
+        const transcript = transcriptOf(spec);
+        return {
+          speech: fakeTranscriber("fake-speech", { "*": transcript }),
+          extract: fakeExtractor("fake-extract", {
+            "*": {
+              claims: [
+                {
+                  ...rawClaim(spec.facts[0]!),
+                  word_start: 0,
+                  word_end: transcript.words.length - 1,
+                  text: "The fuel polishing unit is not missing.",
+                },
+              ],
+              names: [],
+            },
+          }),
+        };
+      },
+      plain: (name) => name,
+    });
+    const c = result!.cases.find((x) => x.id === spec.id)!;
+    expect(c.matched).toBe(0);
+  });
 });

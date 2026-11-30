@@ -77,10 +77,11 @@ function claimOf(fact: Fact, spec: NoteSpec, project: Project): ExpectedClaim {
       const where = fact.location ? normalizeLocation(fact.location) : null;
       // A non-confirmed claim still needs its status (and place, when spoken) in the answer.
       if (spec.expect !== "confirmed") {
+        // Keep the status too: "installed at PAD-B" must not satisfy a "set at PAD-B" fact.
         if (fact.negated)
           return { ...base, value: `not ${fact.status}${where ? ` at ${where}` : ""}` };
         // Without a place there is nothing extra to require: "delivered" may be spoken as "arrived".
-        return where ? { ...base, value: where } : base;
+        return where ? { ...base, value: `${fact.status} at ${where}` } : base;
       }
       if (fact.status === "delivered")
         return { ...base, value: `delivered${where ? ` to ${where}` : ""}` };
@@ -95,7 +96,12 @@ function claimOf(fact: Fact, spec: NoteSpec, project: Project): ExpectedClaim {
         ...(fact.activity ? { activity: fact.activity } : {}),
       };
       if (fact.days === undefined) return fact.date ? { ...base, value: fact.date } : base;
-      if (!fact.activity) return { ...base, value: String(fact.days) };
+      if (!fact.activity) {
+        // `linkClaim` falls back to the unit's only activity, so the proposal adds to its delay.
+        const own = fact.tag ? project.activities.filter((a) => a.tag === fact.tag) : [];
+        const prior = own.length === 1 ? (own[0]!.delay_days ?? 0) : 0;
+        return { ...base, value: String(prior + fact.days) };
+      }
       const activity = project.activityById.get(fact.activity);
       const total = (activity?.delay_days ?? 0) + fact.days;
       return { ...base, value: String(total) };
@@ -252,6 +258,16 @@ export function validateCatalogue(specs: NoteSpec[], project: Project): string[]
     spec.facts.forEach((fact, i) => {
       const check = groundFact(fact, text, vocab, spec.id);
       if (!check.ok) errors.push(`${at}fact ${i + 1} (${fact.type}) is not spoken in one sentence`);
+      // A `negated` fact must come from a negated status sentence, and a positive fact must not.
+      if (check.ok && fact.type === "status") {
+        const grounded = check.doubt === "negated";
+        if (Boolean(fact.negated) !== grounded)
+          errors.push(
+            `${at}fact ${i + 1} says negated=${Boolean(fact.negated)}, but the script is ${
+              grounded ? "" : "not "
+            }negated`,
+          );
+      }
       if (check.doubt) doubts.add(check.doubt);
       if (
         (fact.type === "decision" || fact.type === "action_item") &&

@@ -90,6 +90,8 @@ const NEGATORS = new Set([
   "wont",
 ]);
 const NEGATION_REACH = 3;
+/** A token that flips a positive statement; the eval uses the same list to reject false matches. */
+export const isNegator = (t: string) => NEGATORS.has(t);
 const ISSUE_WORDS = {
   missing: [
     "missing",

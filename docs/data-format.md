@@ -146,7 +146,7 @@ Synthetic voices only (Track 02). Use the `generate-voice-note` skill. Three fil
 | `audio` | File name inside `eval/audio/`, no folders |
 | `voice` | Optional TTS voice that read the script; the generator records it so a voice edit re-records the audio |
 | `expected.status` | `confirmed`, `flagged` (a claim conflicts with the records) or `needs_human` (an unknown tag, a calendar date with no day count, a unit that was not named) |
-| `expected.claims` | One entry per fact: `type` (`status`, `date_change`, `issue`, `decision`, `action_item`), optional `tag`, optional `activity` id, optional `value` whose content words the proposed update, claim text or spoken span must contain, such as `set at PAD-B`, `controls cabinet damaged`, `not set at PAD-C` or `3` |
+| `expected.claims` | One entry per fact: `type` (`status`, `date_change`, `issue`, `decision`, `action_item`), optional `tag`, optional `activity` id, optional `value` whose content words the proposed update’s `new` text must contain; without an update, the claim text must contain them. A positive value does not match a negated claim. Examples: `set at PAD-B`, `controls cabinet damaged`, `not set at PAD-C`, `3` |
 
 Name people only by role ID (`ELEC-02`). A made-up first name is allowed only to test that Bankai removes it.
 
