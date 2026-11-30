@@ -83,6 +83,17 @@ describe("voice notes", () => {
     expect(validateCatalogue(NOTES, alpha)).toEqual([]);
   });
 
+  test("a delivered fact with an unknown place cannot be confirmed", () => {
+    const spec = NOTES.find((n) => n.id === "n005-gen4-delivered")!;
+    const fact = spec.facts[0]!;
+    const bad = NOTES.map((n) =>
+      n.id === spec.id ? { ...n, facts: [{ ...fact, location: "GEN-YARD-99" }] } : n,
+    );
+    const errors = validateCatalogue(bad, alpha);
+    expect(errors.some((e) => e.includes("location GEN-YARD-99 not in project"))).toBe(true);
+    expect(errors.some((e) => e.includes("expect confirmed"))).toBe(true);
+  });
+
   test("every note has its script, audio and expected answer on disk", async () => {
     expect(NOTES).toHaveLength(30);
     for (const spec of NOTES) {

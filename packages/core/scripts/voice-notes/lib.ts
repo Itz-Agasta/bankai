@@ -150,6 +150,11 @@ function assess(spec: NoteSpec, project: Project): Assessment {
         }
         if (fact.status === "delivered") {
           if (!project.poByTag.has(fact.tag)) human.push(`no PO for ${fact.tag}`);
+          // The proposal refuses an unknown delivery place, so the catalogue must escalate too.
+          if (fact.location) {
+            const at = normalizeLocation(fact.location);
+            if (!project.locations.has(at)) human.push(`location ${at} not in project`);
+          }
           break;
         }
         if (!fact.location) break;

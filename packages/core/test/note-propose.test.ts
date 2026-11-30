@@ -96,7 +96,7 @@ describe("proposeForClaim", () => {
     });
   });
 
-  test("delivered to a yard keeps the location in the proposal", () => {
+  test("delivered to a known place keeps the location in the proposal", () => {
     const r = run(claim({ tag: "GEN-3", status_value: "delivered", location: "PAD-C" }));
     expect(r.update).toMatchObject({
       field: "delivery_status",
