@@ -41,6 +41,10 @@ describe("claimMatches value", () => {
     expect(matches("not set at PAD-C", "GEN-2 has not been set on pad C")).toBe(true);
   });
 
+  test("a negator in another clause does not reject the match", () => {
+    expect(matches("set at PAD-B", "GEN-2 is set on pad B, the fence is not up yet")).toBe(true);
+  });
+
   test("a different status still misses", () => {
     expect(matches("set at PAD-B", "GEN-2 is installed on pad B")).toBe(false);
   });
@@ -63,5 +67,25 @@ describe("claimMatches value", () => {
       },
     ];
     expect(claimMatches({ type: "issue", value: "controls cabinet missing" }, c, r)).toBe(true);
+  });
+
+  test("a delay matches the spoken days, not the activity's running total", () => {
+    const c = { ...claim("load bank test slips three days"), type: "date_change" as const };
+    const r = result(c);
+    r.updates = [
+      {
+        id: "upd_n_1",
+        target: { kind: "schedule_activity", ref: "A30" },
+        field: "delay_days",
+        old: "2",
+        new: "5",
+        evidence: [],
+        confidence: 0.9,
+        approval: "pending",
+        approved_by: null,
+        at: null,
+      },
+    ];
+    expect(claimMatches({ type: "date_change", value: "3" }, c, r)).toBe(true);
   });
 });

@@ -161,7 +161,7 @@ function phraseAt(tokens: Token[], phrase: string): number {
 const hasPhrase = (tokens: Token[], phrase: string) => phraseAt(tokens, phrase) >= 0;
 
 /** "not set", "hasn't arrived": a negator within a few tokens before the verb. */
-const negated = (tokens: Token[], at: number) =>
+export const negated = (tokens: Token[], at: number) =>
   tokens.slice(Math.max(0, at - NEGATION_REACH), at).some((x) => NEGATORS.has(x.t));
 
 export function hasDelay(tokens: Token[], days: number): boolean {

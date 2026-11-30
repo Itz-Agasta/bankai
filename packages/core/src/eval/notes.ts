@@ -6,7 +6,7 @@ import { fakeExtractor, type ExtractModel, type RawClaim } from "../models/extra
 import { memoryTracer } from "../models/meter";
 import { fakeTranscriber } from "../models/speech";
 import type { Transcript, TranscriptionModel } from "../models/types";
-import { activitySpoken, hasDelay, isNegator, spokenAs, vocabOf } from "../note/ground";
+import { activitySpoken, hasDelay, isNegator, negated, spokenAs, vocabOf } from "../note/ground";
 import { processNote } from "../note/process";
 import { foldSpoken, foldTokens } from "../note/spoken";
 import type { Project } from "../project/types";
@@ -53,12 +53,19 @@ export function claimMatches(
   if (e.tag && tagOf(c) !== e.tag) return false;
   if (e.activity && refOf(c, "schedule_activity") !== e.activity) return false;
   if (e.value) {
-    const want = contentWords(e.value);
+    const u = updateOf(c, r.updates);
     // The update holds the record change; the claim's wording ("not delivered") may say it with a "not".
-    const said = contentWords(updateOf(c, r.updates)?.new ?? c.text);
-    if (!want.every((t) => said.includes(t))) return false;
+    // A delay update holds the running total, so compare the days this note added.
+    const said = foldTokens(
+      (u?.field === "delay_days" ? String(Number(u.new) - Number(u.old)) : (u?.new ?? c.text))
+        .toLowerCase()
+        .split(/\s+/),
+    );
+    const want = contentWords(e.value);
+    if (!want.every((t) => said.some((x) => x.t === t))) return false;
     // "has not been set on pad C" must not pass for "set at PAD-C".
-    if (!want.some(isNegator) && said.some(isNegator)) return false;
+    if (!want.some(isNegator) && said.some((x, i) => want.includes(x.t) && negated(said, i)))
+      return false;
   }
   return true;
 }
