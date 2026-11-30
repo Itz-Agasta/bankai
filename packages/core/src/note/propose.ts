@@ -61,6 +61,8 @@ export function proposeForClaim(
     case "status": {
       if (c.status_value === "delivered") {
         if (!po) return none("unknown_record");
+        if (c.location && !p.locations.has(normalizeLocation(c.location)))
+          return none("unknown_record");
         return draft(cite.poLine(po), "delivery_status", "", "delivered");
       }
       const row = c.tag ? p.byTag.get(c.tag) : undefined;
