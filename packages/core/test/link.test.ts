@@ -23,6 +23,7 @@ describe("normalize", () => {
     expect(normalizeTag("Generator 2A-1")).toBe("GEN-2A-1");
     expect(normalizeTag("G-2A-1")).toBe("GEN-2A-1");
     expect(normalizeTag("Crack 7")).toBe("CRAC-7");
+    expect(normalizeTag("Crow 1")).toBe("CRAH-1");
     expect(normalizeTag("PMP-99")).toBe("PUMP-99");
   });
 

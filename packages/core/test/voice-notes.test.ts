@@ -7,8 +7,14 @@ import { fakeExtractor } from "../src/models/extract";
 import { fakeTranscriber } from "../src/models/speech";
 import { loadProject } from "../src/project/load";
 import type { Project } from "../src/project/types";
-import { NOTES, type Fact, type NoteSpec } from "../scripts/voice-notes/catalogue";
-import { deriveExpected, rawClaim, validateCatalogue } from "../scripts/voice-notes/lib";
+import { NOTES, type NoteSpec } from "../scripts/voice-notes/catalogue";
+import {
+  deriveExpected,
+  groundFact,
+  rawClaim,
+  validateCatalogue,
+} from "../scripts/voice-notes/lib";
+import { vocabOf } from "../src/note/ground";
 
 const EVAL = join(import.meta.dir, "../../../eval");
 
@@ -31,23 +37,27 @@ function transcriptOf(spec: NoteSpec): Transcript {
   };
 }
 
-/** A short claim text; the rules read the fields, the eval reads the text for values. */
-function textOf(fact: Fact): string {
-  switch (fact.type) {
-    case "status":
-      return [fact.tag, fact.status, fact.location ? `at ${fact.location}` : ""]
-        .filter(Boolean)
-        .join(" ");
-    case "date_change":
-      return [fact.activity ?? fact.tag, fact.days ? `${fact.days} days` : fact.date]
-        .filter(Boolean)
-        .join(" ");
-    case "issue":
-      return `${fact.component} ${fact.issue}`;
-    case "decision":
-    case "action_item":
-      return fact.phrase;
+const sentencesOf = (script: string) =>
+  script
+    .trim()
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+/** The sentence that states the fact, with its word range, so grounding is tested on that sentence. */
+function sentenceFor(
+  spec: NoteSpec,
+  fact: NoteSpec["facts"][number],
+  vocab: ReturnType<typeof vocabOf>,
+): { sentence: string; word_start: number; word_end: number } {
+  let offset = 0;
+  for (const sentence of sentencesOf(spec.script)) {
+    const words = sentence.split(/\s+/).filter(Boolean);
+    if (groundFact(fact, sentence, vocab, spec.id).ok)
+      return { sentence, word_start: offset, word_end: offset + words.length - 1 };
+    offset += words.length;
   }
+  throw new Error(`${spec.id}: no sentence states this ${fact.type} fact`);
 }
 
 /** Fake models that answer with the catalogue's own facts, so the real rules are under test. */
@@ -56,12 +66,12 @@ const modelsFor: NoteModelsFor = (audio) => {
   const spec = NOTES.find((n) => n.id === id);
   if (!spec) throw new Error(`no catalogue entry for ${id}`);
   const transcript = transcriptOf(spec);
-  const claims = spec.facts.map((fact) => ({
-    ...rawClaim(fact),
-    word_start: 0,
-    word_end: transcript.words.length - 1,
-    text: textOf(fact),
-  }));
+  const vocab = vocabOf(alpha);
+  // Neutral text: the transcript's own sentence, never a string built from the expected value.
+  const claims = spec.facts.map((fact) => {
+    const { sentence, word_start, word_end } = sentenceFor(spec, fact, vocab);
+    return { ...rawClaim(fact), word_start, word_end, text: sentence };
+  });
   return {
     speech: fakeTranscriber("fake-speech", { "*": transcript }),
     extract: fakeExtractor("fake-extract", { "*": { claims, names: [] } }),
@@ -86,6 +96,7 @@ describe("voice notes", () => {
         id: spec.id,
         project: "alpha",
         audio: `${spec.id}.wav`,
+        voice: spec.voice,
         expected: deriveExpected(spec, alpha),
       });
     }

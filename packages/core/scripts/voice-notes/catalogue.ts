@@ -7,6 +7,8 @@ export type Fact =
       tag?: string;
       status: "delivered" | "set" | "installed";
       location?: string;
+      /** Spoken as "not set" / "hasn't arrived": the expected claim must keep the negation. */
+      negated?: boolean;
     }
   | { type: "date_change"; tag?: string; activity?: string; days?: number; date?: string }
   | {
@@ -71,10 +73,11 @@ export const NOTES: NoteSpec[] = [
   {
     id: "n005-gen4-delivered",
     voice: "daniel",
-    script: "Gen four was delivered to gen yard one this morning. The driver logged it as DRV-14.",
+    script:
+      "Gen four was delivered to gen yard one this morning. The driver logged it as D R V fourteen.",
     why: "GEN-4 has a PO line and a delivery ticket; delivered is recorded against the PO.",
     expect: "confirmed",
-    facts: [{ type: "status", tag: "GEN-4", status: "delivered" }],
+    facts: [{ type: "status", tag: "GEN-4", status: "delivered", location: "GEN-YARD-1" }],
   },
   {
     id: "n006-pump1-installed",
@@ -199,7 +202,7 @@ export const NOTES: NoteSpec[] = [
   {
     id: "n020-crah1-wrong-hall",
     voice: "diana",
-    script: "Crah one is set in Hall-1. The return duct is not connected.",
+    script: "Crah one is set in hall one. The return duct is not connected.",
     why: "CRAH-1 belongs on HALL-3, not HALL-1.",
     expect: "flagged",
     facts: [{ type: "status", tag: "CRAH-1", status: "set", location: "HALL-1" }],
@@ -269,7 +272,7 @@ export const NOTES: NoteSpec[] = [
     script: "Gen two has not been set on pad C yet. The pad is still full of scaffolding.",
     why: "The status is negated; a person must decide whether GEN-2 is set.",
     expect: "needs_human",
-    facts: [{ type: "status", tag: "GEN-2", status: "set", location: "PAD-C" }],
+    facts: [{ type: "status", tag: "GEN-2", status: "set", location: "PAD-C", negated: true }],
   },
   {
     id: "n029-generator-pad-b-set",

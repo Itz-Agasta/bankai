@@ -2,6 +2,7 @@
   "id": "n002-gen2-set-pad-c",
   "project": "alpha",
   "audio": "n002-gen2-set-pad-c.wav",
+  "voice": "diana",
   "expected": {
     "status": "confirmed",
     "claims": [

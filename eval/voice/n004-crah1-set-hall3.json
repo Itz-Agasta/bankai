@@ -2,6 +2,7 @@
   "id": "n004-crah1-set-hall3",
   "project": "alpha",
   "audio": "n004-crah1-set-hall3.wav",
+  "voice": "austin",
   "expected": {
     "status": "confirmed",
     "claims": [

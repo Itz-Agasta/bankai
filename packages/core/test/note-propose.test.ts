@@ -96,6 +96,14 @@ describe("proposeForClaim", () => {
     });
   });
 
+  test("delivered to a yard keeps the location in the proposal", () => {
+    const r = run(claim({ tag: "GEN-3", status_value: "delivered", location: "GEN-YARD-1" }));
+    expect(r.update).toMatchObject({
+      field: "delivery_status",
+      new: "delivered to GEN-YARD-1",
+    });
+  });
+
   test("a delay of 3 on A30 proposes delay_days 0 -> 3 with its schedule impact", () => {
     const r = run(claim({ type: "date_change", activity_id: "A30", delay_days: 3 }));
     expect(r.update).toMatchObject({

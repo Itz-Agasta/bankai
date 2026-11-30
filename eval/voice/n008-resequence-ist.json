@@ -2,6 +2,7 @@
   "id": "n008-resequence-ist",
   "project": "alpha",
   "audio": "n008-resequence-ist.wav",
+  "voice": "diana",
   "expected": {
     "status": "confirmed",
     "claims": [

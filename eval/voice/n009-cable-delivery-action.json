@@ -2,6 +2,7 @@
   "id": "n009-cable-delivery-action",
   "project": "alpha",
   "audio": "n009-cable-delivery-action.wav",
+  "voice": "hannah",
   "expected": {
     "status": "confirmed",
     "claims": [

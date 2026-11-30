@@ -2,6 +2,7 @@
   "id": "n014-load-bank-3-days",
   "project": "alpha",
   "audio": "n014-load-bank-3-days.wav",
+  "voice": "diana",
   "expected": {
     "status": "flagged",
     "claims": [

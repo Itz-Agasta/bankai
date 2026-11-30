@@ -2,12 +2,14 @@
   "id": "n021-gen1-old-pad-a",
   "project": "alpha",
   "audio": "n021-gen1-old-pad-a.wav",
+  "voice": "hannah",
   "expected": {
     "status": "flagged",
     "claims": [
       {
         "type": "status",
-        "tag": "GEN-1"
+        "tag": "GEN-1",
+        "value": "PAD-A"
       }
     ]
   }

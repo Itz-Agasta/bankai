@@ -2,6 +2,7 @@
   "id": "n016-crac7-1-week-action",
   "project": "alpha",
   "audio": "n016-crac7-1-week-action.wav",
+  "voice": "austin",
   "expected": {
     "status": "flagged",
     "claims": [

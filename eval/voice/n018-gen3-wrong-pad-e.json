@@ -2,12 +2,14 @@
   "id": "n018-gen3-wrong-pad-e",
   "project": "alpha",
   "audio": "n018-gen3-wrong-pad-e.wav",
+  "voice": "troy",
   "expected": {
     "status": "flagged",
     "claims": [
       {
         "type": "status",
-        "tag": "GEN-3"
+        "tag": "GEN-3",
+        "value": "PAD-E"
       }
     ]
   }

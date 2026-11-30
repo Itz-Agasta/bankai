@@ -1,6 +1,6 @@
 import { loadProject } from "@bankai/core";
 import { mkdir } from "node:fs/promises";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { NOTES } from "./voice-notes/catalogue";
 import { deriveExpected, estimateCost, formatClaims, validateCatalogue } from "./voice-notes/lib";
 import { synthesize } from "./tts";
@@ -133,6 +133,7 @@ if (opts.dryRun) {
           id: spec.id,
           project: opts.project,
           audio: `${spec.id}.wav`,
+          voice: spec.voice,
           expected: deriveExpected(spec, project),
         },
         null,
@@ -144,10 +145,48 @@ if (opts.dryRun) {
   process.exit(0);
 }
 
-const voiceDir = join(ROOT, opts.out, "voice");
-const audioDir = join(ROOT, opts.out, "audio");
+// An absolute --out must stay absolute; `join` would quietly nest it under the repo.
+const outRoot = resolve(ROOT, opts.out);
+const voiceDir = join(outRoot, "voice");
+const audioDir = join(outRoot, "audio");
 await mkdir(voiceDir, { recursive: true });
 await mkdir(audioDir, { recursive: true });
+
+interface Pending {
+  generate: boolean;
+  why: "force" | "new" | "script" | "voice" | null;
+  oldVoice: string | null;
+}
+
+const pending = new Map<string, Pending>();
+for (const spec of specs) {
+  const script = spec.script.trim();
+  const txtPath = join(voiceDir, `${spec.id}.txt`);
+  const jsonPath = join(voiceDir, `${spec.id}.json`);
+  const wavPath = join(audioDir, `${spec.id}.wav`);
+  const oldTxt = (await Bun.file(txtPath).exists())
+    ? (await Bun.file(txtPath).text()).trim()
+    : null;
+  const oldScenario = (await Bun.file(jsonPath).exists())
+    ? await Bun.file(jsonPath)
+        .json()
+        .catch(() => null)
+    : null;
+  const oldVoice = typeof oldScenario?.voice === "string" ? oldScenario.voice : null;
+  const hasAudio = await Bun.file(wavPath).exists();
+  const scriptChanged = oldTxt === null || oldTxt !== script;
+  const voiceChanged = oldVoice !== null && oldVoice !== spec.voice;
+  const generate = opts.force || !hasAudio || scriptChanged || voiceChanged;
+  // Old audio must not be scored against a rewritten script or a different voice.
+  const why = opts.force ? "force" : !hasAudio ? "new" : voiceChanged ? "voice" : "script";
+  pending.set(spec.id, { generate, why: generate ? why : null, oldVoice });
+}
+
+// Without a key every note would otherwise pace out 6.5 s before failing.
+if (!process.env.GROQ_API_KEY && [...pending.values()].some((p) => p.generate)) {
+  console.error("GROQ_API_KEY is not set: cannot record new or changed notes");
+  process.exit(1);
+}
 
 let generated = 0;
 let skipped = 0;
@@ -161,18 +200,12 @@ for (const spec of specs) {
   const jsonPath = join(voiceDir, `${spec.id}.json`);
   const wavPath = join(audioDir, `${spec.id}.wav`);
   const script = spec.script.trim();
+  const p = pending.get(spec.id)!;
 
-  const oldTxt = (await Bun.file(txtPath).exists())
-    ? (await Bun.file(txtPath).text()).trim()
-    : null;
-  await Bun.write(txtPath, `${script}\n`);
-
-  const hasAudio = await Bun.file(wavPath).exists();
-  if (hasAudio && !opts.force) {
-    if (oldTxt !== null && oldTxt !== script)
-      console.warn(`${spec.id}: script changed, audio kept; use --force to regenerate`);
-    skipped++;
-  } else {
+  if (p.generate) {
+    if (p.why === "script") console.warn(`${spec.id}: script changed; re-recording audio`);
+    if (p.why === "voice" && p.oldVoice)
+      console.warn(`${spec.id}: voice changed ${p.oldVoice} -> ${spec.voice}; re-recording audio`);
     try {
       const wait = lastTts + TTS_GAP_MS - Date.now();
       if (wait > 0) await Bun.sleep(wait);
@@ -181,23 +214,26 @@ for (const spec of specs) {
       await Bun.write(wavPath, bytes);
       generated++;
     } catch (e) {
+      // Leave the old .txt/.json in place, so a failed recording never splits the trio.
       failures.push(`${spec.id}: ${(e as Error).message}`);
       console.error(`${spec.id}: ${(e as Error).message}`);
       continue;
     }
+  } else {
+    skipped++;
   }
 
+  await Bun.write(txtPath, `${script}\n`);
   const scenario = {
     id: spec.id,
     project: opts.project,
     audio: `${spec.id}.wav`,
+    voice: spec.voice,
     expected: deriveExpected(spec, project),
   };
   await Bun.write(jsonPath, `${JSON.stringify(scenario, null, 2)}\n`);
   console.log(
-    `${spec.id.padEnd(32)} ${spec.voice.padEnd(7)} ${hasAudio && !opts.force ? "kept" : "new "}  ${
-      spec.expect
-    }`,
+    `${spec.id.padEnd(32)} ${spec.voice.padEnd(7)} ${p.generate ? "new " : "kept"}  ${spec.expect}`,
   );
 }
 
@@ -210,4 +246,4 @@ if (failures.length) {
   console.error(failures.join("\n"));
   process.exit(1);
 }
-console.log("next: bun packages/core/scripts/validate-eval.ts eval data/projects");
+console.log(`next: bun packages/core/scripts/validate-eval.ts ${opts.out} ${opts.projectDir}`);

@@ -2,6 +2,7 @@
   "id": "n013-gen1-controls-damaged",
   "project": "alpha",
   "audio": "n013-gen1-controls-damaged.wav",
+  "voice": "autumn",
   "expected": {
     "status": "confirmed",
     "claims": [
@@ -13,7 +14,7 @@
       {
         "type": "issue",
         "tag": "GEN-1",
-        "value": "controls cabinet"
+        "value": "controls cabinet damaged"
       }
     ]
   }

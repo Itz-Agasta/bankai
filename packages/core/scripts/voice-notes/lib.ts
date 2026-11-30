@@ -44,7 +44,7 @@ interface GroundCheck {
 }
 
 /** True when one sentence of the script says every key value in the fact. */
-function groundFact(fact: Fact, script: string, vocab: Vocab, id: string): GroundCheck {
+export function groundFact(fact: Fact, script: string, vocab: Vocab, id: string): GroundCheck {
   for (const sentence of sentences(script)) {
     const words = wordsOf(sentence);
     const raw = rawClaim(fact);
@@ -55,6 +55,9 @@ function groundFact(fact: Fact, script: string, vocab: Vocab, id: string): Groun
       // `ground` keeps an action whose owner was not spoken, with the owner cleared; the
       // catalogue asked for that owner, so the script did not say the fact it claims.
       if (fact.type === "action_item" && fact.owner && result.claim.owner_role !== fact.owner)
+        continue;
+      // `ground` also clears an unspoken issue kind; the catalogue named one, so check it.
+      if (fact.type === "issue" && fact.issue !== "other" && result.claim.issue_kind !== fact.issue)
         continue;
       return { ok: true, doubt: result.claim.doubt };
     }
@@ -71,11 +74,18 @@ function claimOf(fact: Fact, spec: NoteSpec, project: Project): ExpectedClaim {
     case "status": {
       const tag = linkedTag(fact.tag, project);
       const base: ExpectedClaim = { type: "status", ...(tag ? { tag } : {}) };
-      if (spec.expect !== "confirmed") return base;
-      if (fact.status === "delivered") return { ...base, value: "delivered" };
-      if (fact.location)
-        return { ...base, value: `${fact.status} at ${normalizeLocation(fact.location)}` };
-      return base;
+      const where = fact.location ? normalizeLocation(fact.location) : null;
+      // A non-confirmed claim still needs its status (and place, when spoken) in the answer.
+      if (spec.expect !== "confirmed") {
+        if (fact.negated)
+          return { ...base, value: `not ${fact.status}${where ? ` at ${where}` : ""}` };
+        // Without a place there is nothing extra to require: "delivered" may be spoken as "arrived".
+        return where ? { ...base, value: where } : base;
+      }
+      if (fact.status === "delivered")
+        return { ...base, value: `delivered${where ? ` to ${where}` : ""}` };
+      if (where) return { ...base, value: `${fact.status} at ${where}` };
+      return { ...base, value: fact.status };
     }
     case "date_change": {
       const tag = linkedTag(fact.tag, project);
@@ -84,14 +94,20 @@ function claimOf(fact: Fact, spec: NoteSpec, project: Project): ExpectedClaim {
         ...(tag ? { tag } : {}),
         ...(fact.activity ? { activity: fact.activity } : {}),
       };
-      if (fact.days === undefined || !fact.activity) return base;
+      if (fact.days === undefined) return fact.date ? { ...base, value: fact.date } : base;
+      if (!fact.activity) return { ...base, value: String(fact.days) };
       const activity = project.activityById.get(fact.activity);
       const total = (activity?.delay_days ?? 0) + fact.days;
       return { ...base, value: String(total) };
     }
     case "issue": {
       const tag = linkedTag(fact.tag, project);
-      return { type: "issue", ...(tag ? { tag } : {}), value: fact.component };
+      // The issue kind distinguishes "missing" from "damaged"; keep both words.
+      return {
+        type: "issue",
+        ...(tag ? { tag } : {}),
+        value: `${fact.component} ${fact.issue}`,
+      };
     }
     case "decision":
       return { type: "decision", value: fact.phrase };
@@ -145,28 +161,33 @@ function assess(spec: NoteSpec, project: Project): Assessment {
           human.push("calendar date without a day count");
           break;
         }
+        let activity: Project["activities"][number] | undefined;
         if (!fact.activity) {
           const own = project.activities.filter((a) => a.tag === fact.tag);
-          if (own.length !== 1)
+          if (own.length !== 1) {
             human.push(`no single scheduled activity for ${fact.tag ?? "the unit"}`);
-          break;
+            break;
+          }
+          // `linkClaim` falls back to the unit's only activity; price that delay the same way.
+          activity = own[0]!;
+        } else {
+          activity = project.activityById.get(fact.activity);
+          if (!activity) {
+            human.push(`unknown activity ${fact.activity}`);
+            break;
+          }
+          if (fact.tag && activity.tag && activity.tag !== fact.tag)
+            human.push(`activity ${activity.id} belongs to ${activity.tag}`);
         }
-        const activity = project.activityById.get(fact.activity);
-        if (!activity) {
-          human.push(`unknown activity ${fact.activity}`);
-          break;
-        }
-        if (fact.tag && activity.tag && activity.tag !== fact.tag)
-          human.push(`activity ${activity.id} belongs to ${activity.tag}`);
         // A delay that slips a milestone is a conflict, not an all-clear.
-        const impact = impactOf(project.activities, [activity], {
+        const impact = impactOf(project.activities, [activity!], {
           low: fact.days,
           likely: fact.days,
           high: fact.days,
           unit: "days",
         });
-        if (impact.result === "fail") conflict.push(`${activity.id} delay slips a milestone`);
-        else if (impact.result === "unknown") human.push(`cannot price delay on ${activity.id}`);
+        if (impact.result === "fail") conflict.push(`${activity!.id} delay slips a milestone`);
+        else if (impact.result === "unknown") human.push(`cannot price delay on ${activity!.id}`);
         break;
       }
       case "issue": {

@@ -2,16 +2,18 @@
   "id": "n030-gen3-pad-e-fuel-polishing",
   "project": "alpha",
   "audio": "n030-gen3-pad-e-fuel-polishing.wav",
+  "voice": "troy",
   "expected": {
     "status": "needs_human",
     "claims": [
       {
         "type": "status",
-        "tag": "GEN-3"
+        "tag": "GEN-3",
+        "value": "PAD-E"
       },
       {
         "type": "issue",
-        "value": "fuel polishing unit"
+        "value": "fuel polishing unit missing"
       }
     ]
   }

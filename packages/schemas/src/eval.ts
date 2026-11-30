@@ -53,6 +53,8 @@ export const NoteScenario = z.object({
   id: z.string().min(1),
   project: z.string().min(1),
   audio: z.string().min(1),
+  /** TTS voice that read the script; recorded so a voice edit invalidates the old audio. */
+  voice: z.string().min(1).optional(),
   expected: z.object({
     status: Status,
     claims: z.array(

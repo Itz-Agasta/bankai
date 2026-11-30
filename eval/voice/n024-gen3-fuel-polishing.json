@@ -2,13 +2,14 @@
   "id": "n024-gen3-fuel-polishing",
   "project": "alpha",
   "audio": "n024-gen3-fuel-polishing.wav",
+  "voice": "troy",
   "expected": {
     "status": "needs_human",
     "claims": [
       {
         "type": "issue",
         "tag": "GEN-3",
-        "value": "fuel polishing unit"
+        "value": "fuel polishing unit missing"
       }
     ]
   }

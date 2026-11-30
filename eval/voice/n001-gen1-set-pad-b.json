@@ -2,6 +2,7 @@
   "id": "n001-gen1-set-pad-b",
   "project": "alpha",
   "audio": "n001-gen1-set-pad-b.wav",
+  "voice": "autumn",
   "expected": {
     "status": "confirmed",
     "claims": [

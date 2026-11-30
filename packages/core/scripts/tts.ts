@@ -35,7 +35,8 @@ export async function synthesize(input: string, voice: Voice): Promise<Uint8Arra
     const retryAfter = Number(res.headers.get("retry-after"));
     const wait =
       Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 10_000 * 2 ** attempt;
-    await Bun.sleep(wait);
+    // Do not sleep after the last attempt: there is no next try to wait for.
+    if (attempt < 4) await Bun.sleep(wait);
   }
   throw new Error(last);
 }

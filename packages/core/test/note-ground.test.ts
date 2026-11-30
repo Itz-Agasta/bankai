@@ -151,6 +151,12 @@ describe("ground", () => {
       words("action", "for", "e", "l", "e", "c", "zero", "two"),
     );
     expect("claim" in spelled && spelled.claim.owner_role).toBe("ELEC-02");
+    // `[A-Z]{2,5}-\d{1,4}` spelled out needs up to nine tokens, not the old eight.
+    const longest = g(
+      claim({ type: "action_item", owner_role: "ABCDE-1234", word_end: 10 }),
+      words("action", "for", "a", "b", "c", "d", "e", "1", "2", "3", "4"),
+    );
+    expect("claim" in longest && longest.claim.owner_role).toBe("ABCDE-1234");
     const name = g(claim({ type: "action_item", owner_role: "Ravi", word_end: 4 }), w);
     expect("claim" in name && name.claim.owner_role).toBeNull();
     const unspoken = g(claim({ type: "action_item", owner_role: "MECH-01", word_end: 4 }), w);

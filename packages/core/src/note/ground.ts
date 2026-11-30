@@ -179,7 +179,9 @@ export function activitySpoken(tokens: Token[], a: Vocab["activities"][number]):
 
 function roleSpoken(tokens: Token[], role: string): boolean {
   const compact = role.replace(/[^A-Za-z0-9]/g, "").toLowerCase();
-  for (const w of windows(tokens, 8)) if (w.map((x) => x.t).join("") === compact) return true;
+  // `ActorId` is `[A-Z]{2,5}-\d{1,4}`; a fully spelled role needs at most `compact.length` tokens.
+  for (const w of windows(tokens, compact.length))
+    if (w.map((x) => x.t).join("") === compact) return true;
   return false;
 }
 

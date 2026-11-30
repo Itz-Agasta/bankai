@@ -2,6 +2,7 @@
   "id": "n010-battery-action",
   "project": "alpha",
   "audio": "n010-battery-action.wav",
+  "voice": "austin",
   "expected": {
     "status": "confirmed",
     "claims": [

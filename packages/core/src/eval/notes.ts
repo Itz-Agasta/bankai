@@ -44,13 +44,23 @@ const tagOf = (c: Claim) => refOf(c, "equipment_schedule_row")?.replace(/^[^#]*#
 const updateOf = (c: Claim, us: ProposedUpdate[]) =>
   us.find((u) => u.id.split("_").at(-1) === c.id.split("_").at(-1));
 
+/** Glue words do not carry the fact; the content words do, in any order the sentence uses them. */
+const VALUE_FILLER = new Set(["a", "an", "the", "at", "to", "on", "in", "for", "of"]);
+const valueTokens = (s: string) =>
+  foldTokens(s.split(/\s+/))
+    .map((x) => x.t)
+    .filter((t) => !VALUE_FILLER.has(t));
+
 function claimMatches(e: NoteScenario["expected"]["claims"][number], c: Claim, r: NoteResult) {
   if (e.type !== c.type) return false;
   if (e.tag && tagOf(c) !== e.tag) return false;
   if (e.activity && refOf(c, "schedule_activity") !== e.activity) return false;
   if (e.value) {
-    const said = `${updateOf(c, r.updates)?.new ?? ""} ${c.text}`.toLowerCase();
-    if (!said.includes(e.value.toLowerCase())) return false;
+    // The proposal carries the record change; without one, the claim text must carry it.
+    // The spoken span alone is not enough: that would hide a lost location or issue kind.
+    const u = updateOf(c, r.updates);
+    const said = new Set(valueTokens(u ? u.new : c.text));
+    if (!valueTokens(e.value).every((t) => said.has(t))) return false;
   }
   return true;
 }

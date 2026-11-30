@@ -2,6 +2,7 @@
   "id": "n015-gen2-set-2-weeks",
   "project": "alpha",
   "audio": "n015-gen2-set-2-weeks.wav",
+  "voice": "hannah",
   "expected": {
     "status": "flagged",
     "claims": [

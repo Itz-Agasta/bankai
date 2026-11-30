@@ -2,13 +2,15 @@
   "id": "n023-load-bank-friday",
   "project": "alpha",
   "audio": "n023-load-bank-friday.wav",
+  "voice": "daniel",
   "expected": {
     "status": "needs_human",
     "claims": [
       {
         "type": "date_change",
         "tag": "GEN-1",
-        "activity": "A30"
+        "activity": "A30",
+        "value": "Friday"
       }
     ]
   }

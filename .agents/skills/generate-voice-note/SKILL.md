@@ -15,15 +15,15 @@ The 30 Alpha notes live in code, not in hand-edited files. `packages/core/script
 
 ```bash
 just voice-notes-dry                         # validate scripts, voices and expected status, no model calls
-just voice-notes                             # write .txt/.json and missing .wav, 6.5 s apart
-bun packages/core/scripts/voice-notes.ts --only <id> --force   # re-record one note
+just voice-notes                             # write .txt/.json and re-record new or changed notes
+just voice-notes --only <id> --force         # re-record one note
 bun test packages/core/test/voice-notes.test.ts                # run the real note rules over the catalogue
 just validate-eval
 ```
 
-Store facts, never expected JSON: the generator checks each fact against Alpha, grounds it in one sentence of the script, and derives the claims. If `voice-notes-dry` rejects an `expect`, the facts and the project disagree; fix the fact or the expectation, not the checker.
+Store facts, never expected JSON: the generator checks each fact against Alpha, grounds it in one sentence of the script, and derives the claims. It re-records a note's audio when the script or recorded voice changes, and `--force` re-records everything. If `voice-notes-dry` rejects an `expect`, the facts and the project disagree; fix the fact or the expectation, not the checker.
 
-Pronunciation lessons from the first pilot: Whisper writes `CRAC` as "crack" and `PUMP` as "PMP", so `normalizeTag` aliases both. Spell a role ID as "E L E C zero two" when a voice drops the first letter. A short lead-in ("Quick update from the yard.") steadies a very short note. Re-record and transcribe both Whisper models before trusting a new tag.
+Pronunciation lessons from the first pilot: Whisper writes `CRAC` as "crack", `CRAH` as "crow" and `PUMP` as "PMP", so `normalizeTag` aliases all three. Spell a role ID as "E L E C zero two" when a voice drops the first letter. A short lead-in ("Quick update from the yard.") steadies a very short note. Re-record and transcribe both Whisper models before trusting a new tag.
 
 ## One-off note
 

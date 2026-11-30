@@ -2,12 +2,14 @@
   "id": "n028-gen2-not-set",
   "project": "alpha",
   "audio": "n028-gen2-not-set.wav",
+  "voice": "austin",
   "expected": {
     "status": "needs_human",
     "claims": [
       {
         "type": "status",
-        "tag": "GEN-2"
+        "tag": "GEN-2",
+        "value": "not set at PAD-C"
       }
     ]
   }
