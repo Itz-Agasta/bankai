@@ -90,6 +90,7 @@ const NEGATORS = new Set([
   "wont",
 ]);
 const NEGATION_REACH = 3;
+export const isNegator = (t: string) => NEGATORS.has(t);
 const ISSUE_WORDS = {
   missing: [
     "missing",
@@ -160,7 +161,7 @@ function phraseAt(tokens: Token[], phrase: string): number {
 const hasPhrase = (tokens: Token[], phrase: string) => phraseAt(tokens, phrase) >= 0;
 
 /** "not set", "hasn't arrived": a negator within a few tokens before the verb. */
-const negated = (tokens: Token[], at: number) =>
+export const negated = (tokens: Token[], at: number) =>
   tokens.slice(Math.max(0, at - NEGATION_REACH), at).some((x) => NEGATORS.has(x.t));
 
 export function hasDelay(tokens: Token[], days: number): boolean {
@@ -179,7 +180,9 @@ export function activitySpoken(tokens: Token[], a: Vocab["activities"][number]):
 
 function roleSpoken(tokens: Token[], role: string): boolean {
   const compact = role.replace(/[^A-Za-z0-9]/g, "").toLowerCase();
-  for (const w of windows(tokens, 4)) if (w.map((x) => x.t).join("") === compact) return true;
+  // Spelled out ("e l e c zero two") a role takes one token per character.
+  for (const w of windows(tokens, compact.length))
+    if (w.map((x) => x.t).join("") === compact) return true;
   return false;
 }
 

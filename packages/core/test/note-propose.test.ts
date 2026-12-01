@@ -96,6 +96,17 @@ describe("proposeForClaim", () => {
     });
   });
 
+  test("delivered to a place the project does not know needs a person", () => {
+    const r = run(claim({ tag: "GEN-3", status_value: "delivered", location: "GEN-YARD-9" }));
+    expect(r.update).toBeNull();
+    expect(r.needsHuman).toBe("unknown_record");
+  });
+
+  test("delivered to a known place still proposes delivery_status", () => {
+    const r = run(claim({ tag: "GEN-3", status_value: "delivered", location: "PAD-C" }));
+    expect(r.update).toMatchObject({ field: "delivery_status", new: "delivered" });
+  });
+
   test("a delay of 3 on A30 proposes delay_days 0 -> 3 with its schedule impact", () => {
     const r = run(claim({ type: "date_change", activity_id: "A30", delay_days: 3 }));
     expect(r.update).toMatchObject({

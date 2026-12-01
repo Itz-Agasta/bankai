@@ -146,6 +146,11 @@ describe("ground", () => {
       words("action", "for", "elec", "zero", "two"),
     );
     expect("claim" in spoken && spoken.claim.owner_role).toBe("ELEC-02");
+    const spelled = g(
+      claim({ type: "action_item", owner_role: "ELEC-02", word_end: 7 }),
+      words("action", "for", "e", "l", "e", "c", "zero", "two"),
+    );
+    expect("claim" in spelled && spelled.claim.owner_role).toBe("ELEC-02");
     const name = g(claim({ type: "action_item", owner_role: "Ravi", word_end: 4 }), w);
     expect("claim" in name && name.claim.owner_role).toBeNull();
     const unspoken = g(claim({ type: "action_item", owner_role: "MECH-01", word_end: 4 }), w);
