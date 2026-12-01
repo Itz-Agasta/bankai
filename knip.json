@@ -5,8 +5,8 @@
       "ignoreDependencies": ["oxfmt", "oxlint"]
     },
     "apps/*": {
-      "entry": ["src/main.ts", "src/index.ts", "test/**/*.test.ts"],
-      "project": ["src/**/*.ts", "test/**/*.ts"]
+      "entry": ["src/main.{ts,tsx}", "src/index.{ts,tsx}", "test/**/*.test.{ts,tsx}"],
+      "project": ["src/**/*.{ts,tsx}", "test/**/*.{ts,tsx}"]
     },
     "packages/*": {
       "entry": ["scripts/*.ts", "test/**/*.test.ts"],
