@@ -20,6 +20,14 @@ const checkLabels: Record<string, string> = {
   schedule_impact: "Schedule impact",
 };
 
+const reasonLabels: Record<string, string> = {
+  linked: "Linked to the project record.",
+  at_designed_location: "Located where the current drawing specifies.",
+  ratings_match: "Visible ratings match the approved record.",
+  no_identity: "The equipment identity could not be established.",
+  uncited: "No supporting project citation was found.",
+};
+
 function CheckIcon({ result }: { result: CheckResult }) {
   if (result === "pass") return <Check aria-hidden="true" weight="bold" />;
   if (result === "fail") return <X aria-hidden="true" weight="bold" />;
@@ -90,7 +98,7 @@ export function VerdictPanel({
               </span>
               <span className="check-row__copy">
                 <strong>{checkLabels[check.name] ?? check.name}</strong>
-                <small>{check.reason}</small>
+                <small>{reasonLabels[check.reason] ?? check.reason.replaceAll("_", " ")}</small>
               </span>
               <span className={`check-result check-result--${check.result}`}>{check.result}</span>
             </summary>

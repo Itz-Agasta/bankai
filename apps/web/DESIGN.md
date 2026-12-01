@@ -33,7 +33,7 @@ Cobalt belongs to actions and selection. Semantic colors appear only when they c
 
 ## Typography
 
-Use the platform system sans stack for fast rendering and field familiarity. Headings are compact and heavy. Body and controls remain at least 16px on phones. Use tabular numerals for timers and measurements.
+Use the platform system sans stack for fast rendering and field familiarity. Headings are compact and heavy. Body copy remains at least 16px on phones; compact control labels may use 14px with clear contrast. Use tabular numerals for timers and measurements.
 
 ## Shape and depth
 
@@ -41,11 +41,11 @@ Panels use a 16px radius, controls use 12px, and compact status chips may be pil
 
 ## Layout
 
-The phone layout is the primary layout from 320px upward. Content is a single column with 16px page gutters and 48px minimum controls. At 760px, Home becomes a restrained two-column work surface and Capture keeps the live tool beside its evidence panel. The content max width is 1040px.
+The phone layout is the primary layout from 320px upward. Content is a single column with 16px page gutters and 44px minimum interactive targets. At 760px, Home becomes a restrained two-column work surface and Capture keeps the live tool beside its evidence panel. The content max width is 1040px.
 
 ## Motion
 
-Motion communicates state only. Controls respond in 160-200ms. Capture-to-processing and processing-to-result use a single opacity/translate transition. Reduced motion removes movement without hiding content.
+Motion communicates state only. Controls respond in 160-200ms. Capture, processing, and result states use a short opacity entrance; reduced motion removes the transition without hiding content.
 
 ## Component rules
 

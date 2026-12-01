@@ -12,7 +12,8 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
-import { processSiteNote, verifyEquipment } from "../lib/api";
+import { isReplayMode, processSiteNote, verifyEquipment } from "../lib/api";
+import { SiteNotePanel } from "./SiteNotePanel";
 import { VerdictPanel } from "./VerdictPanel";
 import { VoiceCapture } from "./VoiceCapture";
 
@@ -29,6 +30,7 @@ interface CapturedPhoto {
 const requiredShots: ShotKind[] = ["Nameplate", "Full unit", "Painted tag"];
 const locations = ["PAD-A", "PAD-B", "ROOM-E01", "ROOM-M01"];
 const MAX_PHOTO_BYTES = 20 * 1024 * 1024;
+const SUPPORTED_PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 
 export function EquipmentCapture() {
   const online = useNetworkStatus();
@@ -36,6 +38,8 @@ export function EquipmentCapture() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const cameraStreamRef = useRef<MediaStream | null>(null);
   const cameraPendingRef = useRef(false);
+  const cameraRequestRef = useRef(0);
+  const photoIdRef = useRef(0);
   const initialCameraStartedRef = useRef(false);
   const photosRef = useRef<CapturedPhoto[]>([]);
   const [photos, setPhotos] = useState<CapturedPhoto[]>([]);
@@ -48,11 +52,14 @@ export function EquipmentCapture() {
   const [error, setError] = useState<string | null>(null);
   const verification = useMutation({
     mutationFn: async () => {
-      const [result] = await Promise.all([
-        verifyEquipment({ photos: photos.map((photo) => photo.file), location }),
+      const [equipment, note] = await Promise.all([
+        verifyEquipment({
+          photos: photos.map((photo) => photo.file),
+          location,
+        }),
         voiceNote ? processSiteNote(voiceNote) : Promise.resolve(null),
       ]);
-      return result;
+      return { equipment, note };
     },
   });
 
@@ -62,6 +69,7 @@ export function EquipmentCapture() {
 
   useEffect(() => {
     return () => {
+      cameraRequestRef.current += 1;
       cameraStreamRef.current?.getTracks().forEach((track) => track.stop());
       photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.preview));
     };
@@ -74,6 +82,7 @@ export function EquipmentCapture() {
   }, [cameraStream]);
 
   const stopCamera = () => {
+    cameraRequestRef.current += 1;
     cameraStreamRef.current?.getTracks().forEach((track) => track.stop());
     cameraStreamRef.current = null;
     cameraPendingRef.current = false;
@@ -83,8 +92,8 @@ export function EquipmentCapture() {
 
   const onPhoto = (file: File | undefined, kind: ShotKind) => {
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setError("Choose a JPEG, PNG, HEIC, or another supported image file.");
+    if (!SUPPORTED_PHOTO_TYPES.has(file.type)) {
+      setError("Choose a JPEG, PNG, or WebP image.");
       return;
     }
     if (file.size > MAX_PHOTO_BYTES) {
@@ -92,25 +101,26 @@ export function EquipmentCapture() {
       return;
     }
 
-    setPhotos((current) => {
-      if (current.length >= 6 && !current.some((photo) => photo.kind === kind)) {
-        setError("A verification can include up to 6 photos.");
-        return current;
-      }
-      const previous =
-        kind === "Extra evidence" ? undefined : current.find((photo) => photo.kind === kind);
-      if (previous) URL.revokeObjectURL(previous.preview);
-      const next = previous ? current.filter((photo) => photo.id !== previous.id) : current;
-      return [
-        ...next,
-        {
-          id: crypto.randomUUID(),
-          kind,
-          file,
-          preview: URL.createObjectURL(file),
-        },
-      ];
-    });
+    const current = photosRef.current;
+    const previous =
+      kind === "Extra evidence" ? undefined : current.find((photo) => photo.kind === kind);
+    if (current.length >= 6 && !previous) {
+      setError("A verification can include up to 6 photos.");
+      return;
+    }
+    if (previous) URL.revokeObjectURL(previous.preview);
+    const next = previous ? current.filter((photo) => photo.id !== previous.id) : current;
+    const updated = [
+      ...next,
+      {
+        id: `photo-${Date.now()}-${photoIdRef.current++}`,
+        kind,
+        file,
+        preview: URL.createObjectURL(file),
+      },
+    ];
+    photosRef.current = updated;
+    setPhotos(updated);
     if (inputRef.current) inputRef.current.value = "";
   };
 
@@ -127,6 +137,7 @@ export function EquipmentCapture() {
       return;
     }
 
+    const requestId = ++cameraRequestRef.current;
     cameraStreamRef.current?.getTracks().forEach((track) => track.stop());
     cameraStreamRef.current = null;
     setCameraStream(null);
@@ -139,6 +150,10 @@ export function EquipmentCapture() {
           facingMode: requireFacingMode ? { exact: nextFacingMode } : { ideal: nextFacingMode },
         },
       });
+      if (requestId !== cameraRequestRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
       cameraStreamRef.current = stream;
       setFacingMode(nextFacingMode);
       setCameraStream(stream);
@@ -150,6 +165,10 @@ export function EquipmentCapture() {
             audio: false,
             video: { facingMode: { ideal: facingMode } },
           });
+          if (requestId !== cameraRequestRef.current) {
+            fallbackStream.getTracks().forEach((track) => track.stop());
+            return;
+          }
           cameraStreamRef.current = fallbackStream;
           setCameraStream(fallbackStream);
           setError(
@@ -160,6 +179,7 @@ export function EquipmentCapture() {
           // Continue to the standard recovery message below.
         }
       }
+      if (requestId !== cameraRequestRef.current) return;
       setError(
         name === "NotAllowedError"
           ? "Camera access was blocked. Allow it in browser settings, then try again."
@@ -168,8 +188,10 @@ export function EquipmentCapture() {
             : "The camera could not start. Close other camera apps or use Choose file.",
       );
     } finally {
-      cameraPendingRef.current = false;
-      setCameraPending(false);
+      if (requestId === cameraRequestRef.current) {
+        cameraPendingRef.current = false;
+        setCameraPending(false);
+      }
     }
   };
 
@@ -214,7 +236,9 @@ export function EquipmentCapture() {
 
   const removePhoto = (photo: CapturedPhoto) => {
     URL.revokeObjectURL(photo.preview);
-    setPhotos((current) => current.filter((item) => item.id !== photo.id));
+    const updated = photosRef.current.filter((item) => item.id !== photo.id);
+    photosRef.current = updated;
+    setPhotos(updated);
   };
 
   const retake = () => {
@@ -228,6 +252,7 @@ export function EquipmentCapture() {
     photos.forEach((photo) => URL.revokeObjectURL(photo.preview));
     verification.reset();
     setPhotos([]);
+    photosRef.current = [];
     setSelectedKind("Nameplate");
     setLocation("");
     setVoiceNote(null);
@@ -242,7 +267,16 @@ export function EquipmentCapture() {
   };
 
   if (verification.data) {
-    return <VerdictPanel response={verification.data} onRetake={retake} onNewUnit={resetAll} />;
+    return (
+      <div className="result-stack">
+        <VerdictPanel
+          response={verification.data.equipment}
+          onRetake={retake}
+          onNewUnit={resetAll}
+        />
+        {verification.data.note ? <SiteNotePanel response={verification.data.note} /> : null}
+      </div>
+    );
   }
 
   if (verification.isPending) {
@@ -345,7 +379,7 @@ export function EquipmentCapture() {
             ref={inputRef}
             className="camera-file-input"
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp"
             aria-hidden="true"
             tabIndex={-1}
             onChange={(event) => onPhoto(event.target.files?.[0], selectedKind)}
@@ -353,7 +387,7 @@ export function EquipmentCapture() {
         </div>
 
         <div className="evidence-panel">
-          <div className="shot-selector" aria-label="Required equipment views">
+          <div className="shot-selector" role="group" aria-label="Required equipment views">
             {requiredShots.map((kind) => {
               const photo = photos.find((item) => item.kind === kind);
               return (
@@ -466,7 +500,7 @@ export function EquipmentCapture() {
             <button
               className="button button--primary"
               type="button"
-              disabled={!hasRequiredShots || !online}
+              disabled={!hasRequiredShots || cameraPending || (!online && !isReplayMode)}
               onClick={submitVerification}
             >
               Verify equipment

@@ -32,7 +32,7 @@ The product is used on active data center sites, often one-handed, outdoors, in 
 - Proposed updates remain proposals until a person explicitly approves them with a role ID.
 - Photos must not contain real people or identifying screens. Bankai does not collect GPS.
 - The frontend uses TanStack with React and does not use Next.js.
-- The current repository does not yet expose a browser HTTP transport or an implemented voice-note tool. The frontend isolates these dependencies behind a typed API adapter.
+- The web app reaches Bankai's equipment verification, voice-note processing, and update approval endpoints through a typed API adapter; without `VITE_BANKAI_API_URL`, it deliberately uses deterministic replay data.
 
 ## Brand Commitments
 

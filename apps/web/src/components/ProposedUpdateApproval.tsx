@@ -1,7 +1,7 @@
 import { CheckCircle } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
 import { useId, useState } from "react";
-import { approveUpdate, type ProposedUpdate } from "../lib/api";
+import { approveUpdate, isReplayMode, type ProposedUpdate } from "../lib/api";
 
 export function ProposedUpdateApproval({
   update,
@@ -36,7 +36,11 @@ export function ProposedUpdateApproval({
           <CheckCircle aria-hidden="true" weight="fill" />
           <div>
             <strong>Update approved</strong>
-            <span>Bankai confirmed the record change.</span>
+            <span>
+              {isReplayMode
+                ? "Replay completed without changing project records."
+                : "Bankai confirmed the record change."}
+            </span>
           </div>
         </div>
       ) : (

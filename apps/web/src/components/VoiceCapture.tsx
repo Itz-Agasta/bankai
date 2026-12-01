@@ -22,10 +22,14 @@ export function VoiceCapture({ onChange }: VoiceCaptureProps) {
   const chunksRef = useRef<Blob[]>([]);
   const audioUrlRef = useRef<string | null>(null);
   const lottieRef = useRef<LottieHandle>(null);
+  const mountedRef = useRef(true);
+  const startRequestRef = useRef(0);
+  const startPendingRef = useRef(false);
   const [state, setState] = useState<RecorderState>("idle");
   const [seconds, setSeconds] = useState(0);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [permissionPending, setPermissionPending] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
@@ -55,6 +59,8 @@ export function VoiceCapture({ onChange }: VoiceCaptureProps) {
 
   useEffect(
     () => () => {
+      mountedRef.current = false;
+      startRequestRef.current += 1;
       streamRef.current?.getTracks().forEach((track) => track.stop());
       if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
     },
@@ -62,13 +68,23 @@ export function VoiceCapture({ onChange }: VoiceCaptureProps) {
   );
 
   const startRecording = async () => {
+    if (startPendingRef.current) return;
     setError(null);
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
       setError("Voice recording is not supported in this browser. Use a current mobile browser.");
       return;
     }
+    startPendingRef.current = true;
+    setPermissionPending(true);
+    const requestId = ++startRequestRef.current;
+    let stream: MediaStream | null = null;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!mountedRef.current || requestId !== startRequestRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      const activeStream = stream;
       streamRef.current = stream;
       chunksRef.current = [];
       const preferredType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
@@ -80,14 +96,16 @@ export function VoiceCapture({ onChange }: VoiceCaptureProps) {
         if (event.data.size) chunksRef.current.push(event.data);
       });
       recorder.addEventListener("stop", () => {
-        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        const blob = new Blob(chunksRef.current, {
+          type: recorder.mimeType || "audio/webm",
+        });
         if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
         const url = URL.createObjectURL(blob);
         audioUrlRef.current = url;
         setAudioUrl(url);
         onChange(blob);
         setState("ready");
-        stream.getTracks().forEach((track) => track.stop());
+        activeStream.getTracks().forEach((track) => track.stop());
       });
       recorder.start(500);
       onChange(null);
@@ -95,12 +113,17 @@ export function VoiceCapture({ onChange }: VoiceCaptureProps) {
       setSeconds(0);
       setState("recording");
     } catch (cause) {
+      stream?.getTracks().forEach((track) => track.stop());
+      if (!mountedRef.current) return;
       const denied = cause instanceof DOMException && cause.name === "NotAllowedError";
       setError(
         denied
           ? "Microphone access was blocked. Allow it in browser settings, then try again."
           : "The microphone could not start. Check that another app is not using it.",
       );
+    } finally {
+      startPendingRef.current = false;
+      if (mountedRef.current) setPermissionPending(false);
     }
   };
 
@@ -155,7 +178,7 @@ export function VoiceCapture({ onChange }: VoiceCaptureProps) {
           }}
           aria-hidden="true"
         />
-        <div className="recorder__time" aria-label={`${seconds} seconds recorded`}>
+        <div className="recorder__time" role="timer" aria-label={`${seconds} seconds recorded`}>
           {formatTime(seconds)}
         </div>
         <p>
@@ -169,9 +192,14 @@ export function VoiceCapture({ onChange }: VoiceCaptureProps) {
         </p>
 
         {state === "idle" ? (
-          <button className="record-button" type="button" onClick={startRecording}>
+          <button
+            className="record-button"
+            type="button"
+            disabled={permissionPending}
+            onClick={startRecording}
+          >
             <Microphone aria-hidden="true" weight="fill" />
-            Start recording
+            {permissionPending ? "Requesting microphone" : "Start recording"}
           </button>
         ) : null}
 

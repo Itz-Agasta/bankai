@@ -14,10 +14,8 @@ export function HomePage() {
       <div className="home-layout">
         <section className="home-intro" aria-labelledby="home-title">
           <div className="project-control">
-            <label htmlFor="project">Active project</label>
-            <select id="project" defaultValue="alpha">
-              <option value="alpha">Project Alpha</option>
-            </select>
+            <span>Active project</span>
+            <strong>Project Alpha</strong>
           </div>
 
           <div className="home-heading">
@@ -41,11 +39,7 @@ export function HomePage() {
         </section>
 
         <section className="work-actions" aria-label="Start field work">
-          <Link
-            className="action-button action-button--primary"
-            to="/capture"
-            search={{ mode: "equipment" }}
-          >
+          <Link className="action-button action-button--primary" to="/capture">
             <span className="action-button__icon">
               <Camera aria-hidden="true" weight="bold" />
             </span>

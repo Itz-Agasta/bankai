@@ -4,17 +4,11 @@ import { BrandMark } from "../components/BrandMark";
 import { ConnectionBadge } from "../components/ConnectionBadge";
 import { EquipmentCapture } from "../components/EquipmentCapture";
 
-export type CaptureMode = "equipment" | "voice";
-
-export function captureSearchSchema(search: Record<string, unknown>): { mode: CaptureMode } {
-  return { mode: search.mode === "voice" ? "voice" : "equipment" };
-}
-
 export function CapturePage() {
   return (
     <main className="capture-page" id="main-content">
       <header className="capture-header">
-        <Link className="back-link" to="/" aria-label="Back to home">
+        <Link className="back-link" to="/app" aria-label="Back to field app">
           <ArrowLeft aria-hidden="true" weight="bold" />
         </Link>
         <BrandMark />

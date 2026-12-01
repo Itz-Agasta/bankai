@@ -15,6 +15,16 @@ interface VerdictCheck {
   range?: { low: number; likely: number; high: number; unit: "days" } | null;
 }
 
+interface NoteRunResponse {
+  result: {
+    id: string;
+    status: VerdictStatus;
+    claims: SiteNoteResponse["claims"];
+    updates: ProposedUpdate[];
+  };
+  transcript: Array<{ text: string }>;
+}
+
 export interface ProposedUpdate {
   id: string;
   field: string;
@@ -67,9 +77,19 @@ async function request<T>(path: string, init: RequestInit): Promise<T> {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 45_000);
   try {
-    const response = await fetch(`${API_URL}${path}`, { ...init, signal: controller.signal });
+    const response = await fetch(`${API_URL}${path}`, {
+      ...init,
+      signal: controller.signal,
+    });
     if (!response.ok) {
-      const message = await response.text().catch(() => "");
+      const body = await response.text().catch(() => "");
+      let message = body;
+      try {
+        const parsed = JSON.parse(body) as { error?: { message?: unknown } };
+        if (typeof parsed.error?.message === "string") message = parsed.error.message;
+      } catch {
+        // Plain-text error responses are valid fallbacks.
+      }
       throw new Error(message || `Bankai returned ${response.status}.`);
     }
     return (await response.json()) as T;
@@ -80,6 +100,19 @@ async function request<T>(path: string, init: RequestInit): Promise<T> {
     throw error;
   } finally {
     window.clearTimeout(timeout);
+  }
+}
+
+export async function checkApiHealth(): Promise<boolean> {
+  if (isReplayMode) return true;
+  if (!navigator.onLine) return false;
+  try {
+    const response = await fetch(`${API_URL}/api/health`, {
+      signal: AbortSignal.timeout(5_000),
+    });
+    return response.ok;
+  } catch {
+    return false;
   }
 }
 
@@ -147,7 +180,7 @@ export async function verifyEquipment(input: VerifyInput): Promise<VerifyRespons
   const body = new FormData();
   input.photos.forEach((photo) => body.append("photos", photo));
   if (input.location) body.append("location", input.location);
-  return request<VerifyResponse>("/api/verify-equipment", { method: "POST", body });
+  return request<VerifyResponse>("/api/verify", { method: "POST", body });
 }
 
 export async function processSiteNote(audio: Blob): Promise<SiteNoteResponse> {
@@ -176,7 +209,17 @@ export async function processSiteNote(audio: Blob): Promise<SiteNoteResponse> {
   }
   const body = new FormData();
   body.append("audio", audio, "site-note.webm");
-  return request<SiteNoteResponse>("/api/process-site-note", { method: "POST", body });
+  const run = await request<NoteRunResponse>("/api/notes", {
+    method: "POST",
+    body,
+  });
+  return {
+    id: run.result.id,
+    status: run.result.status,
+    transcript: run.transcript.map((word) => word.text).join(" "),
+    claims: run.result.claims,
+    updates: run.result.updates,
+  };
 }
 
 export async function approveUpdate(updateId: string, approvedBy: string): Promise<void> {
@@ -184,9 +227,9 @@ export async function approveUpdate(updateId: string, approvedBy: string): Promi
     await wait(650);
     return;
   }
-  await request<unknown>("/api/apply-update", {
+  await request<unknown>(`/api/updates/${encodeURIComponent(updateId)}/approve`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ update_id: updateId, approved_by: approvedBy }),
+    body: JSON.stringify({ approved_by: approvedBy }),
   });
 }

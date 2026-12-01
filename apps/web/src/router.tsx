@@ -6,8 +6,9 @@
  * FORM: Commissioning inspection sheet on a swept work surface. Seed 5a41dcda.
  */
 import { Outlet, createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
-import { CapturePage, captureSearchSchema } from "./pages/CapturePage";
+import { CapturePage } from "./pages/CapturePage";
 import { HomePage } from "./pages/HomePage";
+import { LandingPage } from "./pages/LandingPage";
 
 function RootLayout() {
   return (
@@ -25,17 +26,22 @@ const rootRoute = createRootRoute({ component: RootLayout });
 const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
+  component: LandingPage,
+});
+
+const fieldAppRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/app",
   component: HomePage,
 });
 
 const captureRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/capture",
-  validateSearch: captureSearchSchema,
   component: CapturePage,
 });
 
-const routeTree = rootRoute.addChildren([homeRoute, captureRoute]);
+const routeTree = rootRoute.addChildren([homeRoute, fieldAppRoute, captureRoute]);
 
 export const router = createRouter({
   routeTree,

@@ -8,7 +8,7 @@ export function ConnectionBadge() {
   const Icon = online ? CloudCheck : CloudSlash;
 
   return (
-    <span className={`connection-badge ${online ? "" : "connection-badge--offline"}`}>
+    <span className={`connection-badge ${online ? "" : "connection-badge--offline"}`} role="status">
       <Icon aria-hidden="true" weight="bold" />
       {label}
     </span>
