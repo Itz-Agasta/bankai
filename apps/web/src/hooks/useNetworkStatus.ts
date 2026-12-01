@@ -6,12 +6,17 @@ export function useNetworkStatus(): boolean {
 
   useEffect(() => {
     let active = true;
+    let latestCheck = 0;
     const refresh = async () => {
+      const check = ++latestCheck;
       const reachable = await checkApiHealth();
-      if (active) setOnline(reachable);
+      if (active && check === latestCheck) setOnline(reachable);
     };
     const onOnline = () => void refresh();
-    const onOffline = () => setOnline(false);
+    const onOffline = () => {
+      latestCheck += 1;
+      setOnline(false);
+    };
     void refresh();
     const interval = window.setInterval(refresh, 30_000);
     window.addEventListener("online", onOnline);

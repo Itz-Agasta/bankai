@@ -139,7 +139,7 @@ export function LandingPage() {
           <article className="landing-capability landing-capability--photo">
             <img
               src="/images/bankai-equipment-hero.webp"
-              alt="Close view of an equipment nameplate on data center switchgear"
+              alt="Electrical switchgear with an equipment nameplate in a data center equipment room"
               width="900"
               height="600"
               loading="lazy"

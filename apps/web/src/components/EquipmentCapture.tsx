@@ -70,7 +70,10 @@ export function EquipmentCapture() {
   useEffect(() => {
     return () => {
       cameraRequestRef.current += 1;
+      cameraPendingRef.current = false;
+      initialCameraStartedRef.current = false;
       cameraStreamRef.current?.getTracks().forEach((track) => track.stop());
+      cameraStreamRef.current = null;
       photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.preview));
     };
   }, []);

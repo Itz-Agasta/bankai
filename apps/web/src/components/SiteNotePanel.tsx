@@ -28,7 +28,9 @@ export function SiteNotePanel({ response }: { response: SiteNoteResponse }) {
         <StatusIcon aria-hidden="true" weight="fill" />
         <div>
           <span id="site-note-result-title">{status.title}</span>
-          <strong>{response.claims.length} grounded claims</strong>
+          <strong>
+            {response.claims.length} grounded {response.claims.length === 1 ? "claim" : "claims"}
+          </strong>
         </div>
       </div>
       <p className="verdict-summary">{status.summary}</p>

@@ -1721,6 +1721,7 @@ img {
   --landing-muted: #58636b;
   --landing-line: #c8d0d4;
   --landing-accent: #2458d3;
+  --landing-accent-fill: var(--landing-accent);
   --landing-accent-strong: #153b9f;
   --landing-accent-soft: #dce5ff;
   --paper: var(--landing-bg);
@@ -1878,7 +1879,7 @@ img {
 }
 
 .landing-button--primary {
-  background: var(--landing-accent);
+  background: var(--landing-accent-fill);
   color: #f8faff !important;
 }
 
@@ -2114,7 +2115,7 @@ img {
 }
 
 .landing-capability--voice {
-  background: var(--landing-accent);
+  background: var(--landing-accent-fill);
   color: #f8faff;
 }
 
@@ -2279,6 +2280,7 @@ img {
     --landing-muted: #a4b0b8;
     --landing-line: #303b42;
     --landing-accent: #5b83ed;
+    --landing-accent-fill: #3f6cdf;
     --landing-accent-strong: #3f6cdf;
     --landing-accent-soft: #172954;
   }

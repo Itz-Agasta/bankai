@@ -2,7 +2,7 @@
   "name": "Bankai Field",
   "short_name": "Bankai",
   "description": "Capture field evidence and verify data center equipment.",
-  "start_url": "/",
+  "start_url": "/app",
   "display": "standalone",
   "background_color": "#f4f5f2",
   "theme_color": "#f4f5f2",
