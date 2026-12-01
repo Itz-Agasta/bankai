@@ -14,16 +14,16 @@ Track 02 privacy rule: **synthetic voices only.** Never record yourself or anyon
 The 30 Alpha notes live in code, not in hand-edited files. `packages/core/scripts/voice-notes/catalogue.ts` holds each script, voice, facts and one-line `why`; the generator derives `expected` from the project files and writes the three files. Add or edit a `NoteSpec` there, then:
 
 ```bash
-just voice-notes-dry                         # validate scripts, voices and expected status, no model calls
+just voice-notes-dry                         # check scripts, voices and project references, no model calls
 just voice-notes                             # write .txt/.json and re-record new or changed notes
 just voice-notes --only <id> --force         # re-record one note
-bun test packages/core/test/voice-notes.test.ts                # run the real note rules over the catalogue
+bun test packages/core/test/voice-notes.test.ts                # check the catalogue and on-disk files
 just validate-eval
 ```
 
-Store facts, never expected JSON: the generator checks each fact against Alpha, grounds it in one sentence of the script, and derives the claims. It re-records a note's audio when the script or recorded voice changes, and `--force` re-records everything. If `voice-notes-dry` rejects an `expect`, the facts and the project disagree; fix the fact or the expectation, not the checker.
+Store facts, never expected JSON: the generator checks each fact against Alpha and derives the claims. It re-records a note's audio when the script or recorded voice changes, and `--force` re-records everything. It does not run the note pipeline or score the set; Bankai scores the notes afterwards. If `voice-notes-dry` rejects an `expect`, the facts and the project disagree; fix the fact or the expectation, not the checker.
 
-Pronunciation lessons from the first pilot: Whisper writes `CRAC` as "crack", `CRAH` as "crow" and `PUMP` as "PMP", so `normalizeTag` aliases all three. Spell a role ID as "E L E C zero two" when a voice drops the first letter. A short lead-in ("Quick update from the yard.") steadies a very short note. Re-record and transcribe both Whisper models before trusting a new tag.
+Do not add a tag alias for one Whisper mishearing. A new run may write the same tag differently (`GEN-1` as "GIN-1", `CRAC-1` as "Kra-1", `CRAC-7` as "Crack 7's"), and aliasing each spelling tunes the engine to one recording. Leave the miss for the eval to find.
 
 ## One-off note
 

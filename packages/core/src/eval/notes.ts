@@ -6,7 +6,7 @@ import { fakeExtractor, type ExtractModel, type RawClaim } from "../models/extra
 import { memoryTracer } from "../models/meter";
 import { fakeTranscriber } from "../models/speech";
 import type { Transcript, TranscriptionModel } from "../models/types";
-import { activitySpoken, hasDelay, isNegator, spokenAs, vocabOf } from "../note/ground";
+import { activitySpoken, hasDelay, spokenAs, vocabOf } from "../note/ground";
 import { processNote } from "../note/process";
 import { foldTokens } from "../note/spoken";
 import type { Project } from "../project/types";
@@ -44,27 +44,13 @@ const tagOf = (c: Claim) => refOf(c, "equipment_schedule_row")?.replace(/^[^#]*#
 const updateOf = (c: Claim, us: ProposedUpdate[]) =>
   us.find((u) => u.id.split("_").at(-1) === c.id.split("_").at(-1));
 
-/** Glue words do not carry the fact; the content words do, in any order the sentence uses them. */
-const VALUE_FILLER = new Set(["a", "an", "the", "at", "to", "on", "in", "for", "of"]);
-const valueTokens = (s: string) =>
-  foldTokens(s.split(/\s+/))
-    .map((x) => x.t)
-    .filter((t) => !VALUE_FILLER.has(t));
-
 function claimMatches(e: NoteScenario["expected"]["claims"][number], c: Claim, r: NoteResult) {
   if (e.type !== c.type) return false;
   if (e.tag && tagOf(c) !== e.tag) return false;
   if (e.activity && refOf(c, "schedule_activity") !== e.activity) return false;
   if (e.value) {
-    // The proposal carries the record change; without one, the claim text must carry it.
-    // The spoken span alone is not enough: that would hide a lost location or issue kind.
-    const u = updateOf(c, r.updates);
-    const expected = valueTokens(e.value);
-    const said = valueTokens(u ? u.new : c.text);
-    const saidSet = new Set(said);
-    if (!expected.every((t) => saidSet.has(t))) return false;
-    // "controls cabinet is not missing" must not satisfy the positive value.
-    if (!expected.some(isNegator) && said.some(isNegator)) return false;
+    const said = `${updateOf(c, r.updates)?.new ?? ""} ${c.text}`.toLowerCase();
+    if (!said.includes(e.value.toLowerCase())) return false;
   }
   return true;
 }

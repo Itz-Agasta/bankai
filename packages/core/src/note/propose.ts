@@ -61,15 +61,7 @@ export function proposeForClaim(
     case "status": {
       if (c.status_value === "delivered") {
         if (!po) return none("unknown_record");
-        const where = c.location ? normalizeLocation(c.location) : null;
-        // A place the project does not know cannot be written into the delivery record.
-        if (where && !p.locations.has(where)) return none("unknown_record");
-        return draft(
-          cite.poLine(po),
-          "delivery_status",
-          "",
-          `delivered${where ? ` to ${where}` : ""}`,
-        );
+        return draft(cite.poLine(po), "delivery_status", "", "delivered");
       }
       const row = c.tag ? p.byTag.get(c.tag) : undefined;
       if (!row || !c.status_value) return none("unknown_record");

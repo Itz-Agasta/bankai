@@ -1,6 +1,6 @@
 import { NoteScenario, PhotoLabel, Scenario } from "@bankai/schemas";
 import { existsSync } from "node:fs";
-import { basename, join, relative, resolve } from "node:path";
+import { basename, join, relative } from "node:path";
 import type { z } from "zod";
 import sharp from "sharp";
 import { hasMetadata } from "../src/perceive/exif";
@@ -10,13 +10,10 @@ const ROOT = join(import.meta.dir, "../../..");
 // Usage: validate-eval [set] [projects]; defaults to the real dataset.
 const SET = process.argv[2] ?? "eval";
 const PROJECTS = process.argv[3] ?? "data/projects";
-// `resolve` honors an absolute path, which `join(ROOT, ...)` would nest under the repo.
-const SETROOT = resolve(ROOT, SET);
-const PROJECTSROOT = resolve(ROOT, PROJECTS);
-const PHOTOS = join(SETROOT, "photos");
+const PHOTOS = join(ROOT, SET, "photos");
 // A typo in the set name must fail, not validate an empty dataset.
 for (const sub of ["photos", "labels", "scenarios"]) {
-  if (!existsSync(join(SETROOT, sub))) {
+  if (!existsSync(join(ROOT, SET, sub))) {
     console.error(`${SET}/${sub}: folder missing (is the set path right?)`);
     process.exit(1);
   }
@@ -26,7 +23,7 @@ const rel = (p: string) => relative(ROOT, p);
 
 async function check<T>(dir: string, schema: z.ZodType<T>, verify: (file: string, v: T) => void) {
   let n = 0;
-  for (const file of await listFiles(dir)) {
+  for (const file of await listFiles(join(ROOT, dir))) {
     if (!file.endsWith(".json")) {
       errors.push(`${rel(file)}: only .json files belong here`);
       continue;
@@ -71,7 +68,7 @@ const RATING = /^\d+(\.\d+)?(\/\d+(\.\d+)?)*$/;
 
 // Photos used together in a scenario are one unit, and one unit never straddles splits.
 const splitOf = new Map<string, string>();
-const labels = await check(join(SETROOT, "labels"), PhotoLabel, (file, l) => {
+const labels = await check(`${SET}/labels`, PhotoLabel, (file, l) => {
   needPhoto(file, l.photo);
   splitOf.set(l.photo, l.split);
   for (const f of RATING_FIELDS) {
@@ -84,7 +81,7 @@ const labels = await check(join(SETROOT, "labels"), PhotoLabel, (file, l) => {
   if (basename(file, ".json") !== stem) errors.push(`${rel(file)}: name the file ${stem}.json`);
 });
 
-const scenarios = await check(join(SETROOT, "scenarios"), Scenario, (file, s) => {
+const scenarios = await check(`${SET}/scenarios`, Scenario, (file, s) => {
   s.photos.forEach((p) => needPhoto(file, p));
   for (const p of s.photos) {
     const split = splitOf.get(p);
@@ -92,14 +89,14 @@ const scenarios = await check(join(SETROOT, "scenarios"), Scenario, (file, s) =>
       errors.push(`${rel(file)}: split ${s.split}, but ${p} is labelled ${split}`);
   }
   if (basename(file, ".json") !== s.id) errors.push(`${rel(file)}: name the file ${s.id}.json`);
-  if (bareName(file, "project", s.project) && !existsSync(join(PROJECTSROOT, s.project))) {
+  if (bareName(file, "project", s.project) && !existsSync(join(ROOT, PROJECTS, s.project))) {
     errors.push(`${rel(file)}: project ${PROJECTS}/${s.project} not found`);
   }
 });
 
 // Voice notes are optional: voice/nNNN-*.json, its .txt script and audio/<name>.
 let notes = 0;
-for (const file of await listFiles(join(SETROOT, "voice"))) {
+for (const file of await listFiles(join(ROOT, SET, "voice"))) {
   const name = basename(file);
   if (name === "fake-notes.json" || name.endsWith(".txt")) continue;
   if (!/^n\d{3}-.+\.json$/.test(name)) {
@@ -121,13 +118,13 @@ for (const file of await listFiles(join(SETROOT, "voice"))) {
   const s = r.data;
   if (!bareName(file, "id", s.id)) continue;
   if (basename(file, ".json") !== s.id) errors.push(`${rel(file)}: name the file ${s.id}.json`);
-  const script = join(SETROOT, "voice", `${s.id}.txt`);
+  const script = join(ROOT, SET, "voice", `${s.id}.txt`);
   if (!existsSync(script)) errors.push(`${rel(file)}: script ${SET}/voice/${s.id}.txt not found`);
   else if ((await Bun.file(script).text()).trim().length > 200)
     errors.push(`${rel(script)}: over 200 characters, the TTS limit`);
-  if (bareName(file, "audio", s.audio) && !existsSync(join(SETROOT, "audio", s.audio)))
+  if (bareName(file, "audio", s.audio) && !existsSync(join(ROOT, SET, "audio", s.audio)))
     errors.push(`${rel(file)}: audio ${SET}/audio/${s.audio} not found`);
-  if (bareName(file, "project", s.project) && !existsSync(join(PROJECTSROOT, s.project)))
+  if (bareName(file, "project", s.project) && !existsSync(join(ROOT, PROJECTS, s.project)))
     errors.push(`${rel(file)}: project ${PROJECTS}/${s.project} not found`);
   notes++;
 }

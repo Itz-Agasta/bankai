@@ -34,7 +34,7 @@ export interface NoteSpec {
 
 /**
  * The 30 Alpha voice notes. Hand-written from the project files, never from Bankai output.
- * Spoken forms only ("gen three", not "GEN-3"); one fact per sentence so grounding can anchor it.
+ * Spoken forms only ("gen three", not "GEN-3"); one fact per sentence, scored by Bankai later.
  */
 export const NOTES: NoteSpec[] = [
   {

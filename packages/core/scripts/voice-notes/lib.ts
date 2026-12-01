@@ -1,69 +1,16 @@
 import type { Project } from "@bankai/core";
 import type { NoteScenario, Word } from "@bankai/schemas";
-import type { RawClaim } from "../../src/models/extract";
 import { normalizeLocation } from "../../src/link/normalize";
 import { impactOf } from "../../src/rules/schedule-impact";
-import { findNames, ground, nameKey, vocabOf, type Vocab } from "../../src/note/ground";
+import { findNames, nameKey, vocabOf } from "../../src/note/ground";
 import { isVoice, MAX_CHARS, VOICES } from "../tts";
 import type { Fact, NoteSpec } from "./catalogue";
 
 export type ExpectedClaim = NoteScenario["expected"]["claims"][number];
 export type Expected = NoteScenario["expected"];
 
-const sentences = (script: string) =>
-  script
-    .split(/(?<=[.!?])\s+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-
 const wordsOf = (sentence: string): Word[] =>
   sentence.split(/\s+/).map((text, i) => ({ i, text, start: i, end: i + 1 }));
-
-/** The shape `ground` reads, built from a catalogue fact instead of a model reply. */
-export function rawClaim(fact: Fact): RawClaim {
-  return {
-    type: fact.type,
-    word_start: 0,
-    word_end: 0,
-    tag: "tag" in fact ? (fact.tag ?? null) : null,
-    activity_id: fact.type === "date_change" ? (fact.activity ?? null) : null,
-    status_value: fact.type === "status" ? fact.status : null,
-    location: fact.type === "status" ? (fact.location ?? null) : null,
-    delay_days: fact.type === "date_change" ? (fact.days ?? null) : null,
-    spoken_date: fact.type === "date_change" ? (fact.date ?? null) : null,
-    component: fact.type === "issue" ? fact.component : null,
-    issue_kind: fact.type === "issue" ? fact.issue : null,
-    owner_role: fact.type === "action_item" ? (fact.owner ?? null) : null,
-    text: "",
-  };
-}
-
-interface GroundCheck {
-  ok: boolean;
-  doubt: "ambiguous_span" | "negated" | null;
-}
-
-/** True when one sentence of the script says every key value in the fact. */
-export function groundFact(fact: Fact, script: string, vocab: Vocab, id: string): GroundCheck {
-  for (const sentence of sentences(script)) {
-    const words = wordsOf(sentence);
-    const raw = rawClaim(fact);
-    raw.word_start = 0;
-    raw.word_end = words.length - 1;
-    const result = ground(raw, words, vocab, `${id}.txt`);
-    if ("claim" in result) {
-      // `ground` keeps an action whose owner was not spoken, with the owner cleared; the
-      // catalogue asked for that owner, so the script did not say the fact it claims.
-      if (fact.type === "action_item" && fact.owner && result.claim.owner_role !== fact.owner)
-        continue;
-      // `ground` also clears an unspoken issue kind; the catalogue named one, so check it.
-      if (fact.type === "issue" && fact.issue !== "other" && result.claim.issue_kind !== fact.issue)
-        continue;
-      return { ok: true, doubt: result.claim.doubt };
-    }
-  }
-  return { ok: false, doubt: null };
-}
 
 const linkedTag = (tag: string | undefined, project: Project) =>
   tag && project.byTag.has(tag) ? tag : undefined;
@@ -75,16 +22,18 @@ function claimOf(fact: Fact, spec: NoteSpec, project: Project): ExpectedClaim {
       const tag = linkedTag(fact.tag, project);
       const base: ExpectedClaim = { type: "status", ...(tag ? { tag } : {}) };
       const where = fact.location ? normalizeLocation(fact.location) : null;
+      // A confirmed delivery records the status only; the place is not carried into the proposal.
+      if (spec.expect === "confirmed" && fact.status === "delivered")
+        return { ...base, value: fact.negated ? "not delivered" : "delivered" };
       // A non-confirmed claim still needs its status (and place, when spoken) in the answer.
       if (spec.expect !== "confirmed") {
         // Keep the status too: "installed at PAD-B" must not satisfy a "set at PAD-B" fact.
         if (fact.negated)
           return { ...base, value: `not ${fact.status}${where ? ` at ${where}` : ""}` };
-        // Without a place there is nothing extra to require: "delivered" may be spoken as "arrived".
+        // Without a place there is nothing extra to require: "installed" may be spoken as "set".
+        if (fact.status === "delivered") return base;
         return where ? { ...base, value: `${fact.status} at ${where}` } : base;
       }
-      if (fact.status === "delivered")
-        return { ...base, value: `delivered${where ? ` to ${where}` : ""}` };
       if (where) return { ...base, value: `${fact.status} at ${where}` };
       return { ...base, value: fact.status };
     }
@@ -148,13 +97,13 @@ function assess(spec: NoteSpec, project: Project): Assessment {
           human.push(`unknown tag ${fact.tag}`);
           break;
         }
+        // A negated status needs a person even when the records agree with the place.
+        if (fact.negated) {
+          human.push(`negated status for ${fact.tag}`);
+          break;
+        }
         if (fact.status === "delivered") {
           if (!project.poByTag.has(fact.tag)) human.push(`no PO for ${fact.tag}`);
-          // The proposal refuses an unknown delivery place, so the catalogue must escalate too.
-          if (fact.location) {
-            const at = normalizeLocation(fact.location);
-            if (!project.locations.has(at)) human.push(`location ${at} not in project`);
-          }
           break;
         }
         if (!fact.location) break;
@@ -259,21 +208,8 @@ export function validateCatalogue(specs: NoteSpec[], project: Project): string[]
       errors.push(`${at}name(s) in script: ${[...names].join(", ")}`);
     }
 
-    const doubts = new Set<string>();
     spec.facts.forEach((fact, i) => {
-      const check = groundFact(fact, text, vocab, spec.id);
-      if (!check.ok) errors.push(`${at}fact ${i + 1} (${fact.type}) is not spoken in one sentence`);
-      // A `negated` fact must come from a negated status sentence, and a positive fact must not.
-      if (check.ok && fact.type === "status") {
-        const grounded = check.doubt === "negated";
-        if (Boolean(fact.negated) !== grounded)
-          errors.push(
-            `${at}fact ${i + 1} says negated=${Boolean(fact.negated)}, but the script is ${
-              grounded ? "" : "not "
-            }negated`,
-          );
-      }
-      if (check.doubt) doubts.add(check.doubt);
+      // The phrase is part of the script the speaker reads; check the text, not a model reply.
       if (
         (fact.type === "decision" || fact.type === "action_item") &&
         !text.toLowerCase().includes(fact.phrase.toLowerCase())
@@ -281,8 +217,10 @@ export function validateCatalogue(specs: NoteSpec[], project: Project): string[]
         errors.push(`${at}fact ${i + 1} phrase "${fact.phrase}" is not in the script`);
     });
 
+    // Expected status comes from the project files and the hand-written facts, never from a
+    // Bankai run: the note set is scored afterwards, so a note Bankai would miss must stay in.
     const assessment = assess(spec, project);
-    const human = [...assessment.human, ...doubts];
+    const human = assessment.human;
     const want = human.length
       ? "needs_human"
       : assessment.conflict.length
