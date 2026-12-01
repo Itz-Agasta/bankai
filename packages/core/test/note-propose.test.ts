@@ -134,6 +134,12 @@ describe("proposeForClaim", () => {
     expect(r.needsHuman).toBe("component_not_on_po");
   });
 
+  test("an issue that names no PO component needs a human", () => {
+    const r = run(claim({ type: "issue", tag: "GEN-3", component: null, issue_kind: "missing" }));
+    expect(r.update).toBeNull();
+    expect(r.needsHuman).toBe("component_not_on_po");
+  });
+
   test("an issue on a PO component proposes it on the PO line", () => {
     const r = run(
       claim({ type: "issue", tag: "GEN-3", component: "controls cabinet", issue_kind: "damaged" }),

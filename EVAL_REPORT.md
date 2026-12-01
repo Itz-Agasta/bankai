@@ -1,7 +1,7 @@
 # Bankai eval report
 
 Set: `eval` | 65 scenarios, 466 labelled fields | nameplate crop | 2026-11-29T17:21:13.464Z
-Models: gemini-3.8-flash, openai/gpt-6.1-terra
+Models: gemini-3.8-flash, openai/gpt-6.1-terra; site notes: whisper-large-v3-turbo, gemini-3.8-flash
 
 Headline numbers: held-out (test) split only, all tiers pooled; the `real` rows under By tier show real photos alone. Fabrication counts every split.
 
@@ -52,3 +52,29 @@ A case is right only when status, unit and the set of failing checks all match, 
 - `s021-ats-ui-a-rm-2`: expected flagged ATS-UI-A (location, revision), got needs_human ATS-UI-A (location, revision)
 - `s022-ats-ui-a-rm-2-angle`: expected flagged ATS-UI-A (location, revision), got needs_human ATS-UI-A (location, revision)
 - `s025-tx1-yard-4`: expected flagged TX-1 (location, revision), got needs_human - (no failing checks)
+
+## Site notes
+
+30 notes | Models: whisper-large-v3-turbo, gemini-3.8-flash (gemini-3.5-flash-lite when it fails)
+
+| Metric | Value |
+|---|---|
+| Status accuracy | 76.7% |
+| Claim precision | 85.7% |
+| Claim recall | 70.6% |
+| Fabricated claims | 0 |
+| Cost, notes | $0.0042 this run (most notes reused cached answers); $0.0453 for all 30 live |
+| Mean latency per note | 19.3 s live (2.3 s this run, cached ones included) |
+
+Scored on 2026-12-02. The first live run of all 30 notes got 70.0% status accuracy. Two of its answers were wrong instead of handed off: n024 and n030 say a unit is missing its "fuel polishing unit", which isn't on the PO line. After the fix (an issue that names no PO component goes to a person), n024 goes to a person. n030 still comes back `flagged`: its location conflict is real, but the model never extracted the missing part, so nothing sent it to a person. Every other miss is a hand-off. Extraction is not stable from run to run: n002, n006 and n015 have each come back right on one run and with no usable claims on another, sometimes after the main model failed and the fallback answered. Whisper hears CRAC as "Crack", so n016 and n022 go to a person; no alias was added (D51).
+
+- `n006-pump1-installed`: expected confirmed with 1 claims, got needs_human, 0 matched of 0 returned
+- `n014-load-bank-3-days`: expected flagged with 1 claims, got needs_human, 0 matched of 0 returned
+- `n015-gen2-set-2-weeks`: expected flagged with 1 claims, got needs_human, 0 matched of 0 returned
+- `n016-crac7-1-week-action`: expected flagged with 2 claims, got needs_human, 0 matched of 1 returned
+- `n020-crah1-wrong-hall`: expected flagged with 1 claims, got needs_human, 0 matched of 2 returned
+- `n022-crac10-wrong-hall`: expected flagged with 1 claims, got needs_human, 0 matched of 0 returned
+- `n027-pump1-commissioning-delay`: expected needs_human with 1 claims, got needs_human, 0 matched of 0 returned
+- `n028-gen2-not-set`: expected needs_human with 1 claims, got needs_human, 0 matched of 0 returned
+- `n029-generator-pad-b-set`: expected needs_human with 1 claims, got needs_human, 1 matched of 2 returned
+- `n030-gen3-pad-e-fuel-polishing`: expected needs_human with 2 claims, got flagged, 1 matched of 1 returned

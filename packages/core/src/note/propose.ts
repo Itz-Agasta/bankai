@@ -99,9 +99,10 @@ export function proposeForClaim(
     }
     case "issue": {
       if (!po) return none("unknown_record");
-      if (c.component !== null && !po.components.includes(c.component))
+      // The extractor nulls a part it can't pick from the PO list, so null is not "no part".
+      if (c.component === null || !po.components.includes(c.component))
         return none("component_not_on_po");
-      const what = [c.component, c.issue_kind ?? "issue"].filter(Boolean).join(" ");
+      const what = `${c.component} ${c.issue_kind ?? "issue"}`;
       return draft(cite.poLine(po), "issues", "", what);
     }
     // The ledger gets the words actually spoken, never the model's paraphrase.
