@@ -144,10 +144,7 @@ Synthetic voices only (Track 02). Use the `generate-voice-note` skill. Three fil
 | `id` | Same as the file name |
 | `project` | Folder name under `data/projects/` |
 | `audio` | File name inside `eval/audio/`, no folders |
-| `voice` | Optional TTS voice that read the script; the generator records it so a voice edit re-records the audio |
 | `expected.status` | `confirmed`, `flagged` (a claim conflicts with the records) or `needs_human` (an unknown tag, a calendar date with no day count, a unit that was not named) |
 | `expected.claims` | One entry per fact: `type` (`status`, `date_change`, `issue`, `decision`, `action_item`), optional `tag`, optional `activity` id, optional `value` that the proposed update (or the claim text) must contain, such as `set at PAD-B` or `3` |
 
 Name people only by role ID (`ELEC-02`). A made-up first name is allowed only to test that Bankai removes it.
-
-The Alpha set is generated from `packages/core/scripts/voice-notes/catalogue.ts`: `just voice-notes-dry` checks scripts, voices and project references without calling a model, and `just voice-notes` writes the `.txt`, `.json` and missing or changed `.wav` files. The generator does not run Bankai; the set is scored afterwards. Hand-write a one-off note only outside that set.

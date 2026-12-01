@@ -9,25 +9,7 @@ A voice note is one exam question for `process_site_note`: an engineer's short s
 
 Track 02 privacy rule: **synthetic voices only.** Never record yourself or anyone else. Never put a real person's name in a script. The only exception is one made-up first name, to test that Bankai removes it (step 2).
 
-## Batch path, Project Alpha
-
-The 30 Alpha notes live in code, not in hand-edited files. `packages/core/scripts/voice-notes/catalogue.ts` holds each script, voice, facts and one-line `why`; the generator derives `expected` from the project files and writes the three files. Add or edit a `NoteSpec` there, then:
-
-```bash
-just voice-notes-dry                         # check scripts, voices and project references, no model calls
-just voice-notes                             # write .txt/.json and re-record new or changed notes
-just voice-notes --only <id> --force         # re-record one note
-bun test packages/core/test/voice-notes.test.ts                # check the catalogue and on-disk files
-just validate-eval
-```
-
-Store facts, never expected JSON: the generator checks each fact against Alpha and derives the claims. It re-records a note's audio when the script or recorded voice changes, and `--force` re-records everything. It does not run the note pipeline or score the set; Bankai scores the notes afterwards. If `voice-notes-dry` rejects an `expect`, the facts and the project disagree; fix the fact or the expectation, not the checker.
-
-Do not add a tag alias for one Whisper mishearing. A new run may write the same tag differently (`GEN-1` as "GIN-1", `CRAC-1` as "Kra-1", `CRAC-7` as "Crack 7's"), and aliasing each spelling tunes the engine to one recording. Leave the miss for the eval to find.
-
-## One-off note
-
-For a note outside the Alpha set, follow these steps.
+## Steps
 
 1. Read the project files in `data/projects/<project>/` and pick what the note talks about: tags (`GEN-3`), locations (`PAD-B`), PO components (`controls cabinet`), activities (`A30 Load bank test`).
 2. Write the script as a person would say it, at most 200 characters (Orpheus's limit):

@@ -118,9 +118,7 @@ Use the `make-scenario` skill. CI checks format. The “not in project” cases 
 
 ## 4. Voice notes, the ears
 
-Write about 30 scripts (“GEN-3 landed on pad B, controls cabinet missing”) and turn them into audio with the `generate-voice-note` skill (synthetic voices only, rotate the six Groq voices). Format: `docs/data-format.md`, “Voice notes”.
-
-The Alpha set is in `packages/core/scripts/voice-notes/catalogue.ts`; `just voice-notes-dry` checks it and `just voice-notes` writes the files. The catalogue stores facts, and the generator derives the expected claims from the project files without running Bankai; the set is scored afterwards. For a one-off note outside the catalogue, write the expected claims by hand.
+Write about 30 scripts (“GEN-3 landed on pad B, controls cabinet missing”), turn them into audio with the `generate-voice-note` skill (synthetic voices only, rotate the six Groq voices), and write the expected claims for each. Format: `docs/data-format.md`, “Voice notes”.
 
 ## 5. Blind set, the anti-cheat
 

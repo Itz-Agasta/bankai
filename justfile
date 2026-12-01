@@ -18,9 +18,3 @@ validate-eval set="eval" projects="data/projects":
 
 strip-exif dir:
     bun packages/core/scripts/strip-exif.ts "{{dir}}"
-
-voice-notes *args:
-    bun packages/core/scripts/voice-notes.ts {{args}}
-
-voice-notes-dry *args:
-    bun packages/core/scripts/voice-notes.ts --dry-run {{args}}
