@@ -1,0 +1,19 @@
+{
+  "id": "n025-gen99-set",
+  "project": "alpha",
+  "audio": "n025-gen99-set.wav",
+  "voice": "autumn",
+  "expected": {
+    "status": "needs_human",
+    "claims": [
+      {
+        "type": "status",
+        "value": "set at PAD-B"
+      },
+      {
+        "type": "issue",
+        "value": "controls cabinet missing"
+      }
+    ]
+  }
+}

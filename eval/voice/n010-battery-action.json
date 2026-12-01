@@ -1,0 +1,15 @@
+{
+  "id": "n010-battery-action",
+  "project": "alpha",
+  "audio": "n010-battery-action.wav",
+  "voice": "austin",
+  "expected": {
+    "status": "confirmed",
+    "claims": [
+      {
+        "type": "action_item",
+        "value": "chase the battery cabinet delivery"
+      }
+    ]
+  }
+}

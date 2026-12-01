@@ -1,0 +1,15 @@
+{
+  "id": "n029-generator-pad-b-set",
+  "project": "alpha",
+  "audio": "n029-generator-pad-b-set.wav",
+  "voice": "daniel",
+  "expected": {
+    "status": "needs_human",
+    "claims": [
+      {
+        "type": "status",
+        "value": "set at PAD-B"
+      }
+    ]
+  }
+}

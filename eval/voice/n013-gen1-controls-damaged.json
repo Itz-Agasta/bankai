@@ -1,0 +1,21 @@
+{
+  "id": "n013-gen1-controls-damaged",
+  "project": "alpha",
+  "audio": "n013-gen1-controls-damaged.wav",
+  "voice": "autumn",
+  "expected": {
+    "status": "confirmed",
+    "claims": [
+      {
+        "type": "status",
+        "tag": "GEN-1",
+        "value": "set at PAD-B"
+      },
+      {
+        "type": "issue",
+        "tag": "GEN-1",
+        "value": "controls cabinet damaged"
+      }
+    ]
+  }
+}

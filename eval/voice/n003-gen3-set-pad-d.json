@@ -1,0 +1,16 @@
+{
+  "id": "n003-gen3-set-pad-d",
+  "project": "alpha",
+  "audio": "n003-gen3-set-pad-d.wav",
+  "voice": "hannah",
+  "expected": {
+    "status": "confirmed",
+    "claims": [
+      {
+        "type": "status",
+        "tag": "GEN-3",
+        "value": "set at PAD-D"
+      }
+    ]
+  }
+}

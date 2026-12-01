@@ -1,0 +1,16 @@
+{
+  "id": "n020-crah1-wrong-hall",
+  "project": "alpha",
+  "audio": "n020-crah1-wrong-hall.wav",
+  "voice": "diana",
+  "expected": {
+    "status": "flagged",
+    "claims": [
+      {
+        "type": "status",
+        "tag": "CRAH-1",
+        "value": "set at HALL-1"
+      }
+    ]
+  }
+}
