@@ -1,4 +1,4 @@
-import { ArrowRight, Camera, Microphone, ShieldCheck, Warning } from "@phosphor-icons/react";
+import { ArrowRight, Camera, ShieldCheck, Warning } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { BrandMark } from "../components/BrandMark";
 import { ConnectionBadge } from "../components/ConnectionBadge";
@@ -51,22 +51,7 @@ export function HomePage() {
             </span>
             <span className="action-button__copy">
               <strong>Scan equipment</strong>
-              <small>Nameplate, full unit, painted tag</small>
-            </span>
-            <ArrowRight aria-hidden="true" weight="bold" />
-          </Link>
-
-          <Link
-            className="action-button action-button--secondary"
-            to="/capture"
-            search={{ mode: "voice" }}
-          >
-            <span className="action-button__icon">
-              <Microphone aria-hidden="true" weight="bold" />
-            </span>
-            <span className="action-button__copy">
-              <strong>Record voice note</strong>
-              <small>Capture an issue, decision, or status</small>
+              <small>Photos with an optional voice note</small>
             </span>
             <ArrowRight aria-hidden="true" weight="bold" />
           </Link>

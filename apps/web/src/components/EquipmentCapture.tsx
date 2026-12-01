@@ -6,15 +6,18 @@ import {
   Plus,
   ShieldWarning,
   Trash,
+  UploadSimple,
   Warning,
 } from "@phosphor-icons/react";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useNetworkStatus } from "../hooks/useNetworkStatus";
-import { verifyEquipment } from "../lib/api";
+import { processSiteNote, verifyEquipment } from "../lib/api";
 import { VerdictPanel } from "./VerdictPanel";
+import { VoiceCapture } from "./VoiceCapture";
 
 type ShotKind = "Nameplate" | "Full unit" | "Painted tag" | "Extra evidence";
+type FacingMode = "environment" | "user";
 
 interface CapturedPhoto {
   id: string;
@@ -30,31 +33,55 @@ const MAX_PHOTO_BYTES = 20 * 1024 * 1024;
 export function EquipmentCapture() {
   const online = useNetworkStatus();
   const inputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const cameraStreamRef = useRef<MediaStream | null>(null);
+  const cameraPendingRef = useRef(false);
+  const initialCameraStartedRef = useRef(false);
   const photosRef = useRef<CapturedPhoto[]>([]);
   const [photos, setPhotos] = useState<CapturedPhoto[]>([]);
   const [selectedKind, setSelectedKind] = useState<ShotKind>("Nameplate");
   const [location, setLocation] = useState("PAD-B");
+  const [cameraStream, setCameraStream] = useState<MediaStream | null>(null);
+  const [cameraPending, setCameraPending] = useState(false);
+  const [facingMode, setFacingMode] = useState<FacingMode>("environment");
+  const [voiceNote, setVoiceNote] = useState<Blob | null>(null);
   const [error, setError] = useState<string | null>(null);
   const verification = useMutation({
-    mutationFn: () => verifyEquipment({ photos: photos.map((photo) => photo.file), location }),
+    mutationFn: async () => {
+      const [result] = await Promise.all([
+        verifyEquipment({ photos: photos.map((photo) => photo.file), location }),
+        voiceNote ? processSiteNote(voiceNote) : Promise.resolve(null),
+      ]);
+      return result;
+    },
   });
 
   useEffect(() => {
     photosRef.current = photos;
   }, [photos]);
 
-  useEffect(
-    () => () => photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.preview)),
-    [],
-  );
+  useEffect(() => {
+    return () => {
+      cameraStreamRef.current?.getTracks().forEach((track) => track.stop());
+      photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.preview));
+    };
+  }, []);
 
-  const openCamera = (kind: ShotKind) => {
-    setSelectedKind(kind);
-    setError(null);
-    inputRef.current?.click();
+  useEffect(() => {
+    if (!videoRef.current || !cameraStream) return;
+    videoRef.current.srcObject = cameraStream;
+    void videoRef.current.play();
+  }, [cameraStream]);
+
+  const stopCamera = () => {
+    cameraStreamRef.current?.getTracks().forEach((track) => track.stop());
+    cameraStreamRef.current = null;
+    cameraPendingRef.current = false;
+    setCameraStream(null);
+    setCameraPending(false);
   };
 
-  const onPhoto = (file: File | undefined) => {
+  const onPhoto = (file: File | undefined, kind: ShotKind) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       setError("Choose a JPEG, PNG, HEIC, or another supported image file.");
@@ -66,27 +93,123 @@ export function EquipmentCapture() {
     }
 
     setPhotos((current) => {
-      if (current.length >= 6 && !current.some((photo) => photo.kind === selectedKind)) {
+      if (current.length >= 6 && !current.some((photo) => photo.kind === kind)) {
         setError("A verification can include up to 6 photos.");
         return current;
       }
       const previous =
-        selectedKind === "Extra evidence"
-          ? undefined
-          : current.find((photo) => photo.kind === selectedKind);
+        kind === "Extra evidence" ? undefined : current.find((photo) => photo.kind === kind);
       if (previous) URL.revokeObjectURL(previous.preview);
       const next = previous ? current.filter((photo) => photo.id !== previous.id) : current;
       return [
         ...next,
         {
           id: crypto.randomUUID(),
-          kind: selectedKind,
+          kind,
           file,
           preview: URL.createObjectURL(file),
         },
       ];
     });
     if (inputRef.current) inputRef.current.value = "";
+  };
+
+  const openCamera = async (
+    kind: ShotKind,
+    nextFacingMode: FacingMode = facingMode,
+    requireFacingMode = false,
+  ) => {
+    setSelectedKind(kind);
+    setError(null);
+    if (cameraPendingRef.current) return;
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setError("Live camera access is unavailable here. Use Choose file instead.");
+      return;
+    }
+
+    cameraStreamRef.current?.getTracks().forEach((track) => track.stop());
+    cameraStreamRef.current = null;
+    setCameraStream(null);
+    cameraPendingRef.current = true;
+    setCameraPending(true);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: {
+          facingMode: requireFacingMode ? { exact: nextFacingMode } : { ideal: nextFacingMode },
+        },
+      });
+      cameraStreamRef.current = stream;
+      setFacingMode(nextFacingMode);
+      setCameraStream(stream);
+    } catch (cause) {
+      const name = cause instanceof DOMException ? cause.name : "";
+      if (requireFacingMode && (name === "OverconstrainedError" || name === "NotFoundError")) {
+        try {
+          const fallbackStream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: { facingMode: { ideal: facingMode } },
+          });
+          cameraStreamRef.current = fallbackStream;
+          setCameraStream(fallbackStream);
+          setError(
+            `${nextFacingMode === "user" ? "Front" : "Rear"} camera is unavailable. Kept the ${facingMode === "user" ? "front" : "rear"} camera active.`,
+          );
+          return;
+        } catch {
+          // Continue to the standard recovery message below.
+        }
+      }
+      setError(
+        name === "NotAllowedError"
+          ? "Camera access was blocked. Allow it in browser settings, then try again."
+          : name === "NotFoundError"
+            ? "No camera was found on this device. Use Choose file instead."
+            : "The camera could not start. Close other camera apps or use Choose file.",
+      );
+    } finally {
+      cameraPendingRef.current = false;
+      setCameraPending(false);
+    }
+  };
+
+  useEffect(() => {
+    if (initialCameraStartedRef.current) return;
+    initialCameraStartedRef.current = true;
+    void openCamera("Nameplate", "environment");
+  });
+
+  const selectCamera = (nextFacingMode: FacingMode) => {
+    if (nextFacingMode === facingMode || cameraPending) return;
+    void openCamera(selectedKind, nextFacingMode, true);
+  };
+
+  const takePhoto = () => {
+    const video = videoRef.current;
+    if (!video?.videoWidth || !video.videoHeight) {
+      setError("The camera is still starting. Wait a moment, then try again.");
+      return;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d")?.drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          setError("The photo could not be captured. Try again or use Choose file.");
+          return;
+        }
+        onPhoto(
+          new File([blob], `bankai-${selectedKind.toLowerCase().replaceAll(" ", "-")}.jpg`, {
+            type: "image/jpeg",
+          }),
+          selectedKind,
+        );
+      },
+      "image/jpeg",
+      0.92,
+    );
   };
 
   const removePhoto = (photo: CapturedPhoto) => {
@@ -97,16 +220,25 @@ export function EquipmentCapture() {
   const retake = () => {
     verification.reset();
     setError(null);
+    void openCamera(selectedKind, facingMode);
   };
 
   const resetAll = () => {
+    stopCamera();
     photos.forEach((photo) => URL.revokeObjectURL(photo.preview));
     verification.reset();
     setPhotos([]);
     setSelectedKind("Nameplate");
     setLocation("");
+    setVoiceNote(null);
     setError(null);
     if (inputRef.current) inputRef.current.value = "";
+    void openCamera("Nameplate", "environment");
+  };
+
+  const submitVerification = () => {
+    stopCamera();
+    verification.mutate();
   };
 
   if (verification.data) {
@@ -122,9 +254,9 @@ export function EquipmentCapture() {
           <span />
         </div>
         <p>Checking field evidence</p>
-        <h1>Reading the plate and matching project records.</h1>
+        <h1>Reading the photos and voice note against project records.</h1>
         <div className="processing-steps">
-          <span className="processing-steps__active">Reading photos</span>
+          <span className="processing-steps__active">Reading evidence</span>
           <span>Matching records</span>
           <span>Running checks</span>
         </div>
@@ -148,30 +280,75 @@ export function EquipmentCapture() {
 
       <div className="capture-grid">
         <div className="camera-stage">
-          {activePreview ? (
+          {cameraStream ? (
+            <video
+              ref={videoRef}
+              autoPlay
+              muted
+              playsInline
+              data-facing={facingMode}
+              aria-label="Live camera preview"
+            />
+          ) : activePreview ? (
             <img src={activePreview} alt={`Preview of ${selectedKind.toLowerCase()}`} />
           ) : (
             <div className="camera-empty">
               <ImageSquare aria-hidden="true" weight="thin" />
-              <strong>{selectedKind}</strong>
-              <span>Fit the equipment detail inside the frame.</span>
+              <strong>{cameraPending ? "Starting camera" : selectedKind}</strong>
+              <span>
+                {cameraPending
+                  ? "Camera access will appear here automatically."
+                  : "Fit the equipment detail inside the frame."}
+              </span>
             </div>
           )}
           <i className="frame-corner frame-corner--tl" aria-hidden="true" />
           <i className="frame-corner frame-corner--tr" aria-hidden="true" />
           <i className="frame-corner frame-corner--bl" aria-hidden="true" />
           <i className="frame-corner frame-corner--br" aria-hidden="true" />
-          <button className="camera-trigger" type="button" onClick={() => openCamera(selectedKind)}>
-            <Camera aria-hidden="true" weight="bold" />
-            <span>{activePreview ? "Retake photo" : "Open camera"}</span>
-          </button>
+          {cameraStream ? (
+            <div className="camera-facing-switch" role="group" aria-label="Choose camera">
+              <button
+                type="button"
+                aria-pressed={facingMode === "environment"}
+                disabled={cameraPending}
+                onClick={() => selectCamera("environment")}
+              >
+                Rear
+              </button>
+              <button
+                type="button"
+                aria-pressed={facingMode === "user"}
+                disabled={cameraPending}
+                onClick={() => selectCamera("user")}
+              >
+                Front
+              </button>
+            </div>
+          ) : (
+            <button
+              className="camera-file-trigger"
+              type="button"
+              onClick={() => inputRef.current?.click()}
+            >
+              <UploadSimple aria-hidden="true" weight="bold" />
+              Choose file
+            </button>
+          )}
+          {cameraStream ? (
+            <button className="camera-trigger" type="button" onClick={takePhoto}>
+              <Camera aria-hidden="true" weight="bold" />
+              <span>Take photo</span>
+            </button>
+          ) : null}
           <input
             ref={inputRef}
-            className="visually-hidden"
+            className="camera-file-input"
             type="file"
             accept="image/*"
-            capture="environment"
-            onChange={(event) => onPhoto(event.target.files?.[0])}
+            aria-hidden="true"
+            tabIndex={-1}
+            onChange={(event) => onPhoto(event.target.files?.[0], selectedKind)}
           />
         </div>
 
@@ -186,7 +363,7 @@ export function EquipmentCapture() {
                   key={kind}
                   onClick={() => {
                     setSelectedKind(kind);
-                    if (!photo) openCamera(kind);
+                    if (!cameraStream && !cameraPending) void openCamera(kind);
                   }}
                 >
                   <span className="shot-button__preview">
@@ -242,12 +419,17 @@ export function EquipmentCapture() {
             <button
               className="add-evidence"
               type="button"
-              onClick={() => openCamera("Extra evidence")}
+              onClick={() => {
+                setSelectedKind("Extra evidence");
+                if (!cameraStream && !cameraPending) void openCamera("Extra evidence");
+              }}
             >
               <Plus aria-hidden="true" weight="bold" />
               Add supporting photo
             </button>
           ) : null}
+
+          <VoiceCapture onChange={setVoiceNote} />
 
           <div className="capture-safety" role="note">
             <ShieldWarning aria-hidden="true" weight="fill" />
@@ -285,7 +467,7 @@ export function EquipmentCapture() {
               className="button button--primary"
               type="button"
               disabled={!hasRequiredShots || !online}
-              onClick={() => verification.mutate()}
+              onClick={submitVerification}
             >
               Verify equipment
             </button>
