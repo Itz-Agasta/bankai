@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { FileAudio, Mic, Square } from "lucide-react";
 import { useRef } from "react";
 import { useLocation, useParams } from "wouter";
-import { ScreenHeader } from "@/components/screen-header";
+import { Page, SectionLabel } from "@/components/page";
 import { Transcript } from "@/components/transcript";
 import { primary, secondary } from "@/components/ui-button";
 import { UpdateCard } from "@/components/update-card";
@@ -25,17 +25,17 @@ function NoteBody({ note }: { note: NoteView }) {
   const { result } = note;
   const words = note.transcript ?? [];
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {words.length ? (
         <Transcript run={{ result, transcript: words, dropped: note.dropped ?? [] }} />
       ) : null}
-      <ul aria-label="Claims" className="overflow-hidden rounded-panel border border-line">
+      <ul aria-label="Claims" className="overflow-hidden rounded-panel bg-surface">
         {result.claims.map((c) => (
           <li
             key={c.id}
-            className="grid grid-cols-[52px_minmax(0,1fr)] gap-2.5 border-t border-line px-3.5 py-3 text-[13px] first:border-t-0"
+            className="grid grid-cols-[48px_minmax(0,1fr)] gap-3 border-t border-line px-4 py-3 text-[15px] first:border-t-0"
           >
-            <span className="font-mono text-faint">{citeLabel(c.span)}</span>
+            <span className="pt-0.5 font-mono text-[13px] text-faint">{citeLabel(c.span)}</span>
             <div className="flex flex-col gap-0.5">
               <span>{c.text}</span>
               <span className="text-xs text-faint">{TYPE[c.type]}</span>
@@ -45,9 +45,9 @@ function NoteBody({ note }: { note: NoteView }) {
         {(note.dropped ?? []).map((d, i) => (
           <li
             key={`d${i}`}
-            className="grid grid-cols-[52px_minmax(0,1fr)] gap-2.5 border-t border-line px-3.5 py-3 text-[13px] text-faint first:border-t-0"
+            className="grid grid-cols-[48px_minmax(0,1fr)] gap-3 border-t border-line px-4 py-3 text-[15px] text-faint first:border-t-0"
           >
-            <span className="font-mono">
+            <span className="pt-0.5 font-mono text-[13px]">
               {words[d.word_start] ? clock(words[d.word_start]!.start) : ""}
             </span>
             <div className="flex flex-col gap-0.5">
@@ -62,9 +62,10 @@ function NoteBody({ note }: { note: NoteView }) {
           </li>
         ))}
         {!result.claims.length && !(note.dropped ?? []).length ? (
-          <li className="px-3.5 py-3 text-[13px] text-muted">No claims found in this note.</li>
+          <li className="px-4 py-3 text-sm text-muted">No claims found in this note.</li>
         ) : null}
       </ul>
+      {result.updates.length ? <SectionLabel>Proposed updates</SectionLabel> : null}
       {result.updates.map((u, i) => (
         <UpdateCard key={u.id} update={u} index={i} total={result.updates.length} />
       ))}
@@ -76,18 +77,15 @@ export function NoteScreen() {
   const { id = "" } = useParams<{ id: string }>();
   const q = useNote(id);
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col">
-      <ScreenHeader title="voice note" back="/notes" />
-      <main className="flex-1 px-4 py-5">
-        {q.isPending ? (
-          <div className="h-40 animate-pulse rounded-panel bg-surface" />
-        ) : q.isError ? (
-          <p className="text-sm text-muted">{q.error.message}</p>
-        ) : (
-          <NoteBody note={q.data} />
-        )}
-      </main>
-    </div>
+    <Page title="Voice note" back="/notes">
+      {q.isPending ? (
+        <div className="h-40 animate-pulse rounded-panel bg-surface" />
+      ) : q.isError ? (
+        <p className="text-sm text-muted">{q.error.message}</p>
+      ) : (
+        <NoteBody note={q.data} />
+      )}
+    </Page>
   );
 }
 
@@ -104,72 +102,77 @@ export function NoteRecordScreen() {
   });
   const elapsed = useElapsed(rec.recording || send.isPending);
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col">
-      <ScreenHeader title="voice note" />
-      <main className="flex flex-1 flex-col gap-3 px-4 py-5">
-        <h1 className="text-[28px] font-medium leading-[1.15] tracking-[-0.02em]">
-          Talk through the walk
-        </h1>
-        <p className="text-sm text-muted">
-          Say tags and what changed. Bankai turns it into updates you approve. Nothing is written
-          until you do.
+    <Page
+      title="Voice note"
+      footer={
+        <>
+          <button
+            type="button"
+            className={secondary}
+            disabled={rec.recording || send.isPending}
+            onClick={() => file.current?.click()}
+          >
+            <FileAudio className="size-4" strokeWidth={1.8} aria-hidden="true" />
+            Audio file
+          </button>
+          {rec.recording ? (
+            <button
+              type="button"
+              className={primary}
+              onClick={async () => {
+                const b = await rec.stop();
+                if (b) send.mutate(b);
+              }}
+            >
+              <Square className="size-3.5 fill-current" aria-hidden="true" />
+              Stop <span className="font-mono">{elapsed}s</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={primary}
+              disabled={send.isPending}
+              onClick={() => void rec.start()}
+            >
+              <Mic className="size-4" strokeWidth={1.8} aria-hidden="true" />
+              {send.isPending ? `Processing ${elapsed}s` : "Record"}
+            </button>
+          )}
+        </>
+      }
+    >
+      <p className="-mt-2 px-1 text-[15px] leading-normal text-muted">
+        Talk through the walk. Say tags and what changed. Bankai turns it into updates you approve,
+        and nothing is written until you do.
+      </p>
+      {rec.recording ? (
+        <div className="flex items-center gap-3 rounded-panel bg-surface px-4 py-4">
+          <span className="size-2 animate-pulse rounded-full bg-block" />
+          <span className="text-base">Recording</span>
+          <span className="ml-auto font-mono text-sm text-muted">{elapsed}s</span>
+        </div>
+      ) : null}
+      {rec.error ? (
+        <p role="alert" className="px-1 text-sm text-block">
+          {rec.error}
         </p>
-        {rec.error ? (
-          <p role="alert" className="text-sm text-block">
-            {rec.error}
-          </p>
-        ) : null}
-        {send.isError ? (
-          <p role="alert" className="text-sm text-block">
-            {send.error.message}
-          </p>
-        ) : null}
-        <input
-          ref={file}
-          type="file"
-          accept="audio/*"
-          hidden
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) send.mutate(f);
-            e.target.value = "";
-          }}
-        />
-      </main>
-      <footer className="sticky bottom-0 flex gap-2 bg-canvas px-4 pb-6 pt-3.5">
-        <button
-          type="button"
-          className={secondary}
-          disabled={rec.recording || send.isPending}
-          onClick={() => file.current?.click()}
-        >
-          <FileAudio className="size-4" strokeWidth={1.8} aria-hidden="true" />
-          Audio file
-        </button>
-        {rec.recording ? (
-          <button
-            type="button"
-            className={primary}
-            onClick={async () => {
-              const b = await rec.stop();
-              if (b) send.mutate(b);
-            }}
-          >
-            <Square className="size-3.5 fill-current" aria-hidden="true" />
-            Stop <span className="font-mono">{elapsed}s</span>
-          </button>
-        ) : (
-          <button
-            type="button"
-            className={primary}
-            disabled={send.isPending}
-            onClick={() => void rec.start()}
-          >
-            <Mic className="size-4" strokeWidth={1.8} aria-hidden="true" />
-            {send.isPending ? `Processing ${elapsed}s` : "Record"}
-          </button>
-        )}
-      </footer>
-    </div>
+      ) : null}
+      {send.isError ? (
+        <p role="alert" className="px-1 text-sm text-block">
+          {send.error.message}
+        </p>
+      ) : null}
+      <input
+        ref={file}
+        type="file"
+        accept="audio/*"
+        hidden
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) send.mutate(f);
+          e.target.value = "";
+        }}
+      />
+    </Page>
   );
 }

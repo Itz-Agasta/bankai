@@ -3,20 +3,20 @@ import { ROLES, type Role } from "@/lib/api";
 
 export function RoleToggle({ value, onChange }: { value: Role; onChange: (r: Role) => void }) {
   return (
-    <div className="flex items-center gap-2">
-      <span className="text-xs text-faint">Approve as</span>
+    <div className="flex items-center justify-between gap-3">
+      <span className="text-sm text-muted">Approve as</span>
       <ToggleGroup
         type="single"
         value={value}
         onValueChange={(v) => v && onChange(v as Role)}
         aria-label="Approver role"
-        className="gap-1.5"
+        className="gap-0 rounded-full bg-well p-1"
       >
         {ROLES.map((r) => (
           <ToggleGroupItem
             key={r}
             value={r}
-            className="h-[34px] rounded-full border border-line-strong px-3 font-mono text-xs text-muted data-[state=on]:border-ink data-[state=on]:bg-white/[0.06] data-[state=on]:text-ink"
+            className="h-8 rounded-full px-3.5 font-mono text-xs text-muted transition-colors data-[state=on]:bg-surface data-[state=on]:text-ink data-[state=on]:shadow-sm"
           >
             {r}
           </ToggleGroupItem>

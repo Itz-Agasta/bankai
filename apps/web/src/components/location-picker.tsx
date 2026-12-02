@@ -33,7 +33,7 @@ export function LocationPicker({
       >
         <MapPin aria-hidden="true" className="size-3.5 text-muted" strokeWidth={1.8} />
         <span className={cn("font-mono text-[13px]", !value && "text-muted")}>
-          {value ?? "Location"}
+          {value ?? "Pick"}
         </span>
         <ChevronDown aria-hidden="true" className="size-3 text-muted" strokeWidth={2} />
       </button>
@@ -56,7 +56,7 @@ export function LocationPicker({
             onChange={(e) => setQ(e.target.value)}
             placeholder="Filter, e.g. PAD or HALL"
             autoComplete="off"
-            className="mt-4 h-11 rounded-chip border border-line-strong bg-white/[0.02] px-3 font-mono text-sm text-ink-2 outline-none placeholder:font-sans placeholder:text-faint focus:border-ink-2"
+            className="mt-4 h-11 rounded-chip border border-line-strong bg-well px-3 font-mono text-sm text-ink-2 outline-none placeholder:font-sans placeholder:text-faint focus:border-ink-2"
           />
           <ul className="mt-2 overflow-y-auto">
             {project.isError ? (
@@ -72,7 +72,7 @@ export function LocationPicker({
                     setQ("");
                   }}
                   className={cn(
-                    "flex h-11 w-full items-center justify-between rounded-chip px-3 font-mono text-sm hover:bg-white/[0.04]",
+                    "flex h-11 w-full items-center justify-between rounded-chip px-3 font-mono text-sm hover:bg-well",
                     l === value ? "text-ink" : "text-ink-2",
                   )}
                 >

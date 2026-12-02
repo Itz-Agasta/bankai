@@ -39,17 +39,14 @@ export function UpdateCard({
   });
   const from = source(update);
   return (
-    <section
-      aria-label="Proposed update"
-      className="rounded-panel border border-line-strong bg-surface p-3.5"
-    >
+    <section aria-label="Proposed update" className="rounded-card bg-surface p-[18px]">
       <div className="flex items-center justify-between text-xs">
         <span className="text-muted">
           Proposed update{index !== undefined && total ? ` ${index + 1} of ${total}` : ""}
         </span>
         <span className="font-mono text-faint">{formatConf(update.confidence)}</span>
       </div>
-      <div className="mt-2 text-[15px] font-medium">
+      <div className="mt-2 text-lg font-semibold tracking-[-0.01em]">
         <span className="font-mono">{citeLabel(update.target)}</span>{" "}
         {update.field.replaceAll("_", " ")}
       </div>

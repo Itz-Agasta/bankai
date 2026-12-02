@@ -1,0 +1,49 @@
+import type { Check } from "@bankai/schemas";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { checkView, citationsInOrder, reasonText } from "@/lib/present";
+import { EvidencePanel } from "./evidence";
+import { IconTile } from "./icon-tile";
+
+export function CheckDetail({ check }: { check: Check }) {
+  const v = checkView(check);
+  const cites = citationsInOrder(check);
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex items-center gap-3">
+        <IconTile tone={v.tone} />
+        <div>
+          <div className="text-lg font-semibold tracking-[-0.01em]">{v.label}</div>
+          <div className="text-sm text-muted">
+            {v.tone === "unknown" ? "Not judged" : reasonText(check.reason)}
+          </div>
+        </div>
+      </div>
+      {cites.length === 0 ? (
+        <p className="text-sm text-muted">
+          No record was cited for this check, so it is not counted as a pass.
+        </p>
+      ) : null}
+      {cites.map((c) => (
+        <EvidencePanel key={`${c.kind}:${c.ref}`} citation={c} />
+      ))}
+    </div>
+  );
+}
+
+export function CheckSheet({ check, onClose }: { check: Check | null; onClose: () => void }) {
+  return (
+    <Sheet open={check !== null} onOpenChange={(o) => !o && onClose()}>
+      <SheetContent
+        side="bottom"
+        className="max-h-[88dvh] gap-0 overflow-y-auto overscroll-contain rounded-t-sheet border-0 bg-canvas px-4 pb-[calc(env(safe-area-inset-bottom,0px)+24px)] pt-3"
+      >
+        <div aria-hidden="true" className="mx-auto mb-4 h-1 w-9 rounded-full bg-line-strong" />
+        <SheetTitle className="sr-only">{check ? checkView(check).label : "Check"}</SheetTitle>
+        <SheetDescription className="sr-only">
+          The project records this check cites.
+        </SheetDescription>
+        {check ? <CheckDetail check={check} /> : null}
+      </SheetContent>
+    </Sheet>
+  );
+}

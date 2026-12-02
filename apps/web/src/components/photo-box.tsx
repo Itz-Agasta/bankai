@@ -7,12 +7,7 @@ export function PhotoBox({ photo, className }: { photo: PhotoRef; className?: st
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const b = photo.box;
   return (
-    <figure
-      className={cn(
-        "relative overflow-hidden rounded-panel border border-line bg-surface",
-        className,
-      )}
-    >
+    <figure className={cn("relative overflow-hidden rounded-panel bg-surface", className)}>
       <img
         src={uploadUrl(photo.file)}
         alt="Photo Bankai checked"

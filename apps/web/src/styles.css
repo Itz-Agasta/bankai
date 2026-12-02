@@ -15,40 +15,102 @@
   font-display: swap;
 }
 
-@theme {
+@theme inline {
   --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
 
-  --color-canvas: #0a0b0d;
-  --color-surface: #0f1012;
-  --color-raised: #141518;
-  --color-line: #1f2125;
-  --color-line-strong: #26282d;
-  --color-ink: #edeef0;
-  --color-ink-2: #d0d6e0;
-  --color-muted: #8a8f98;
-  --color-faint: #62666d;
-  --color-pass: #3fb950;
-  --color-flag: #e5a73a;
-  --color-block: #f0645a;
-
-  --radius-chip: 6px;
-  --radius-panel: 12px;
-  --radius-sheet: 16px;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-well: var(--well);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-pass: var(--pass);
+  --color-flag: var(--flag);
+  --color-block: var(--block);
+  --color-on-ink: var(--on-ink);
 
   /* shadcn/ui names mapped onto our tokens */
-  --color-background: var(--color-surface);
-  --color-foreground: var(--color-ink);
-  --color-secondary: var(--color-raised);
-  --color-accent: rgb(255 255 255 / 0.06);
-  --color-accent-foreground: var(--color-ink);
-  --color-muted-foreground: var(--color-muted);
-  --color-border: var(--color-line);
-  --color-input: var(--color-line-strong);
-  --color-ring: var(--color-ink-2);
-  --color-destructive: var(--color-block);
+  --color-background: var(--surface);
+  --color-foreground: var(--ink);
+  --color-secondary: var(--raised);
+  --color-accent: var(--well);
+  --color-accent-foreground: var(--ink);
+  --color-muted-foreground: var(--muted);
+  --color-border: var(--line);
+  --color-input: var(--line-strong);
+  --color-ring: var(--ink-2);
+  --color-destructive: var(--block);
+
+  --radius-chip: 8px;
+  --radius-row: 14px;
+  --radius-panel: 18px;
+  --radius-card: 22px;
+  --radius-sheet: 24px;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Light is the default; dark follows the system. `.dark` pins a region dark in either mode. */
+:root {
+  color-scheme: light;
+  --canvas: #f2f3f5;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --well: rgb(0 0 0 / 0.05);
+  --line: rgb(0 0 0 / 0.07);
+  --line-strong: rgb(0 0 0 / 0.12);
+  --ink: #0b0c0e;
+  --ink-2: #2b2f36;
+  --muted: #535a64;
+  --faint: #6b727c;
+  --pass: #1a7f37;
+  --flag: #9a6700;
+  --block: #cf222e;
+  --on-ink: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --canvas: #0a0b0d;
+    --surface: #141518;
+    --raised: #16171a;
+    --well: rgb(255 255 255 / 0.07);
+    --line: rgb(255 255 255 / 0.06);
+    --line-strong: rgb(255 255 255 / 0.1);
+    --ink: #edeef0;
+    --ink-2: #d0d6e0;
+    --muted: #8a8f98;
+    --faint: #6e737b;
+    --pass: #3fb950;
+    --flag: #e5a73a;
+    --block: #f0645a;
+    --on-ink: #0a0b0d;
+  }
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: #0a0b0d;
+  --surface: #141518;
+  --raised: #16171a;
+  --well: rgb(255 255 255 / 0.08);
+  --line: rgb(255 255 255 / 0.07);
+  --line-strong: rgb(255 255 255 / 0.12);
+  --ink: #edeef0;
+  --ink-2: #d0d6e0;
+  --muted: #8f949c;
+  --faint: #73787f;
+  --pass: #3fb950;
+  --flag: #e5a73a;
+  --block: #f0645a;
+  --on-ink: #0a0b0d;
+  color: var(--ink);
 }
 
 @layer base {
@@ -62,12 +124,33 @@
   #root {
     min-height: 100%;
   }
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+  }
   body {
     @apply bg-canvas text-ink font-sans antialiased;
-    -webkit-tap-highlight-color: transparent;
+  }
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+  button,
+  a,
+  [role="button"],
+  [role="radio"] {
+    touch-action: manipulation;
+  }
+  button,
+  [role="button"],
+  [role="radio"] {
+    user-select: none;
+    -webkit-user-select: none;
   }
   :focus-visible {
-    outline: 1px solid var(--color-ink-2);
+    outline: 2px solid var(--color-ink-2);
     outline-offset: 2px;
   }
 }
@@ -83,6 +166,23 @@
   animation: resolve-in 200ms var(--ease-out) both;
 }
 
+.press {
+  transition:
+    transform 120ms var(--ease-out),
+    opacity 120ms var(--ease-out),
+    background-color 120ms;
+}
+.press:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    backdrop-filter: none !important;
+    background: var(--surface) !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -91,4 +191,18 @@
     transition-duration: 1ms !important;
     transform: none !important;
   }
+}
+
+.tint-pass {
+  background: color-mix(in srgb, var(--pass) 14%, transparent);
+}
+.tint-flag {
+  background: color-mix(in srgb, var(--flag) 15%, transparent);
+}
+.tint-block {
+  background: color-mix(in srgb, var(--block) 14%, transparent);
+}
+.tint-unknown,
+.tint-human {
+  background: var(--well);
 }

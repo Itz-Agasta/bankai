@@ -58,7 +58,7 @@ function SheetContent({
       >
         {children}
         {showCloseButton && (
-          <SheetPrimitive.Close className="absolute top-3 right-3 flex size-11 items-center justify-center rounded-full border border-line-strong text-muted transition-colors hover:text-ink focus-visible:outline-1 focus-visible:outline-ink-2">
+          <SheetPrimitive.Close className="absolute top-3 right-3 flex size-9 items-center justify-center rounded-full bg-well text-muted transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-ink-2">
             <XIcon className="size-4" />
             <span className="sr-only">Close</span>
           </SheetPrimitive.Close>

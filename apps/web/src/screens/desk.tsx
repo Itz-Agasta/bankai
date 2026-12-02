@@ -1,75 +1,70 @@
-import type { Citation, ProposedUpdate, Verdict } from "@bankai/schemas";
+import type { ProposedUpdate } from "@bankai/schemas";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
 import { useLocation, useParams } from "wouter";
-import { ConnectionBadge } from "@/components/connection-badge";
-import { EvidencePanel } from "@/components/evidence";
-import { secondary } from "@/components/ui-button";
+import { CheckDetail } from "@/components/check-sheet";
+import { CheckRows, sortedChecks } from "@/components/check-rows";
+import { IconTile } from "@/components/icon-tile";
+import { PhotoBox } from "@/components/photo-box";
 import { UpdateCard } from "@/components/update-card";
+import { VerdictHero } from "@/components/verdict-hero";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 import { type OpenItem, api } from "@/lib/api";
-import { citeLabel, leadCitation } from "@/lib/present";
+import { citeLabel, reasonText } from "@/lib/present";
+import { firstPhoto } from "@/lib/region";
 import { cn } from "@/lib/utils";
 import { useVerdict } from "@/lib/verdicts";
-import { VerdictBody } from "./verdict";
 
 type Item =
   | { kind: "verdict"; key: string; item: OpenItem }
   | { kind: "update"; key: string; item: ProposedUpdate };
 
-function defaultCite(v: Verdict): Citation | null {
-  const fail = v.checks.find((c) => c.result === "fail") ?? v.checks[0];
-  return fail ? leadCitation(fail) : null;
-}
-
 function VerdictPane({
   id,
-  cite,
-  onCite,
+  check,
+  onCheck,
 }: {
   id: string;
-  cite: Citation | null;
-  onCite: (c: Citation) => void;
+  check: string | null;
+  onCheck: (n: string) => void;
 }) {
   const q = useVerdict(id);
-  const [copied, setCopied] = useState(false);
-  if (q.isPending) return <div className="h-64 animate-pulse rounded-panel bg-surface" />;
+  if (q.isPending) return <div className="h-64 animate-pulse rounded-card bg-surface" />;
   if (q.isError) return <p className="text-sm text-muted">{q.error.message}</p>;
-  const active = cite ? `${cite.kind}:${cite.ref}` : undefined;
+  const v = q.data.verdict;
+  const photo = firstPhoto(v);
   return (
-    <div className="flex flex-col gap-5">
-      <VerdictBody verdict={q.data.verdict} onCite={onCite} active={active} />
+    <div className="flex flex-col gap-3">
+      <h1 className="mb-1 text-[34px] font-semibold leading-[1.1] tracking-[-0.025em]">
+        {v.subject_tag ?? "Unknown unit"}
+      </h1>
+      <VerdictHero verdict={v} />
+      {photo ? <PhotoBox photo={photo} className="h-56" /> : null}
+      <h2 className="mx-1 mt-4 text-[15px] font-medium text-ink-2">Checks</h2>
+      <CheckRows verdict={v} onOpen={(c) => onCheck(c.name)} active={check ?? undefined} />
       {q.data.proposals.map((u) => (
         <UpdateCard key={u.id} update={u} />
       ))}
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          className={cn(secondary, "h-[38px] flex-none text-[13px]")}
-          onClick={() => {
-            void navigator.clipboard.writeText(JSON.stringify(q.data.verdict, null, 2));
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
-          }}
-        >
-          {copied ? "Copied" : "Copy JSON"}
-        </button>
-        <span className="ml-auto text-xs text-faint">Same result Amber gets over MCP</span>
-      </div>
+      <p className="mt-2 px-1 text-xs text-faint">Same result Amber gets over MCP.</p>
     </div>
   );
+}
+
+function EvidencePane({ id, check }: { id: string; check: string | null }) {
+  const v = useVerdict(id).data?.verdict;
+  if (!v) return null;
+  const c = v.checks.find((k) => k.name === check) ?? sortedChecks(v)[0];
+  return c ? <CheckDetail check={c} /> : null;
 }
 
 export function DeskScreen() {
   const { id } = useParams<{ id?: string }>();
   const [, navigate] = useLocation();
   const [filter, setFilter] = useState("");
-  const [cite, setCite] = useState<Citation | null>(null);
+  const [check, setCheck] = useState<string | null>(null);
   const [update, setUpdate] = useState<ProposedUpdate | null>(null);
   const jump = useRef<HTMLInputElement>(null);
   const status = useQuery({ queryKey: ["status"], queryFn: api.status, refetchInterval: 5000 });
-  const selected = useVerdict(id ?? "");
-  const shownCite = cite ?? (id && selected.data ? defaultCite(selected.data.verdict) : null);
 
   const items = useMemo<Item[]>(() => {
     const f = filter.trim().toLowerCase();
@@ -85,22 +80,20 @@ export function DeskScreen() {
   }, [status.data, filter]);
 
   const open = (it: Item) => {
-    setCite(null);
+    setCheck(null);
     if (it.kind === "verdict") {
       setUpdate(null);
       navigate(`/desk/${it.key}`);
     } else setUpdate(it.item);
   };
   const at = items.findIndex((it) => it.key === (update?.id ?? id));
-  const move = (d: number) => {
-    const next = items[Math.min(items.length - 1, Math.max(0, at + d))];
-    if (next) open(next);
-  };
   const keys = useMemo(
     () => ({
       "/": () => jump.current?.focus(),
-      j: () => move(1),
-      k: () => move(-1),
+      j: () =>
+        items[Math.min(items.length - 1, at + 1)] &&
+        open(items[Math.min(items.length - 1, at + 1)]!),
+      k: () => items[Math.max(0, at - 1)] && open(items[Math.max(0, at - 1)]!),
       Escape: () => {
         setFilter("");
         jump.current?.blur();
@@ -112,10 +105,9 @@ export function DeskScreen() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="flex h-[52px] flex-wrap items-center gap-4 border-b border-line px-5">
-        <span className="text-sm font-semibold">Bankai</span>
-        <span className="font-mono text-[13px] text-faint">desk</span>
-        <label className="ml-auto flex h-8 min-w-[240px] items-center gap-2 rounded-lg border border-line-strong bg-surface px-2.5 focus-within:border-ink-2">
+      <header className="flex h-14 items-center gap-4 px-6">
+        <span className="text-[15px] font-semibold tracking-[-0.01em]">Bankai</span>
+        <label className="ml-auto flex h-9 w-72 items-center gap-2 rounded-full bg-surface px-3.5 focus-within:ring-2 focus-within:ring-ink-2">
           <span className="sr-only">Jump to tag or citation</span>
           <input
             ref={jump}
@@ -125,89 +117,71 @@ export function DeskScreen() {
               if (e.key === "Enter" && items[0]) open(items[0]);
             }}
             placeholder="Jump to tag or citation"
-            className="flex-1 bg-transparent text-[13px] text-ink-2 outline-none placeholder:text-faint"
+            className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-faint"
           />
-          <kbd className="rounded border border-line-strong px-1.5 font-mono text-[11px] text-muted">
-            /
-          </kbd>
+          <kbd className="rounded-md bg-well px-1.5 font-mono text-[11px] text-muted">/</kbd>
         </label>
-        <ConnectionBadge />
       </header>
-      <div className="flex min-h-0 flex-1 flex-wrap">
-        <nav
-          aria-label="Open items"
-          className="flex-[1_1_240px] border-line p-2.5 lg:max-w-[280px] lg:border-r"
-        >
-          <div className="px-3 pb-2 pt-1 text-xs text-faint">Open items</div>
-          {status.isError ? (
-            <p className="px-3 text-[13px] text-muted">{status.error.message}</p>
-          ) : null}
-          {items.map((it) => {
-            const on = it.key === (update?.id ?? id);
-            const isV = it.kind === "verdict";
-            return (
-              <button
-                key={it.key}
-                type="button"
-                onClick={() => open(it)}
-                aria-current={on ? "true" : undefined}
-                className={cn(
-                  "grid w-full grid-cols-[10px_minmax(0,1fr)] items-center gap-x-2.5 rounded-lg px-3 py-2 text-left text-[13px] text-ink-2 hover:bg-white/[0.04]",
-                  on && "bg-white/[0.06] text-ink",
-                )}
-              >
-                <span
-                  aria-hidden="true"
+      <div className="flex min-h-0 flex-1 flex-wrap gap-6 px-6 pb-8">
+        <nav aria-label="Open items" className="flex-[1_1_260px] lg:max-w-[300px]">
+          <h2 className="mx-1 mb-2 mt-2 text-[15px] font-medium text-ink-2">Open</h2>
+          <div className="overflow-hidden rounded-panel bg-surface">
+            {status.isError ? (
+              <p className="px-4 py-3 text-sm text-muted">{status.error.message}</p>
+            ) : null}
+            {items.map((it) => {
+              const on = it.key === (update?.id ?? id);
+              const isV = it.kind === "verdict";
+              return (
+                <button
+                  key={it.key}
+                  type="button"
+                  onClick={() => open(it)}
+                  aria-current={on ? "true" : undefined}
                   className={cn(
-                    "size-[7px] rounded-full",
-                    !isV
-                      ? "bg-ink"
-                      : it.item.status === "flagged"
-                        ? "bg-flag"
-                        : "bg-muted ring-1 ring-muted ring-offset-2 ring-offset-canvas",
+                    "press grid w-full grid-cols-[32px_minmax(0,1fr)] items-center gap-3 px-3 py-2.5 text-left hover:bg-well",
+                    on && "bg-well",
                   )}
-                />
-                <span className="truncate font-mono">
-                  {isV ? (it.item.subject_tag ?? "Unknown unit") : citeLabel(it.item.target)}
-                </span>
-                <span className="col-start-2 truncate text-xs text-faint">
-                  {isV
-                    ? it.item.status === "flagged"
-                      ? "flagged"
-                      : "needs a person"
-                    : "to approve"}
-                </span>
-              </button>
-            );
-          })}
-          {status.data && !items.length ? (
-            <p className="px-3 py-2 text-[13px] text-muted">
-              Nothing open. Check a unit from the phone.
-            </p>
-          ) : null}
-          <p className="mt-4 px-3 text-[11px] text-faint">
-            <kbd className="font-mono">j</kbd> <kbd className="font-mono">k</kbd> to move,{" "}
+                >
+                  <IconTile
+                    tone={isV && it.item.status === "flagged" ? "flag" : "human"}
+                    size="sm"
+                  />
+                  <span className="min-w-0">
+                    <span className="block truncate font-mono text-sm">
+                      {isV ? (it.item.subject_tag ?? "Unknown unit") : citeLabel(it.item.target)}
+                    </span>
+                    <span className="block truncate text-xs text-muted">
+                      {isV
+                        ? it.item.status === "flagged"
+                          ? reasonText(it.item.reason)
+                          : "Needs a person"
+                        : `Approve ${it.item.field.replaceAll("_", " ")}`}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+            {status.data && !items.length ? (
+              <p className="px-4 py-3 text-sm text-muted">Nothing open.</p>
+            ) : null}
+          </div>
+          <p className="mt-3 px-1 text-xs text-faint">
+            <kbd className="font-mono">j</kbd> / <kbd className="font-mono">k</kbd> to move,{" "}
             <kbd className="font-mono">/</kbd> to jump
           </p>
         </nav>
-        <main className="min-w-0 flex-[999_1_560px] px-8 py-7">
+        <main className="min-w-0 flex-[999_1_520px]">
           {update ? (
             <UpdateCard update={update} />
           ) : id ? (
-            <VerdictPane id={id} cite={shownCite} onCite={setCite} />
+            <VerdictPane id={id} check={check} onCheck={setCheck} />
           ) : (
-            <p className="text-sm text-muted">Pick an item on the left.</p>
+            <p className="mt-10 text-sm text-muted">Pick an item on the left.</p>
           )}
         </main>
-        <aside
-          aria-label="Evidence"
-          className="flex-[1_1_340px] border-line p-5 lg:max-w-[400px] lg:border-l"
-        >
-          {shownCite && !update ? (
-            <EvidencePanel citation={shownCite} />
-          ) : (
-            <p className="text-[13px] text-faint">Tap a citation to see the record.</p>
-          )}
+        <aside aria-label="Evidence" className="flex-[1_1_340px] pt-14 lg:max-w-[420px]">
+          {id && !update ? <EvidencePane id={id} check={check} /> : null}
         </aside>
       </div>
     </div>

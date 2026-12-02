@@ -1,33 +1,33 @@
-import { Route, Switch } from "wouter";
-import { ConnectionBadge } from "./components/connection-badge";
+import { Route, Switch, useLocation } from "wouter";
+import { StatusBanner } from "./components/status-banner";
+import { TabBar } from "./components/tab-bar";
 import { CaptureScreen } from "./screens/capture";
 import { DeskScreen } from "./screens/desk";
 import { NoteRecordScreen, NoteScreen } from "./screens/note";
+import { OpenScreen } from "./screens/open";
 import { VerdictScreen } from "./screens/verdict";
 import { WalkScreen } from "./screens/walk";
 
-function Placeholder({ name }: { name: string }) {
-  return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 p-4">
-      <header className="flex items-center justify-between">
-        <span className="font-mono text-[13px] text-muted">bankai</span>
-        <ConnectionBadge />
-      </header>
-      <h1 className="text-[28px] font-medium tracking-[-0.02em]">{name}</h1>
-    </main>
-  );
+function NotFound() {
+  return <p className="p-6 text-sm text-muted">Nothing here.</p>;
 }
 
 export function App() {
+  const [path] = useLocation();
   return (
-    <Switch>
-      <Route path="/" component={WalkScreen} />
-      <Route path="/capture" component={CaptureScreen} />
-      <Route path="/v/:id" component={VerdictScreen} />
-      <Route path="/notes" component={NoteRecordScreen} />
-      <Route path="/notes/:id" component={NoteScreen} />
-      <Route path="/desk/:id?" component={DeskScreen} />
-      <Route>{() => <Placeholder name="Not found" />}</Route>
-    </Switch>
+    <>
+      <StatusBanner />
+      <Switch>
+        <Route path="/" component={WalkScreen} />
+        <Route path="/capture" component={CaptureScreen} />
+        <Route path="/v/:id" component={VerdictScreen} />
+        <Route path="/notes" component={NoteRecordScreen} />
+        <Route path="/notes/:id" component={NoteScreen} />
+        <Route path="/open" component={OpenScreen} />
+        <Route path="/desk/:id?" component={DeskScreen} />
+        <Route component={NotFound} />
+      </Switch>
+      {path.startsWith("/desk") ? null : <TabBar />}
+    </>
   );
 }

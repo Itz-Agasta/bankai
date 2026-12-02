@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useLocation } from "wouter";
-import { ConnectionBadge } from "@/components/connection-badge";
+import { useLocation } from "wouter";
 import { LocationPicker } from "@/components/location-picker";
 import { useElapsed } from "@/hooks/use-elapsed";
 import { useHoldRecorder } from "@/hooks/use-hold-recorder";
@@ -11,7 +10,7 @@ import { spokenVerdict } from "@/lib/present";
 import { seedVerdict } from "@/lib/verdicts";
 import { browserWalkSupport } from "@/lib/walk-support";
 
-const glass = "border border-white/[0.08] bg-canvas/60 backdrop-blur-md";
+const glass = "glass border border-line bg-canvas/60 backdrop-blur-md";
 const MIN_NOTE_MS = 1500;
 
 function speak(text: string) {
@@ -94,7 +93,7 @@ export function WalkScreen() {
 
   const progress = Math.min(1, hold.ms / 15000);
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-[#111214] text-ink">
+    <div className="dark relative h-dvh w-full overflow-hidden bg-canvas text-ink">
       <video
         ref={video}
         autoPlay
@@ -116,11 +115,8 @@ export function WalkScreen() {
         ))}
       </div>
 
-      <header className="absolute inset-x-0 top-0 flex items-center justify-between p-4">
+      <header className="absolute inset-x-0 top-0 flex items-center justify-between px-4 pb-4 pt-[calc(env(safe-area-inset-top,0px)+16px)]">
         <LocationPicker value={location} onChange={setLocation} className={glass} />
-        <span className={`flex h-10 items-center rounded-full px-3.5 ${glass}`}>
-          <ConnectionBadge className="text-ink-2" />
-        </span>
       </header>
 
       {hold.recording ? (
@@ -132,7 +128,7 @@ export function WalkScreen() {
         </div>
       ) : null}
 
-      <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-4 bg-gradient-to-b from-transparent to-canvas/95 to-40% px-4 pb-8 pt-16">
+      <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-4 bg-gradient-to-b from-transparent to-canvas/95 to-40% px-4 pb-[calc(env(safe-area-inset-bottom,0px)+104px)] pt-16">
         {error ? (
           <p role="alert" className="text-center text-sm text-block">
             {error}
@@ -199,9 +195,6 @@ export function WalkScreen() {
         <span className="text-[13px] text-muted">
           {hold.recording ? "Release to check" : busy ? "Bankai is checking" : "Hold to talk"}
         </span>
-        <Link href="/capture" className="px-2.5 py-1.5 text-[13px] text-muted hover:text-ink">
-          Use photos instead
-        </Link>
       </div>
     </div>
   );

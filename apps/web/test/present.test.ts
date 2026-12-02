@@ -43,14 +43,14 @@ describe("statusView and readiness", () => {
 
 describe("headline", () => {
   test("confirmed", () => {
-    expect(headline(verdict())).toBe("GEN-3 checks out");
+    expect(headline(verdict())).toBe("Everything checks out");
   });
   test("flagged uses first failing check", () => {
     const v = verdict({
       status: "flagged",
       checks: [check({ name: "identity" }), check({ name: "location", result: "fail" })],
     });
-    expect(headline(v)).toBe("GEN-3: location doesn't match");
+    expect(headline(v)).toBe("Location doesn't match");
   });
   test("null tag with candidates", () => {
     expect(
@@ -105,11 +105,13 @@ describe("spokenVerdict", () => {
 });
 
 test("formatConf", () => {
-  expect(formatConf(0.914)).toBe("conf 0.91");
+  expect(formatConf(0.914)).toBe("91% sure");
 });
 
 test("reasonText humanizes codes and capitalizes", () => {
-  expect(reasonText("components_not_observed")).toBe("Components not observed");
+  expect(reasonText("components_not_observed")).toBe("Parts out of frame");
+  expect(reasonText("ratings_match")).toBe("Ratings match the order");
+  expect(reasonText("some_new_code")).toBe("Some new code");
   expect(reasonText("belongs at HALL-3 (M-301 rev B)")).toBe("Belongs at HALL-3 (M-301 rev B)");
 });
 

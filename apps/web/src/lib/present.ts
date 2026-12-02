@@ -12,8 +12,6 @@ const LABEL: Record<CheckName, string> = {
   schedule_impact: "Schedule impact",
 };
 
-export const checkLabel = (n: CheckName) => LABEL[n];
-
 export function checkView(c: Check): { tone: Tone; label: string; note: string | null } {
   const label = LABEL[c.name];
   if (c.result === "unknown") return { tone: "unknown", label, note: "not judged" };
@@ -43,9 +41,9 @@ export function headline(v: Verdict): string {
   if (!tag)
     return v.candidates.length > 1 ? "Can't tell which unit this is" : "Can't identify this unit";
   const first = failing(v)[0];
-  if (first) return `${tag}: ${LABEL[first.name].toLowerCase()} doesn't match`;
-  if (v.status === "confirmed") return `${tag} checks out`;
-  return `${tag} needs a closer look`;
+  if (first) return `${LABEL[first.name]} doesn't match`;
+  if (v.status === "confirmed") return "Everything checks out";
+  return "Needs a closer look";
 }
 
 export function clock(seconds: number): string {
@@ -89,9 +87,39 @@ export function spokenVerdict(v: Verdict): string {
   return parts.join(" ");
 }
 
-export const formatConf = (n: number) => `conf ${n.toFixed(2)}`;
+export const formatConf = (n: number) => `${Math.round(n * 100)}% sure`;
 
+const REASON: Record<string, string> = {
+  linked: "Tag matches the schedule",
+  ratings_match: "Ratings match the order",
+  matches_po: "Same model as ordered",
+  approved_as_noted: "Approved as noted",
+  at_designed_location: "Where the drawing puts it",
+  current_revision: "Current drawing revision",
+  no_superseded_match: "Not placed by an old revision",
+  all_components_seen: "All parts in view",
+  components_not_observed: "Parts out of frame",
+  no_identity: "Unit not identified",
+  no_link: "Not on this project",
+  not_in_project: "Not on this project",
+  no_po_line: "No order line found",
+  no_model_read: "Model not readable",
+  no_ratings_read: "Ratings not readable",
+  no_location_given: "No location picked",
+  location_not_in_project: "Location not on the drawings",
+  no_designed_location: "No location on the drawings",
+  no_components_on_po: "Order lists no parts",
+  no_activity_for_tag: "No schedule activity",
+  no_delay: "No delay",
+  no_milestone: "No milestone affected",
+  invalid_delay: "Delay not usable",
+  uncited: "No citation found",
+};
+
+/** Server reasons are plain text for failures and short codes otherwise. */
 export function reasonText(reason: string): string {
+  const known = REASON[reason];
+  if (known) return known;
   const s = /^[a-z_]+$/.test(reason) ? reason.replaceAll("_", " ") : reason;
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
@@ -107,6 +135,12 @@ const LEAD: Citation["kind"][] = [
   "equipment_schedule_row",
   "audio_span",
 ];
+
+/** Citations in reading order: the document behind the claim first, photos last. */
+export function citationsInOrder(c: Check): Citation[] {
+  const rank = (k: Citation["kind"]) => (k === "photo_region" ? 99 : LEAD.indexOf(k));
+  return c.citations.toSorted((a, b) => rank(a.kind) - rank(b.kind));
+}
 
 /** The citation to open first for a check: the document behind the claim, never the photo. */
 export function leadCitation(c: Check): Citation | null {
