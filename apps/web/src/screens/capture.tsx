@@ -1,9 +1,9 @@
 import { useMutation } from "@tanstack/react-query";
-import { Box, Plus, ScanText, Tag, X } from "lucide-react";
+import { Box, Plus, ScanText, Tag } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import { AddPhotoSheet } from "@/components/capture/add-photo-sheet";
-import { PhotoSlot } from "@/components/capture/photo-slot";
+import { PhotoSlot, RemoveButton } from "@/components/capture/photo-slot";
 import { LocationPicker } from "@/components/location-picker";
 import { Page, SectionLabel } from "@/components/page";
 import { primary } from "@/components/ui-button";
@@ -17,9 +17,21 @@ const MAX = 6;
 const ic = "size-5";
 // The order the engine reads best: the plate carries the identity, the rest backs it up.
 const SLOTS = [
-  { label: "Nameplate", icon: <ScanText className={ic} strokeWidth={1.8} aria-hidden="true" /> },
-  { label: "Whole unit", icon: <Box className={ic} strokeWidth={1.8} aria-hidden="true" /> },
-  { label: "Painted tag", icon: <Tag className={ic} strokeWidth={1.8} aria-hidden="true" /> },
+  {
+    label: "Nameplate",
+    hint: "Straight on, no glare, the whole plate in frame.",
+    icon: <ScanText className={ic} strokeWidth={1.8} aria-hidden="true" />,
+  },
+  {
+    label: "Whole unit",
+    hint: "Step back so the whole unit and its surroundings fit.",
+    icon: <Box className={ic} strokeWidth={1.8} aria-hidden="true" />,
+  },
+  {
+    label: "Painted tag",
+    hint: "The stencilled tag on the unit or its pad, readable.",
+    icon: <Tag className={ic} strokeWidth={1.8} aria-hidden="true" />,
+  },
 ];
 
 type Target = number | "extra";
@@ -43,8 +55,9 @@ export function CaptureScreen() {
 
   // The tapped slot gets the first photo; anything else picked at once goes to unlabelled extras,
   // so a label never claims more than the user chose.
+  const capacity = MAX - photos.length + (typeof target === "number" && slots[target] ? 1 : 0);
   const add = (files: File[]) => {
-    const room = MAX - photos.length + (typeof target === "number" && slots[target] ? 1 : 0);
+    const room = capacity;
     const picked = files.slice(0, room);
     if (typeof target === "number" && picked[0]) {
       const first = picked.shift()!;
@@ -102,6 +115,7 @@ export function CaptureScreen() {
             label={s.label}
             icon={s.icon}
             url={slots[i] ? (urls.get(slots[i]!) ?? null) : null}
+            disabled={!slots[i] && n >= MAX}
             onAdd={() => setTarget(i)}
             onRemove={() => setSlots((cur) => cur.map((f, j) => (j === i ? null : f)))}
           />
@@ -116,14 +130,10 @@ export function CaptureScreen() {
               alt={`Extra photo ${i + 1}`}
               className="h-full w-full object-cover"
             />
-            <button
-              type="button"
-              aria-label={`Remove extra photo ${i + 1}`}
+            <RemoveButton
+              label={`Remove extra photo ${i + 1}`}
               onClick={() => setExtras((cur) => cur.filter((_, j) => j !== i))}
-              className="glass press absolute right-1.5 top-1.5 flex size-8 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur"
-            >
-              <X className="size-4" strokeWidth={2} />
-            </button>
+            />
           </div>
         ))}
         {(slots.every(Boolean) || extras.length > 0) && n < MAX ? (
@@ -152,7 +162,12 @@ export function CaptureScreen() {
       <AddPhotoSheet
         open={target !== null}
         label={typeof target === "number" ? SLOTS[target]!.label : null}
-        multiple={MAX - n > 1}
+        hint={
+          typeof target === "number"
+            ? SLOTS[target]!.hint
+            : "Any other angle that helps: the data plate, a part, the pad."
+        }
+        multiple={capacity > 1}
         onClose={() => setTarget(null)}
         onFiles={add}
       />

@@ -40,8 +40,11 @@ export async function preparePhoto(file: Blob): Promise<Blob> {
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(source.width * scale);
   canvas.height = Math.round(source.height * scale);
-  canvas.getContext("2d")!.drawImage(source.image, 0, 0, canvas.width, canvas.height);
-  source.done();
+  try {
+    canvas.getContext("2d")!.drawImage(source.image, 0, 0, canvas.width, canvas.height);
+  } finally {
+    source.done();
+  }
   const out = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, "image/jpeg", 0.9),
   );

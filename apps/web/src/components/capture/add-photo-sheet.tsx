@@ -5,12 +5,14 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/
 /** Camera or library, like a chat app's attach sheet. Android's photo picker has no camera, so both are explicit. */
 export function AddPhotoSheet({
   label,
+  hint,
   open,
   multiple,
   onClose,
   onFiles,
 }: {
   label: string | null;
+  hint: string;
   open: boolean;
   multiple: boolean;
   onClose: () => void;
@@ -36,9 +38,7 @@ export function AddPhotoSheet({
         <SheetTitle className="text-lg font-semibold tracking-[-0.01em]">
           {label ? `Add ${label.toLowerCase()}` : "Add photos"}
         </SheetTitle>
-        <SheetDescription className="mt-1 text-sm text-muted">
-          Straight on, no glare, the whole plate in frame.
-        </SheetDescription>
+        <SheetDescription className="mt-1 text-sm text-muted">{hint}</SheetDescription>
         <div className="mt-4 overflow-hidden rounded-panel bg-surface">
           <button type="button" className={option} onClick={() => camera.current?.click()}>
             <span className="flex size-10 items-center justify-center rounded-full bg-well">
