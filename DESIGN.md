@@ -2,100 +2,117 @@
 
 The look of every Bankai screen: the phone app, the desktop evidence view and, later, the landing page. Read this before you write or change UI. If something here and a screen disagree, this file wins; change it here first.
 
-Direction: **Instrument**. A precise, quiet, dark tool in the spirit of Linear and Vercel. The people who use it are site engineers on a phone and developers judging it on a laptop. Both want to see the verdict and the evidence fast, so the chrome stays out of the way.
+Direction: **native and quiet**. It should feel like a well-made iPhone app (think a premium wallet app), not a website: one big hero card, filled grouped lists, a floating tab bar, large titles, soft tints. The people who use it are site engineers on a phone and developers judging it on a laptop. Both want the verdict and its evidence fast.
 
 ## Principles
 
-1. **The verdict is the interface.** Every screen leads with one plain sentence ("GEN-3 is on the wrong pad"), then the checks, then the evidence. No dashboards of numbers.
-2. **Every claim shows its source.** A check without its citation chip is a bug. Citations are tappable and open the cited record.
-3. **Unknown never looks like a pass.** A check that was not judged gets a dashed hollow circle and the words "not judged". Never a check mark, never green.
+1. **The verdict is the interface.** Every result leads with the unit as a large title, then a hero card with one plain sentence ("Location doesn't match"), then the checks, then the evidence.
+2. **Every claim shows its source.** Each check row shows how many records it cites; tapping it opens those records. A check with no citation says so and is never counted as a pass.
+3. **Unknown never looks like a pass.** A check that was not judged gets a dashed hollow circle and "Not judged". Never a check mark, never green.
 4. **Greys carry structure, colour carries state.** See Colour.
 5. **Never invent a value.** Show what the API returned. If a field is missing, leave it out or say it is missing.
-6. **One motion at a time, and only to show what changed.**
+6. **Quiet when fine, loud only when not.** No "Live" indicators. A banner appears only when offline or in replay mode.
+7. **One motion at a time, and only to show what changed.**
+
+## Themes
+
+Light and dark both ship and follow the system setting. There is no in-app toggle (Apple's guidance: respect the system choice).
+
+- Light is the default in CSS (`:root`); dark comes from `prefers-color-scheme: dark`.
+- `.dark` pins a region dark in either theme. Use it for the **verdict hero card**, the **tab bar**, the **status banner** and **walk mode** (a camera view). In light mode this gives the dark-card-on-light-page blend; in dark mode those surfaces sit one step above the canvas.
+- Components use semantic tokens only. No hex values in components (the one exception is the white box drawn over a photo).
 
 ## Colour
 
-Neutrals do almost all the work. Hierarchy comes from brightness, not hue. There is no brand accent: the primary action is the light pill.
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `canvas` | `#F2F3F5` | `#0A0B0D` | Page background |
+| `surface` | `#FFFFFF` | `#141518` | Grouped lists, cards, sheets content |
+| `raised` | `#FFFFFF` | `#16171A` | Hero card (inside `.dark`) |
+| `well` | black 5% | white 7% | Round action buttons, segmented controls, pressed rows, chips |
+| `line` | black 7% | white 6% | Row dividers inside a group (inset past the icon) |
+| `ink` | `#0B0C0E` | `#EDEEF0` | Titles, primary text, primary button fill |
+| `ink-2` | `#2B2F36` | `#D0D6E0` | Secondary text, section labels |
+| `muted` | `#535A64` | `#8A8F98` | Reasons, descriptions |
+| `faint` | `#6B727C` | `#6E737B` | Captions, counts, timestamps. Never body copy |
+| `on-ink` | white | `#0A0B0D` | Text on the primary button |
 
-| Token | Hex | Use |
-|---|---|---|
-| `canvas` | `#0A0B0D` | Page background |
-| `surface` | `#0F1012` | Panels, sheets, check lists |
-| `raised` | `#141518` | Selected or highlighted row inside a surface |
-| `line` | `#1F2125` | Hairline dividers and panel borders |
-| `line-strong` | `#26282D` | Button outlines, chip borders |
-| `ink` | `#EDEEF0` | Headlines, primary text, primary button fill |
-| `ink-2` | `#D0D6E0` | Secondary text, chip text |
-| `muted` | `#8A8F98` | Body descriptions, reasons, icons |
-| `faint` | `#62666D` | Captions, timestamps, "not judged". Never for body copy |
+State colours appear only on icons, the status word, and as **soft tints** behind icon tiles (`color-mix` at 14 to 15%). Row text stays neutral.
 
-State colours, used only on icons, dots, small squares and the status word. Row text stays grey.
-
-| Token | Hex | Means |
-|---|---|---|
-| `pass` | `#3FB950` | Check passed, connection live, record current |
-| `flag` | `#E5A73A` | Verdict flagged, check failed but fixable |
-| `block` | `#F0645A` | Install blocked, recording dot, hard failure |
-| needs a person | `ink` with the person icon | Hand-off. Neutral on purpose: it is not a failure |
+| Token | Light | Dark | Means |
+|---|---|---|---|
+| `pass` | `#1A7F37` | `#3FB950` | Check passed, ready |
+| `flag` | `#9A6700` | `#E5A73A` | Verdict flagged, check failed but fixable |
+| `block` | `#CF222E` | `#F0645A` | Install blocked, recording, errors |
+| needs a person | `ink` on `well` | | Hand-off. Neutral on purpose: it is not a failure |
 
 Rules:
 
-- Colour never works alone. Always pair it with an icon and a word.
-- No gradients on buttons, cards or text. No coloured row backgrounds; a highlighted row uses `raised`.
-- Contrast: body text at least 4.5:1 on its background. `faint` is for 12px captions and disabled states only.
+- No brand accent. The primary action is the solid `ink` pill.
+- Colour never works alone; it always comes with an icon and a word.
+- No gradients on buttons or cards, no drop shadows on cards. Depth comes from surface steps and the dark hero.
+- Body text at least 4.5:1 in both themes.
 
 ## Type
 
-- **Geist** (Vercel's typeface, from the `geist` npm package, bundled with the app) for all UI text. Weights 400 and 500, 600 only for the wordmark. Never 700.
-- **Geist Mono** for anything that is an identifier or a measurement: equipment tags (`GEN-3`), citation refs (`PO-1001#L3`, `E-201 rev C`, `SUB-03`), locations (`PAD-B`), timestamps (`0:03`), confidence (`conf 0.91`), dates in records. Mono means "this is a value from the record", so do not use it for decoration or labels.
-- Sentence case everywhere. No all-caps labels, no eyebrow text above headings.
+- **Geist** (Vercel's typeface, from the `geist` npm package, bundled) for all UI text. Weights 400, 500, 600. Never 700.
+- **Geist Mono** only for values from the record: equipment tags, citation refs (`PO-1003#L3`, `M-301 rev B`), locations, timestamps, confidence, values inside evidence panels.
+- Sentence case. No all-caps labels, no eyebrows.
+- Tracking tightens as size grows; body stays at 0.
 
 | Role | Size / line height | Weight | Tracking |
 |---|---|---|---|
-| Verdict headline (phone) | 28 / 1.15 | 500 | -0.02em |
-| Verdict headline (desktop) | 32 / 1.15 | 500 | -0.02em |
-| Section title, record title | 15 to 18 / 1.3 | 500 | 0 |
-| Body, check name | 14 / 1.5 | 400 | 0 |
-| Reason, description | 13 to 14 / 1.5 | 400 | 0 |
-| Caption, timestamp | 12 / 1.4 | 400 | 0 |
+| Large title (unit, screen) | 34 / 1.1 | 600 | -0.025em |
+| Hero headline | 24 / 1.25 | 600 | -0.02em |
+| Sheet / card title | 18 | 600 | -0.01em |
+| Row title, body | 16 / 1.35 | 400 | 0 |
+| Section label | 15 | 500 | 0 |
+| Reason, secondary | 13 to 14 / 1.45 | 400 | 0 |
+| Caption, tab label | 10 to 12 | 400 to 500 | 0 |
 
-## Space, shape, elevation
+Inputs are 16px minimum so iOS never zooms.
 
-- 4px base. Common steps: 4, 8, 12, 14, 16, 20, 24, 32. Phone screen padding 16px.
-- Radii: 6px chips and inputs, 12px panels and cards, 16px top corners of bottom sheets, 999px buttons and pills. Nothing else.
-- Elevation comes from a lighter surface plus a 1px border, never a drop shadow. The one exception is the backdrop dim behind a sheet (`rgba(0,0,0,.55)`).
-- Touch targets at least 44px. Phone buttons are 46px tall.
+## Shape and space
+
+- 4px base. Screen padding 16px. Gap between groups 12px; section labels sit 16px above their group.
+- Radii: 8 chips, 14 photo tiles, 18 grouped lists and panels, 22 cards (hero, update card), 24 sheet top, full for buttons, tiles and the tab bar.
+- Rows are at least 64px tall with a 40px round icon tile. Touch targets at least 44px.
+- Respect safe areas: `viewport-fit=cover` and `env(safe-area-inset-*)` on the page top, the tab bar, sheets and walk mode.
 
 ## Components
 
-- **Status line**: small state mark (8px square for flagged/blocked, person icon for needs a person) plus the status word in its colour, `conf 0.91` in mono `faint` on the right.
-- **Check row**: icon (16px), check name, reason in `muted`, citation chip on the right. Pass is a check mark in `pass`; flagged is a circled exclamation in `flag`; blocked is a square minus in `block`; not judged is a dashed hollow circle in `faint` with the words "not judged".
-- **Citation chip**: mono 12px, `ink-2` on 4% white, 1px `line-strong` border, 6px radius. Tapping opens the evidence sheet for that citation.
-- **Evidence sheet**: bottom sheet with a drag handle, title "<check> cites" over the ref in mono, then one panel per record (key/value rows, mono values). A superseded revision is struck through in `faint`. A photo citation shows the image with the cited region drawn as a 1px `ink` box.
-- **Buttons**: primary is a light pill (`ink` fill, `canvas` text). Secondary is an outline pill (`line-strong` border, `ink-2` text). One primary per screen.
-- **Role toggle**: approver is picked from role IDs (`SUPT-01`, `PM-01`) as a segmented pill toggle. Never a text field, never a name.
-- **Proposed update card**: field name, old value struck through, arrow, new value (mono), "said at 0:03" or the photo it came from, confidence, role toggle, then Reject and Approve. After approval the card shows "Approved by SUPT-01" in place.
-- **Walk mode viewfinder**: full-bleed camera, corner guides around the target, glass chips (62% canvas plus 14px blur, 8% white border) for location and connection, hold-to-talk button (88px, ring fills while held), recording dot, timer and waveform above it.
-- **Connection badge**: dot plus "Live", "Replay" or "Offline". Replay must say so on every screen.
+- **Large title header**: optional round back button (40px, `surface`), optional meta on the right, then the 34px title.
+- **Verdict hero card** (`.dark`, `raised`, 22px radius): small tinted status tile, status word in its colour, `91% sure` on the right; headline; one-line reason; candidates as chips when the unit is ambiguous; a divider; a row of round action buttons (52px, `well`) with labels: Evidence (only when a check failed or was not judged), Retake or New check, Add note, JSON.
+- **Grouped check list** (`surface`, 18px radius): failing first, then passes, then not judged. Row: 40px tinted icon tile, check name, reason in plain words (server codes are mapped to sentences), citation count and chevron on the right. Tap opens the check sheet.
+- **Install readiness**: its own one-row group, status on the right in its colour.
+- **Check sheet**: bottom sheet on `canvas`, drag handle, the check's tile, name and reason, then one evidence panel per citation, documents first and photos last.
+- **Evidence panel**: kind label and mono ref above a `surface` group of key/value rows. Photo citations show the image with the cited box drawn on it. A superseded or missing record says so.
+- **Proposed update card** (`surface`, 22px): field, old value struck through, arrow, new value, where it came from ("said at 0:02"), confidence, an iOS segmented control for the role (`SUPT-01`, `PM-01`), then Reject (outline pill) and Approve (solid pill). After a decision the card shows "Approved by SUPT-01" in place.
+- **Tab bar**: floating pill, `.dark`, translucent with blur, 62px tall, inset 20px: Walk, Check, Notes, Open (badge with the count of open items and updates). Active tab gets a `well` capsule and a heavier icon. Hidden on desk.
+- **Status banner**: thin `.dark` bar at the top, only when offline or replay.
+- **Walk mode**: full-bleed camera, corner guides, glass location chip, hold button (88px ring fills while held), recording dot, timer and waveform, tab bar below.
+- **Desk** (laptop): same components laid out in three columns: open items list, the verdict (title, hero, photo, checks), and the selected check's evidence. No status indicator in the header.
 
-Icons: Phosphor or Lucide, stroke style, 1.6 to 2px, 14 to 18px. No emoji.
+Icons: Lucide, stroke 1.7 to 2.2, 16 to 22px. No emoji.
 
-## Motion and micro-interactions
+## Motion and touch
 
-- Durations 120 to 220ms, ease-out; sheets use a short spring. Nothing loops except the recording waveform.
-- Hold-to-talk: ring fills while held; `navigator.vibrate(10)` on press and release where supported.
-- When a verdict arrives, the sheet slides up and the checks resolve top to bottom, about 40ms apart. That is the only automatic motion on the screen.
-- Approve and Reject change in place (button becomes the confirmation). No toasts for things the screen already shows.
-- Desktop: `/` focuses the jump box, `j`/`k` move through open items, `Enter` opens one, `Esc` closes a sheet.
-- `prefers-reduced-motion`: no slides or staggers, only opacity.
+- Press feedback on pointer-down: `.press` scales to 0.97 in 120ms ease-out. Hover styles only behind `(hover: hover)`.
+- No tap highlight, `touch-action: manipulation` on controls, `user-select: none` on controls only, `overscroll-behavior: none` on the page and `contain` in sheets.
+- Hold-to-talk vibrates 10ms on press and release; copy JSON and a finished check vibrate once.
+- When a verdict arrives the check rows resolve top to bottom about 40ms apart. That is the only automatic motion.
+- Sheets slide from the bottom and close the same way.
+- `prefers-reduced-motion`: no slides or staggers. `prefers-reduced-transparency`: glass becomes solid `surface`.
+- Desk: `/` focuses the jump box, `j`/`k` move through open items, `Esc` clears.
 
 ## Copy
 
-- Plain words, active voice, sentence case. The button says what happens: "Retake", "Approve", "Send to SUPT-01".
-- Verdict headlines are one sentence about the unit, not about the system: "Can't tell which unit this is", not "Identity check returned unknown".
+- Plain words, active voice, sentence case. Buttons say what happens: "Retake", "Approve", "Check 2 photos".
+- Headlines are about the unit, not the system: "Location doesn't match", "Can't tell which unit this is".
+- Confidence reads as "91% sure".
 - Errors say what happened and what to do: "Bankai can't check right now. Try again or ask the site lead."
 - No names of people anywhere. People are role IDs.
 
 ## Stack
 
-React and Vite in `apps/web`, Tailwind CSS v4 with the tokens above as theme variables, shadcn/ui as the base for accessible parts (sheet, dialog, toggle group, tooltip), restyled to these tokens. Types come from `@bankai/schemas`. Add a third-party component only when it does a job our own parts can't, and restyle it to this file.
+React and Vite in `apps/web`, Tailwind CSS v4 with these tokens as CSS variables (`@theme inline`), shadcn/ui (sheet, toggle group) restyled to these tokens. Types come from `@bankai/schemas`. Add a third-party component only when it does a job our own parts can't, and restyle it to this file.
