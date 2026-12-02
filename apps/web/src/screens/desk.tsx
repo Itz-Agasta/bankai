@@ -1,6 +1,6 @@
 import type { ProposedUpdate } from "@bankai/schemas";
 import { useQuery } from "@tanstack/react-query";
-import { Search } from "lucide-react";
+import { ChevronLeft, Search } from "lucide-react";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import { useLocation, useParams } from "wouter";
 import { CheckRows, sortedChecks } from "@/components/check-rows";
@@ -133,6 +133,7 @@ export function DeskScreen() {
   }, [status.data, filter]);
 
   const current = update?.id ?? id;
+  const detail = !!current;
   const select = (it: Item) => {
     if (it.kind === "verdict") {
       setUpdate(null);
@@ -173,8 +174,14 @@ export function DeskScreen() {
   );
 
   return (
-    <div className="grid h-dvh grid-cols-[300px_minmax(0,1fr)] overflow-hidden">
-      <aside aria-label="Queue" className="flex min-h-0 flex-col border-r border-line">
+    <div className="grid h-dvh grid-cols-1 overflow-hidden md:grid-cols-[300px_minmax(0,1fr)]">
+      <aside
+        aria-label="Queue"
+        className={cn(
+          "min-h-0 flex-col border-line md:flex md:border-r",
+          detail ? "hidden" : "flex",
+        )}
+      >
         <div className="flex items-baseline gap-2 px-5 pb-3 pt-5">
           <span className="text-[15px] font-semibold tracking-[-0.01em]">Bankai</span>
           {health.data ? (
@@ -194,7 +201,9 @@ export function DeskScreen() {
             placeholder="Filter by tag or field"
             className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-faint"
           />
-          <kbd className="rounded-md bg-well px-1.5 font-mono text-[11px] text-muted">/</kbd>
+          <kbd className="hidden rounded-md bg-well px-1.5 font-mono text-[11px] text-muted md:block">
+            /
+          </kbd>
         </label>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4">
           {status.isError ? (
@@ -225,13 +234,29 @@ export function DeskScreen() {
             </p>
           ) : null}
         </div>
-        <p className="shrink-0 border-t border-line px-5 py-3 text-xs text-faint">
+        <p className="hidden shrink-0 border-t border-line px-5 py-3 text-xs text-faint md:block">
           <kbd className="font-mono">j</kbd> <kbd className="font-mono">k</kbd> move,{" "}
           <kbd className="font-mono">/</kbd> filter
         </p>
       </aside>
-      <main className="min-h-0 overflow-y-auto overscroll-contain">
-        <div className="mx-auto max-w-[760px] px-8 pb-16 pt-10">
+      <main
+        className={cn(
+          "min-h-0 overflow-y-auto overscroll-contain md:block",
+          detail ? "block" : "hidden",
+        )}
+      >
+        <div className="mx-auto max-w-[760px] px-4 pb-16 pt-4 md:px-8 md:pt-10">
+          <button
+            type="button"
+            onClick={() => {
+              setUpdate(null);
+              navigate("/desk");
+            }}
+            className="press mb-2 flex h-10 items-center gap-1 rounded-full bg-surface pl-2 pr-3.5 text-sm md:hidden"
+          >
+            <ChevronLeft className="size-[18px]" strokeWidth={2} aria-hidden="true" />
+            Queue
+          </button>
           {update ? (
             <UpdateCard key={update.id} update={update} />
           ) : id ? (

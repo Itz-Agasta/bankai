@@ -66,7 +66,12 @@ export function VerdictHero({
       aria-label="Verdict"
       className="dark rounded-card bg-raised px-[18px] pb-5 pt-[18px] text-ink"
     >
-      <div className={cn(aside && "grid grid-cols-[minmax(0,1fr)_200px] gap-5")}>
+      <div
+        className={cn(
+          aside &&
+            "sm:grid sm:grid-cols-[minmax(0,1fr)_160px] sm:gap-5 lg:grid-cols-[minmax(0,1fr)_200px]",
+        )}
+      >
         <div>
           <div className="flex items-center gap-2.5">
             <IconTile tone={s.tone} size="sm" />
@@ -93,7 +98,7 @@ export function VerdictHero({
             </div>
           ) : null}
         </div>
-        {aside}
+        {aside ? <div className="hidden sm:block">{aside}</div> : null}
       </div>
       <div className="mb-4 mt-[18px] h-px bg-line" />
       <div className="flex lg:gap-2">
