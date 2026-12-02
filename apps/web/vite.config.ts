@@ -6,6 +6,8 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), ...(process.env.HTTPS === "1" ? [basicSsl()] : [])],
+  // One .env at the repo root, like the server.
+  envDir: resolve(import.meta.dirname, "../.."),
   resolve: {
     alias: {
       "@": resolve(import.meta.dirname, "src"),

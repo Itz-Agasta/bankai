@@ -1,12 +1,12 @@
 import type { Check } from "@bankai/schemas";
 import { ChevronRight } from "lucide-react";
 import { Link, useParams } from "wouter";
-import { CheckRows } from "@/components/check-rows";
-import { CheckSheet } from "@/components/check-sheet";
+import { CheckRows } from "@/components/verdict/check-rows";
+import { CheckSheet } from "@/components/verdict/check-sheet";
 import { Page, SectionLabel } from "@/components/page";
 import { PhotoBox } from "@/components/photo-box";
 import { UpdateCard } from "@/components/update-card";
-import { VerdictHero } from "@/components/verdict-hero";
+import { VerdictHero } from "@/components/verdict/verdict-hero";
 import { useCheckParam } from "@/hooks/use-check-param";
 import { useLinkedNote } from "@/lib/notes";
 import { firstPhoto } from "@/lib/region";

@@ -3,8 +3,9 @@ import { useMutation } from "@tanstack/react-query";
 import { FileAudio, Mic, Square } from "lucide-react";
 import { useRef } from "react";
 import { useLocation, useParams } from "wouter";
+import { IconTile } from "@/components/icon-tile";
 import { Page, SectionLabel } from "@/components/page";
-import { Transcript } from "@/components/transcript";
+import { Transcript } from "@/components/notes/transcript";
 import { primary, secondary } from "@/components/ui-button";
 import { UpdateCard } from "@/components/update-card";
 import { useElapsed } from "@/hooks/use-elapsed";
@@ -29,6 +30,16 @@ function NoteBody({ note }: { note: NoteView }) {
       {words.length ? (
         <div className="rounded-panel bg-surface px-4 py-3.5">
           <Transcript run={{ result, transcript: words, dropped: note.dropped ?? [] }} />
+        </div>
+      ) : null}
+      {result.status !== "confirmed" ? (
+        <div className="flex items-center gap-3 rounded-panel bg-surface px-4 py-3.5">
+          <IconTile tone={result.status === "flagged" ? "flag" : "human"} size="sm" />
+          <p className="text-sm text-ink-2">
+            {result.status === "flagged"
+              ? "Flagged. Check the claims before you approve anything."
+              : "Needs a person. Bankai couldn't ground everything you said."}
+          </p>
         </div>
       ) : null}
       <SectionLabel>Claims</SectionLabel>
@@ -168,7 +179,7 @@ export function NoteRecordScreen() {
       <input
         ref={file}
         type="file"
-        accept="audio/*"
+        accept=".wav,.mp3,.m4a,.ogg,.webm,.flac,audio/wav,audio/mpeg,audio/mp4,audio/ogg,audio/webm,audio/flac"
         hidden
         onChange={(e) => {
           const f = e.target.files?.[0];

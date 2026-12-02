@@ -90,14 +90,21 @@ describe("spokenVerdict", () => {
         }),
       ],
     });
-    expect(spokenVerdict(v)).toBe("Flagged. Location: matches E-201 rev B, superseded by rev C.");
+    expect(spokenVerdict(v)).toBe("Flagged. Location: Matches E-201 rev B, superseded by rev C.");
   });
   test("needs_human with retake", () => {
     const v = verdict({
       status: "needs_human",
       retake_request: { region: "nameplate", why: "glare on serial" },
     });
-    expect(spokenVerdict(v)).toBe("Needs a person. Retake the nameplate: glare on serial.");
+    expect(spokenVerdict(v)).toBe("Needs a person. Retake the nameplate: Glare on serial.");
+  });
+  test("speaks codes as words", () => {
+    const v = verdict({
+      status: "flagged",
+      checks: [check({ name: "location", result: "fail", reason: "location_not_in_project" })],
+    });
+    expect(spokenVerdict(v)).toBe("Flagged. Location: Location not on the drawings.");
   });
   test("confirmed", () => {
     expect(spokenVerdict(verdict())).toBe("Confirmed. GEN-3.");

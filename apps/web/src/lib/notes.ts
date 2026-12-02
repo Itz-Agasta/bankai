@@ -24,8 +24,10 @@ export function useNote(id: string) {
 }
 
 export function useLinkedNote(verdictId: string) {
-  return useQuery<NoteSlot>({
+  // Filled by walk mode via linkNote; nothing to fetch, so the query just reads the cache.
+  return useQuery<NoteSlot | null>({
     queryKey: ["note-for", verdictId],
+    queryFn: () => null,
     enabled: false,
     staleTime: Infinity,
   });

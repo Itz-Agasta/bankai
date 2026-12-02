@@ -1,4 +1,4 @@
-import { type RefObject, useCallback, useRef, useState } from "react";
+import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { sharpness } from "@/lib/sharpness";
 
 const SAMPLE_MS = 150;
@@ -33,7 +33,15 @@ export function useHoldRecorder(
 
   const start = useCallback(() => {
     const v = video.current;
-    if (!v || !stream || s.current) return;
+    if (
+      !v ||
+      !stream ||
+      s.current ||
+      v.readyState < HTMLMediaElement.HAVE_CURRENT_DATA ||
+      !v.videoWidth ||
+      !v.videoHeight
+    )
+      return;
     const rec = new MediaRecorder(new MediaStream(stream.getAudioTracks()));
     const chunks: Blob[] = [];
     rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
@@ -87,28 +95,46 @@ export function useHoldRecorder(
     navigator.vibrate?.(10);
   }, [video, stream]);
 
+  const halt = (state: NonNullable<typeof s.current>) => {
+    clearInterval(state.timer);
+    cancelAnimationFrame(state.raf);
+    void state.ctx.close();
+  };
+
+  useEffect(
+    () => () => {
+      const state = s.current;
+      s.current = null;
+      if (!state) return;
+      halt(state);
+      if (state.rec.state !== "inactive") state.rec.stop();
+    },
+    [],
+  );
+
   const stop = useCallback(async (): Promise<HoldResult | null> => {
     const state = s.current;
     if (!state) return null;
     s.current = null;
-    clearInterval(state.timer);
-    cancelAnimationFrame(state.raf);
-    void state.ctx.close();
+    const ms = performance.now() - state.start;
+    halt(state);
     setRecording(false);
     setLevel(0);
     setMs(0);
     setFrames(0);
     navigator.vibrate?.(10);
     const audio = await new Promise<Blob>((resolve) => {
-      state.rec.onstop = () =>
+      const done = () =>
         resolve(new Blob(state.chunks, { type: state.rec.mimeType || "audio/webm" }));
+      if (state.rec.state === "inactive") return done();
+      state.rec.onstop = done;
       state.rec.stop();
     });
     const frame = await new Promise<Blob | null>((resolve) =>
       state.best.toBlob(resolve, "image/jpeg", 0.92),
     );
     if (!frame) return null;
-    return { frame, audio, ms: performance.now() - state.start, frames: state.frames };
+    return { frame, audio, ms, frames: state.frames };
   }, []);
 
   return { start, stop, recording, ms, frames, level };

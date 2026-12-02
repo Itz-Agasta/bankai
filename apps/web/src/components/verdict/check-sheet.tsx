@@ -1,8 +1,8 @@
 import type { Check } from "@bankai/schemas";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { checkView, citationsInOrder, reasonText } from "@/lib/present";
-import { EvidencePanel } from "./evidence";
-import { IconTile } from "./icon-tile";
+import { EvidencePanel } from "@/components/evidence";
+import { IconTile } from "@/components/icon-tile";
 
 export function CheckEvidence({ check }: { check: Check }) {
   const cites = citationsInOrder(check);

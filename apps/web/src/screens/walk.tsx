@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
+import { Waveform } from "@/components/walk/waveform";
 import { LocationPicker } from "@/components/location-picker";
 import { useElapsed } from "@/hooks/use-elapsed";
 import { useHoldRecorder } from "@/hooks/use-hold-recorder";
 import { useSiteLocation } from "@/hooks/use-location";
 import { ApiError, api } from "@/lib/api";
-import { linkNote, seedNote } from "@/lib/notes";
+import { linkNote, type NoteSlot, seedNote } from "@/lib/notes";
 import { spokenVerdict } from "@/lib/present";
 import { seedVerdict } from "@/lib/verdicts";
 import { browserWalkSupport } from "@/lib/walk-support";
@@ -17,21 +18,6 @@ function speak(text: string) {
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   speechSynthesis.speak(new SpeechSynthesisUtterance(text));
-}
-
-function Waveform({ level }: { level: number }) {
-  const bars = [0.3, 0.6, 0.9, 0.5, 0.8, 1, 0.55, 0.85, 0.4, 0.7, 0.25, 0.45];
-  return (
-    <div aria-hidden="true" className="flex h-7 items-center gap-[3px]">
-      {bars.map((b, i) => (
-        <span
-          key={i}
-          className="h-7 w-[3px] origin-center rounded-full bg-ink transition-transform duration-75"
-          style={{ transform: `scaleY(${Math.max(0.15, b * level)})` }}
-        />
-      ))}
-    </div>
-  );
 }
 
 export function WalkScreen() {
@@ -49,45 +35,59 @@ export function WalkScreen() {
     if (!support.ok)
       return navigate(`/capture?reason=${encodeURIComponent(support.reason)}`, { replace: true });
     let live: MediaStream | null = null;
+    let gone = false;
     navigator.mediaDevices
       .getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 } }, audio: true })
       .then((s) => {
+        if (gone) return s.getTracks().forEach((t) => t.stop());
         live = s;
         setStream(s);
         if (video.current) video.current.srcObject = s;
       })
-      .catch(() =>
-        navigate(
-          `/capture?reason=${encodeURIComponent("Camera or microphone was blocked. Use photos instead.")}`,
-          { replace: true },
-        ),
+      .catch(
+        () =>
+          gone ||
+          navigate(
+            `/capture?reason=${encodeURIComponent("Camera or microphone was blocked. Use photos instead.")}`,
+            { replace: true },
+          ),
       );
-    return () => live?.getTracks().forEach((t) => t.stop());
+    return () => {
+      gone = true;
+      live?.getTracks().forEach((t) => t.stop());
+    };
   }, [navigate]);
 
+  const releasing = useRef(false);
   async function release() {
+    if (releasing.current) return;
+    releasing.current = true;
     const r = await hold.stop();
-    if (!r) return;
+    if (!r) {
+      releasing.current = false;
+      return;
+    }
     setBusy(true);
     setError(null);
-    const note = r.ms >= MIN_NOTE_MS ? api.note(r.audio) : null;
+    // Settle the note on its own so a failed check never leaves an unhandled rejection.
+    const note: Promise<NoteSlot> | null =
+      r.ms >= MIN_NOTE_MS
+        ? api.note(r.audio).then(
+            (run) => (seedNote(run), { run }),
+            (e: unknown) => ({ error: e instanceof ApiError ? e.message : "Note failed." }),
+          )
+        : null;
     try {
       const result = await api.verify([r.frame], location ?? undefined);
       const id = seedVerdict(result);
       speak(spokenVerdict(result.verdict));
-      if (note)
-        note
-          .then((run) => {
-            seedNote(run);
-            linkNote(id, { run });
-          })
-          .catch((e: unknown) =>
-            linkNote(id, { error: e instanceof ApiError ? e.message : "Note failed." }),
-          );
+      void note?.then((slot) => linkNote(id, slot));
       navigate(`/v/${id}`);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "Check failed. Try again.");
       setBusy(false);
+    } finally {
+      releasing.current = false;
     }
   }
 

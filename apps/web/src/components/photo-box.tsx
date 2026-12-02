@@ -61,7 +61,9 @@ export function PhotoBox({ photo, className }: { photo: PhotoRef; className?: st
         >
           <Dialog.Title className="sr-only">Photo Bankai checked</Dialog.Title>
           <Dialog.Close asChild>
-            <div
+            <button
+              type="button"
+              aria-label="Close photo"
               className="relative max-h-full max-w-full cursor-zoom-out"
               style={size ? { aspectRatio: `${size.w} / ${size.h}` } : undefined}
             >
@@ -71,7 +73,7 @@ export function PhotoBox({ photo, className }: { photo: PhotoRef; className?: st
                 className="block max-h-[calc(100dvh-120px)] max-w-full object-contain"
               />
               {size ? <Box photo={photo} size={size} fit="meet" /> : null}
-            </div>
+            </button>
           </Dialog.Close>
           <Dialog.Close
             aria-label="Close photo"

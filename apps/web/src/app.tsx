@@ -27,7 +27,7 @@ export function App() {
         <Route path="/desk/:id?" component={DeskScreen} />
         <Route component={NotFound} />
       </Switch>
-      {path.startsWith("/desk") ? null : <TabBar />}
+      {path === "/desk" || path.startsWith("/desk/") ? null : <TabBar />}
     </>
   );
 }

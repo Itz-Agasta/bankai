@@ -1,6 +1,6 @@
 import { ChevronLeft } from "lucide-react";
 import type { ReactNode } from "react";
-import { Link } from "wouter";
+import { useLocation } from "wouter";
 
 export function Page({
   title,
@@ -15,17 +15,19 @@ export function Page({
   children: ReactNode;
   footer?: ReactNode;
 }) {
+  const [, navigate] = useLocation();
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col px-4 pb-[calc(env(safe-area-inset-bottom,0px)+120px)] pt-[env(safe-area-inset-top,0px)]">
       <div className="flex h-14 items-center justify-between pt-1.5">
         {back ? (
-          <Link
-            href={back}
+          <button
+            type="button"
             aria-label="Back"
+            onClick={() => (history.length > 1 ? history.back() : navigate(back))}
             className="press flex size-10 items-center justify-center rounded-full bg-surface text-ink"
           >
             <ChevronLeft className="size-[18px]" strokeWidth={2} />
-          </Link>
+          </button>
         ) : (
           <span />
         )}

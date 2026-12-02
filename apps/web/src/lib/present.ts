@@ -63,7 +63,7 @@ export function citeLabel(c: Citation): string {
     case "photo_region":
       return "Photo region";
     case "audio_span": {
-      const start = Number(after("@").split("-")[0]);
+      const start = Number(c.ref.slice(c.ref.lastIndexOf("@") + 1).split("-")[0]);
       return Number.isFinite(start) ? clock(start) : c.ref;
     }
     case "action_item":
@@ -81,9 +81,9 @@ export function spokenVerdict(v: Verdict): string {
   const { word } = statusView(v);
   if (v.status === "confirmed") return v.subject_tag ? `${word}. ${v.subject_tag}.` : `${word}.`;
   const parts = [`${word}.`];
-  for (const c of failing(v)) parts.push(`${LABEL[c.name]}: ${c.reason}.`);
+  for (const c of failing(v)) parts.push(`${LABEL[c.name]}: ${reasonText(c.reason)}.`);
   if (v.retake_request)
-    parts.push(`Retake the ${v.retake_request.region}: ${v.retake_request.why}.`);
+    parts.push(`Retake the ${v.retake_request.region}: ${reasonText(v.retake_request.why)}.`);
   return parts.join(" ");
 }
 

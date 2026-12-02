@@ -14,6 +14,13 @@ test("needs https", () => {
   });
 });
 
+test("needs a camera", () => {
+  expect(canUseWalkMode({ ...ok, hasMediaDevices: false })).toEqual({
+    ok: false,
+    reason: "This browser can't open the camera. Use photos instead.",
+  });
+});
+
 test("needs MediaRecorder", () => {
   expect(canUseWalkMode({ ...ok, hasMediaRecorder: false })).toEqual({
     ok: false,

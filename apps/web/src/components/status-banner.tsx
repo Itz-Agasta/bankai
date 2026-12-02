@@ -13,7 +13,7 @@ export function StatusBanner() {
   return (
     <div
       role="status"
-      className="dark fixed inset-x-0 top-0 z-50 bg-raised px-4 pb-2 pt-[calc(env(safe-area-inset-top,0px)+8px)] text-center text-[13px] text-ink-2"
+      className="dark sticky top-0 z-50 bg-raised px-4 pb-2 pt-[calc(env(safe-area-inset-top,0px)+8px)] text-center text-[13px] text-ink-2"
     >
       {text}
     </div>

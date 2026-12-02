@@ -149,6 +149,15 @@
   [role="radio"] {
     touch-action: manipulation;
   }
+  button:not(:disabled),
+  [role="button"],
+  a[href],
+  label:has(input) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
   button,
   [role="button"],
   [role="radio"] {
@@ -205,6 +214,7 @@
   *::before,
   *::after {
     animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 1ms !important;
   }
 }

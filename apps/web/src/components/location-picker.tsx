@@ -24,7 +24,10 @@ export function LocationPicker({
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          if (project.isError) void project.refetch();
+          setOpen(true);
+        }}
         aria-label={value ? `Location: ${value}. Change location` : "Pick a location"}
         className={cn(
           "inline-flex h-10 items-center gap-2 rounded-full px-3.5 text-ink",

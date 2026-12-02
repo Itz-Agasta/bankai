@@ -60,7 +60,7 @@ export function RecordView({ record }: { record: unknown }) {
     if (
       typeof r.file === "string" &&
       typeof r.region === "string" &&
-      !String(r.file).endsWith(".webm")
+      /\.(jpe?g|png|webp)$/i.test(r.file)
     )
       return <PhotoBox photo={parsePhotoRef(`${r.file}#${r.region}`)} className="h-32" />;
     return <Panel row={r} />;

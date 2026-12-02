@@ -4,14 +4,14 @@ import { type ReactNode, useState } from "react";
 import { Link } from "wouter";
 import { formatConf, headline, reasonText, statusView } from "@/lib/present";
 import { cn } from "@/lib/utils";
-import { IconTile } from "./icon-tile";
-import { toneText } from "./state-icon";
+import { IconTile } from "@/components/icon-tile";
+import { toneText } from "@/components/state-icon";
 
 function summary(v: Verdict): string | null {
   const fail = v.checks.find((c) => c.result === "fail");
   if (fail) return reasonText(fail.reason);
   if (v.retake_request)
-    return `Retake the ${v.retake_request.region}: ${reasonText(v.retake_request.why).toLowerCase()}.`;
+    return `Retake the ${v.retake_request.region}: ${reasonText(v.retake_request.why)}.`;
   if (v.status === "needs_human") return "Bankai won't guess. A person should confirm this one.";
   return null;
 }
@@ -127,10 +127,15 @@ export function VerdictHero({
           label={copied ? "Copied" : "JSON"}
           icon={<Braces className={ic} strokeWidth={1.8} />}
           onClick={() => {
-            void navigator.clipboard?.writeText(JSON.stringify(verdict, null, 2));
-            navigator.vibrate?.(10);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
+            const copy = navigator.clipboard?.writeText(JSON.stringify(verdict, null, 2));
+            void copy?.then(
+              () => {
+                navigator.vibrate?.(10);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1500);
+              },
+              () => undefined,
+            );
           }}
         />
       </div>

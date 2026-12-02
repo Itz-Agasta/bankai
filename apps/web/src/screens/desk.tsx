@@ -1,161 +1,29 @@
 import type { ProposedUpdate } from "@bankai/schemas";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, Search, X } from "lucide-react";
-import { type ReactNode, useMemo, useRef, useState } from "react";
+import { ChevronLeft, Search } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useParams } from "wouter";
-import { CheckRows, sortedChecks } from "@/components/check-rows";
-import { CheckEvidence } from "@/components/check-sheet";
-import { IconTile } from "@/components/icon-tile";
-import { PhotoBox } from "@/components/photo-box";
+import { QueueGroup, QueueRow } from "@/components/desk/queue";
+import { Inspector, VerdictPane } from "@/components/desk/verdict-pane";
 import { UpdateCard } from "@/components/update-card";
-import { VerdictHero } from "@/components/verdict-hero";
 import { useMedia } from "@/hooks/use-media";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 import { type OpenItem, api } from "@/lib/api";
-import { checkView, citeLabel, reasonText, type Tone } from "@/lib/present";
-import { firstPhoto } from "@/lib/region";
+import { citeLabel, reasonText } from "@/lib/present";
 import { cn } from "@/lib/utils";
-import { useVerdict } from "@/lib/verdicts";
 
 type Item =
   | { kind: "verdict"; key: string; item: OpenItem }
   | { kind: "update"; key: string; item: ProposedUpdate };
 
-function VerdictPane({
-  id,
-  wide,
-  inspect,
-  onInspect,
-}: {
-  id: string;
-  wide: boolean;
-  inspect: string | null;
-  onInspect: (name: string | null) => void;
-}) {
-  const q = useVerdict(id);
-  const [inline, setInline] = useState<string | null | undefined>(undefined);
-  if (q.isPending) return <div className="h-64 animate-pulse rounded-card bg-surface" />;
-  if (q.isError) return <p className="text-sm text-muted">{q.error.message}</p>;
-  const v = q.data.verdict;
-  const photo = firstPhoto(v);
-  const first = sortedChecks(v)[0];
-  // Narrow: the first failing or unjudged check starts expanded inline. Wide: nothing opens until asked.
-  const inlineActive =
-    inline === undefined ? (first && first.result !== "pass" ? first.name : null) : inline;
-  const active = wide ? inspect : inlineActive;
-  return (
-    <div className="flex flex-col gap-3">
-      <h1 className="mb-1 text-[34px] font-semibold leading-[1.1] tracking-[-0.025em]">
-        {v.subject_tag ?? "Unknown unit"}
-      </h1>
-      <VerdictHero
-        verdict={v}
-        aside={photo ? <PhotoBox photo={photo} className="h-full min-h-32" /> : undefined}
-      />
-      <h2 className="mx-1 mt-4 text-[15px] font-medium text-ink-2">Checks</h2>
-      <CheckRows
-        verdict={v}
-        active={active ?? undefined}
-        onOpen={(c) =>
-          wide
-            ? onInspect(inspect === c.name ? null : c.name)
-            : setInline(inlineActive === c.name ? null : c.name)
-        }
-        expanded={wide ? undefined : (c) => <CheckEvidence check={c} />}
-        stagger={false}
-      />
-      {q.data.proposals.map((u) => (
-        <UpdateCard key={u.id} update={u} />
-      ))}
-      <p className="mt-2 px-1 text-xs text-faint">Same result Amber gets over MCP.</p>
-    </div>
-  );
-}
-
-function Inspector({ id, name, onClose }: { id: string; name: string; onClose: () => void }) {
-  const c = useVerdict(id).data?.verdict.checks.find((k) => k.name === name);
-  if (!c) return null;
-  const v = checkView(c);
-  return (
-    <div key={name} className="inspect-in flex h-full w-[440px] flex-col">
-      <div className="flex shrink-0 items-center gap-3 border-b border-line px-5 py-4">
-        <IconTile tone={v.tone} size="sm" />
-        <div className="min-w-0 flex-1">
-          <div className="text-base font-semibold">{v.label}</div>
-          <div className="truncate text-[13px] text-muted">
-            {v.tone === "unknown" ? "Not judged" : reasonText(c.reason)}
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close evidence"
-          className="press flex size-9 items-center justify-center rounded-full bg-well text-muted hover:text-ink"
-        >
-          <X className="size-4" strokeWidth={2} />
-        </button>
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5">
-        <CheckEvidence check={c} />
-      </div>
-    </div>
-  );
-}
-
-function Group({ title, count, children }: { title: string; count: number; children: ReactNode }) {
-  if (!count) return null;
-  return (
-    <section className="mt-4 first:mt-0">
-      <h2 className="mb-1.5 flex items-baseline justify-between px-2 text-[13px] font-medium text-ink-2">
-        {title}
-        <span className="font-mono text-xs text-faint">{count}</span>
-      </h2>
-      <div className="flex flex-col gap-0.5">{children}</div>
-    </section>
-  );
-}
-
-function Row({
-  on,
-  tone,
-  title,
-  mono,
-  sub,
-  onClick,
-}: {
-  on: boolean;
-  tone: Tone;
-  title: string;
-  mono: boolean;
-  sub: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-current={on ? "true" : undefined}
-      className={cn(
-        "press grid w-full grid-cols-[32px_minmax(0,1fr)] items-center gap-3 rounded-row px-2 py-2 text-left hover:bg-well",
-        on && "bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.08)] hover:bg-surface",
-      )}
-    >
-      <IconTile tone={tone} size="sm" />
-      <span className="min-w-0">
-        <span className={cn("block truncate text-sm", mono && "font-mono")}>{title}</span>
-        <span className="block truncate text-xs text-muted">{sub}</span>
-      </span>
-    </button>
-  );
-}
-
 export function DeskScreen() {
   const { id } = useParams<{ id?: string }>();
   const [, navigate] = useLocation();
   const [filter, setFilter] = useState("");
-  const [update, setUpdate] = useState<ProposedUpdate | null>(null);
+  const [updateId, setUpdateId] = useState<string | null>(null);
   const [inspect, setInspect] = useState<string | null>(null);
   const wide = useMedia("(min-width: 1280px)");
+  useEffect(() => setInspect(null), [id]);
   const jump = useRef<HTMLInputElement>(null);
   const status = useQuery({ queryKey: ["status"], queryFn: api.status, refetchInterval: 5000 });
   const health = useQuery({ queryKey: ["health"], queryFn: api.health, staleTime: 60_000 });
@@ -182,15 +50,22 @@ export function DeskScreen() {
     return { flagged, people, approvals, items };
   }, [status.data, filter]);
 
+  // Read the selected update from the live queue, so a decision made elsewhere drops it.
+  const update = updateId
+    ? (status.data?.pending_updates.find((u) => u.id === updateId) ?? null)
+    : null;
   const current = update?.id ?? id;
   const detail = !!current;
   const showInspector = wide && !!inspect && !!id && !update;
   const select = (it: Item) => {
     setInspect(null);
     if (it.kind === "verdict") {
-      setUpdate(null);
+      setUpdateId(null);
       navigate(`/desk/${it.key}`);
-    } else setUpdate(it.item);
+    } else {
+      setUpdateId(it.item.id);
+      if (id) navigate("/desk");
+    }
   };
   const at = items.findIndex((it) => it.key === current);
   const keys = useMemo(
@@ -209,7 +84,7 @@ export function DeskScreen() {
   useShortcuts(keys);
 
   const verdictRow = (i: OpenItem) => (
-    <Row
+    <QueueRow
       key={i.verdict_id}
       on={i.verdict_id === current}
       tone={i.status === "flagged" ? "flag" : "human"}
@@ -270,15 +145,15 @@ export function DeskScreen() {
           {status.isError ? (
             <p className="px-2 text-sm text-muted">{status.error.message}</p>
           ) : null}
-          <Group title="Flagged" count={flagged.length}>
+          <QueueGroup title="Flagged" count={flagged.length}>
             {flagged.map(verdictRow)}
-          </Group>
-          <Group title="Needs a person" count={people.length}>
+          </QueueGroup>
+          <QueueGroup title="Needs a person" count={people.length}>
             {people.map(verdictRow)}
-          </Group>
-          <Group title="To approve" count={approvals.length}>
+          </QueueGroup>
+          <QueueGroup title="To approve" count={approvals.length}>
             {approvals.map((u) => (
-              <Row
+              <QueueRow
                 key={u.id}
                 on={u.id === current}
                 tone="human"
@@ -288,7 +163,7 @@ export function DeskScreen() {
                 onClick={() => select({ kind: "update", key: u.id, item: u })}
               />
             ))}
-          </Group>
+          </QueueGroup>
           {status.data && !items.length ? (
             <p className="px-2 py-3 text-sm text-muted">
               {filter ? `Nothing matches “${filter}”.` : "Nothing open."}
@@ -310,7 +185,7 @@ export function DeskScreen() {
           <button
             type="button"
             onClick={() => {
-              setUpdate(null);
+              setUpdateId(null);
               navigate("/desk");
             }}
             className="press mb-2 flex h-10 items-center gap-1 rounded-full bg-surface pl-2 pr-3.5 text-sm md:hidden"

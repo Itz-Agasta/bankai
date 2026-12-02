@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { ImagePlus, X } from "lucide-react";
+import { Camera, ImagePlus, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import { LocationPicker } from "@/components/location-picker";
@@ -8,6 +8,7 @@ import { primary } from "@/components/ui-button";
 import { useElapsed } from "@/hooks/use-elapsed";
 import { useSiteLocation } from "@/hooks/use-location";
 import { api } from "@/lib/api";
+import { preparePhoto } from "@/lib/image";
 import { seedVerdict } from "@/lib/verdicts";
 
 const MAX = 6;
@@ -24,7 +25,8 @@ export function CaptureScreen() {
   useEffect(() => () => urls.forEach((u) => URL.revokeObjectURL(u)), [urls]);
 
   const verify = useMutation({
-    mutationFn: () => api.verify(photos, location ?? undefined),
+    mutationFn: async () =>
+      api.verify(await Promise.all(photos.map(preparePhoto)), location ?? undefined),
     onSuccess: (r) => {
       navigator.vibrate?.(10);
       navigate(`/v/${seedVerdict(r)}`);
@@ -60,7 +62,20 @@ export function CaptureScreen() {
         <span className="text-base">Location</span>
         <LocationPicker value={location} onChange={setLocation} />
       </div>
-      <div className="grid grid-cols-3 gap-2">
+      {photos.length === 0 ? (
+        <button
+          type="button"
+          onClick={() => input.current?.click()}
+          className="press flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 rounded-card bg-surface"
+        >
+          <span className="flex size-14 items-center justify-center rounded-full bg-well text-ink">
+            <Camera className="size-6" strokeWidth={1.7} aria-hidden="true" />
+          </span>
+          <span className="text-base font-medium">Take or choose photos</span>
+          <span className="text-[13px] text-muted">Up to {MAX}. The nameplate matters most.</span>
+        </button>
+      ) : null}
+      <div className={photos.length ? "grid grid-cols-3 gap-2" : "hidden"}>
         {urls.map((u, i) => (
           <div
             key={u}
@@ -92,7 +107,6 @@ export function CaptureScreen() {
         ref={input}
         type="file"
         accept="image/*"
-        capture="environment"
         multiple
         hidden
         onChange={(e) => {

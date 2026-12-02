@@ -4,7 +4,9 @@ import { ArrowRight, Check, X } from "lucide-react";
 import { useState } from "react";
 import { type Role, api } from "@/lib/api";
 import { citeLabel, formatConf } from "@/lib/present";
+import type { NoteView } from "@/lib/notes";
 import { queryClient } from "@/lib/query";
+import type { VerdictEntry } from "@/lib/verdicts";
 import { cn } from "@/lib/utils";
 import { RoleToggle } from "./role-toggle";
 import { primary, secondary } from "./ui-button";
@@ -34,6 +36,15 @@ export function UpdateCard({
       (action === "approve" ? api.approve : api.reject)(update.id, role),
     onSuccess: (u) => {
       setDone(u);
+      const swap = (list: ProposedUpdate[]) => list.map((p) => (p.id === u.id ? u : p));
+      queryClient.setQueriesData<VerdictEntry>(
+        { queryKey: ["verdict"] },
+        (e) => e && { ...e, proposals: swap(e.proposals) },
+      );
+      queryClient.setQueriesData<NoteView>(
+        { queryKey: ["note"] },
+        (n) => n && { ...n, result: { ...n.result, updates: swap(n.result.updates) } },
+      );
       void queryClient.invalidateQueries({ queryKey: ["status"] });
     },
   });

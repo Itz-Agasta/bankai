@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { checkView, readinessView, reasonText } from "@/lib/present";
 import { cn } from "@/lib/utils";
-import { IconTile } from "./icon-tile";
-import { toneText } from "./state-icon";
+import { IconTile } from "@/components/icon-tile";
+import { toneText } from "@/components/state-icon";
 
 const ORDER = { fail: 0, unknown: 2, pass: 1 } as const;
 
@@ -12,8 +12,6 @@ export const sortedChecks = (v: Verdict) =>
   v.checks
     .filter((c) => c.name !== "schedule_impact" || c.result !== "unknown")
     .toSorted((a, b) => ORDER[a.result] - ORDER[b.result]);
-
-const docs = (c: Check) => c.citations.filter((x) => x.kind !== "photo_region");
 
 const row =
   "relative grid min-h-16 w-full grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3.5 px-4 py-3 text-left";
@@ -42,7 +40,7 @@ export function CheckRows({
       <ul aria-label="Checks" className="overflow-hidden rounded-panel bg-surface">
         {checks.map((c, i) => {
           const v = checkView(c);
-          const n = docs(c).length;
+          const n = c.citations.length;
           return (
             <li
               key={c.name}
@@ -52,8 +50,7 @@ export function CheckRows({
               <button
                 type="button"
                 onClick={() => onOpen(c)}
-                aria-expanded={expanded ? active === c.name : undefined}
-                aria-current={!expanded && active === c.name ? "true" : undefined}
+                aria-expanded={active === c.name}
                 className={cn(row, "press active:bg-well", active === c.name && "bg-well")}
               >
                 <IconTile tone={v.tone} />
