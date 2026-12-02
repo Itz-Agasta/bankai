@@ -1,0 +1,15 @@
+{
+  "id": "n007-alternate-cable-route",
+  "project": "alpha",
+  "audio": "n007-alternate-cable-route.wav",
+  "voice": "autumn",
+  "expected": {
+    "status": "confirmed",
+    "claims": [
+      {
+        "type": "decision",
+        "value": "alternate cable route"
+      }
+    ]
+  }
+}

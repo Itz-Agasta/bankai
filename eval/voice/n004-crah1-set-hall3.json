@@ -1,0 +1,16 @@
+{
+  "id": "n004-crah1-set-hall3",
+  "project": "alpha",
+  "audio": "n004-crah1-set-hall3.wav",
+  "voice": "austin",
+  "expected": {
+    "status": "confirmed",
+    "claims": [
+      {
+        "type": "status",
+        "tag": "CRAH-1",
+        "value": "set at HALL-3"
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "n016-crac7-1-week-action",
+  "project": "alpha",
+  "audio": "n016-crac7-1-week-action.wav",
+  "voice": "austin",
+  "expected": {
+    "status": "flagged",
+    "claims": [
+      {
+        "type": "date_change",
+        "tag": "CRAC-7",
+        "activity": "B30",
+        "value": "7"
+      },
+      {
+        "type": "action_item",
+        "value": "MECH-01"
+      }
+    ]
+  }
+}

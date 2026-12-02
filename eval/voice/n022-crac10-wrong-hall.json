@@ -1,0 +1,16 @@
+{
+  "id": "n022-crac10-wrong-hall",
+  "project": "alpha",
+  "audio": "n022-crac10-wrong-hall.wav",
+  "voice": "austin",
+  "expected": {
+    "status": "flagged",
+    "claims": [
+      {
+        "type": "status",
+        "tag": "CRAC-10",
+        "value": "set at HALL-3"
+      }
+    ]
+  }
+}

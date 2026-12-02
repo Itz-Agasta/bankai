@@ -1,0 +1,16 @@
+{
+  "id": "n011-gen2-controls-missing",
+  "project": "alpha",
+  "audio": "n011-gen2-controls-missing.wav",
+  "voice": "daniel",
+  "expected": {
+    "status": "confirmed",
+    "claims": [
+      {
+        "type": "issue",
+        "tag": "GEN-2",
+        "value": "controls cabinet missing"
+      }
+    ]
+  }
+}

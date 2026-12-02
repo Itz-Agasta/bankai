@@ -1,0 +1,17 @@
+{
+  "id": "n014-load-bank-3-days",
+  "project": "alpha",
+  "audio": "n014-load-bank-3-days.wav",
+  "voice": "diana",
+  "expected": {
+    "status": "flagged",
+    "claims": [
+      {
+        "type": "date_change",
+        "tag": "GEN-1",
+        "activity": "A30",
+        "value": "3"
+      }
+    ]
+  }
+}

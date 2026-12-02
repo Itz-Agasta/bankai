@@ -1,0 +1,16 @@
+{
+  "id": "n019-gen4-wrong-yard",
+  "project": "alpha",
+  "audio": "n019-gen4-wrong-yard.wav",
+  "voice": "autumn",
+  "expected": {
+    "status": "flagged",
+    "claims": [
+      {
+        "type": "status",
+        "tag": "GEN-4",
+        "value": "set at GEN-YARD-2"
+      }
+    ]
+  }
+}
