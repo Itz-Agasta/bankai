@@ -1,0 +1,107 @@
+import { describe, expect, test } from "bun:test";
+import { CheckName } from "@bankai/schemas";
+import {
+  checkView,
+  citeLabel,
+  formatConf,
+  headline,
+  readinessView,
+  spokenVerdict,
+  statusView,
+} from "../src/lib/present";
+import { check, verdict } from "./fixtures";
+
+describe("checkView", () => {
+  test("unknown never looks like a pass", () => {
+    for (const name of CheckName.options) {
+      const v = checkView(check({ name, result: "unknown" }));
+      expect(v.tone).toBe("unknown");
+      expect(v.note).toBe("not judged");
+    }
+  });
+  test("fail is flagged, pass is pass", () => {
+    expect(checkView(check({ name: "location", result: "fail" })).tone).toBe("flag");
+    expect(checkView(check({ name: "schedule_impact" })).label).toBe("Schedule impact");
+  });
+});
+
+describe("statusView and readiness", () => {
+  test("words", () => {
+    expect(statusView(verdict({ status: "needs_human" }))).toEqual({
+      tone: "human",
+      word: "Needs a person",
+    });
+    expect(readinessView({ status: "blocked", blockers: ["location", "spec"] })).toEqual({
+      tone: "block",
+      text: "Blocked on location, spec",
+    });
+    expect(readinessView({ status: "unknown", blockers: [] }).tone).toBe("unknown");
+  });
+});
+
+describe("headline", () => {
+  test("confirmed", () => {
+    expect(headline(verdict())).toBe("GEN-3 checks out");
+  });
+  test("flagged uses first failing check", () => {
+    const v = verdict({
+      status: "flagged",
+      checks: [check({ name: "identity" }), check({ name: "location", result: "fail" })],
+    });
+    expect(headline(v)).toBe("GEN-3: location doesn't match");
+  });
+  test("null tag with candidates", () => {
+    expect(
+      headline(
+        verdict({ status: "needs_human", subject_tag: null, candidates: ["GEN-1", "GEN-3"] }),
+      ),
+    ).toBe("Can't tell which unit this is");
+    expect(headline(verdict({ status: "needs_human", subject_tag: null }))).toBe(
+      "Can't identify this unit",
+    );
+  });
+});
+
+describe("citeLabel", () => {
+  test("labels", () => {
+    expect(citeLabel({ kind: "drawing", ref: "E-201@revC" })).toBe("E-201 rev C");
+    expect(citeLabel({ kind: "po_line", ref: "PO-1001#L3" })).toBe("PO-1001#L3");
+    expect(citeLabel({ kind: "equipment_schedule_row", ref: "equipment_schedule.csv#GEN-3" })).toBe(
+      "Schedule GEN-3",
+    );
+    expect(citeLabel({ kind: "photo_region", ref: "ab12.jpg#bbox(1,2,3,4)" })).toBe("Photo region");
+    expect(citeLabel({ kind: "audio_span", ref: "n.webm@3.0-7.5" })).toBe("0:03");
+    expect(citeLabel({ kind: "action_item", ref: "actions.json#new-1" })).toBe("New action");
+    expect(citeLabel({ kind: "submittal", ref: "SUB-03" })).toBe("SUB-03");
+  });
+});
+
+describe("spokenVerdict", () => {
+  test("flagged", () => {
+    const v = verdict({
+      status: "flagged",
+      checks: [
+        check({
+          name: "location",
+          result: "fail",
+          reason: "matches E-201 rev B, superseded by rev C",
+        }),
+      ],
+    });
+    expect(spokenVerdict(v)).toBe("Flagged. Location: matches E-201 rev B, superseded by rev C.");
+  });
+  test("needs_human with retake", () => {
+    const v = verdict({
+      status: "needs_human",
+      retake_request: { region: "nameplate", why: "glare on serial" },
+    });
+    expect(spokenVerdict(v)).toBe("Needs a person. Retake the nameplate: glare on serial.");
+  });
+  test("confirmed", () => {
+    expect(spokenVerdict(verdict())).toBe("Confirmed. GEN-3.");
+  });
+});
+
+test("formatConf", () => {
+  expect(formatConf(0.914)).toBe("conf 0.91");
+});
