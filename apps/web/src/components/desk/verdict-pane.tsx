@@ -27,10 +27,9 @@ export function VerdictPane({
   if (q.isError) return <p className="text-sm text-muted">{q.error.message}</p>;
   const v = q.data.verdict;
   const photo = firstPhoto(v);
-  const first = sortedChecks(v)[0];
+  const first = sortedChecks(v).find((c) => c.result !== "pass");
   // Narrow: the first failing or unjudged check starts expanded inline. Wide: nothing opens until asked.
-  const inlineActive =
-    inline === undefined ? (first && first.result !== "pass" ? first.name : null) : inline;
+  const inlineActive = inline === undefined ? (first ? first.name : null) : inline;
   const active = wide ? inspect : inlineActive;
   return (
     <div className="flex flex-col gap-3">

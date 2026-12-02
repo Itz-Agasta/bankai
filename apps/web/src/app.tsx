@@ -1,5 +1,6 @@
 import { Route, Switch, useLocation } from "wouter";
 import { StatusBanner } from "./components/status-banner";
+import { useTrackNavigation } from "./lib/nav";
 import { TabBar } from "./components/tab-bar";
 import { CaptureScreen } from "./screens/capture";
 import { DeskScreen } from "./screens/desk";
@@ -14,6 +15,7 @@ function NotFound() {
 
 export function App() {
   const [path] = useLocation();
+  useTrackNavigation();
   return (
     <>
       <StatusBanner />

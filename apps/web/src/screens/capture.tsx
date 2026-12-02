@@ -1,9 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
-import { Camera, ImagePlus, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Box, Plus, ScanText, Tag, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useSearch } from "wouter";
+import { AddPhotoSheet } from "@/components/capture/add-photo-sheet";
+import { PhotoSlot } from "@/components/capture/photo-slot";
 import { LocationPicker } from "@/components/location-picker";
-import { Page } from "@/components/page";
+import { Page, SectionLabel } from "@/components/page";
 import { primary } from "@/components/ui-button";
 import { useElapsed } from "@/hooks/use-elapsed";
 import { useSiteLocation } from "@/hooks/use-location";
@@ -12,6 +14,15 @@ import { preparePhoto } from "@/lib/image";
 import { seedVerdict } from "@/lib/verdicts";
 
 const MAX = 6;
+const ic = "size-5";
+// The order the engine reads best: the plate carries the identity, the rest backs it up.
+const SLOTS = [
+  { label: "Nameplate", icon: <ScanText className={ic} strokeWidth={1.8} aria-hidden="true" /> },
+  { label: "Whole unit", icon: <Box className={ic} strokeWidth={1.8} aria-hidden="true" /> },
+  { label: "Painted tag", icon: <Tag className={ic} strokeWidth={1.8} aria-hidden="true" /> },
+];
+
+type Target = number | "extra";
 
 export function CaptureScreen() {
   const params = new URLSearchParams(useSearch());
@@ -19,20 +30,43 @@ export function CaptureScreen() {
   const reason = params.get("reason");
   const [, navigate] = useLocation();
   const [location, setLocation] = useSiteLocation();
-  const [photos, setPhotos] = useState<File[]>([]);
-  const input = useRef<HTMLInputElement>(null);
-  const urls = useMemo(() => photos.map((p) => URL.createObjectURL(p)), [photos]);
+  const [slots, setSlots] = useState<(File | null)[]>([null, null, null]);
+  const [extras, setExtras] = useState<File[]>([]);
+  const [target, setTarget] = useState<Target | null>(null);
+
+  const photos = useMemo(
+    () => [...slots.filter((f): f is File => !!f), ...extras],
+    [slots, extras],
+  );
+  const urls = useMemo(() => new Map(photos.map((p) => [p, URL.createObjectURL(p)])), [photos]);
   useEffect(() => () => urls.forEach((u) => URL.revokeObjectURL(u)), [urls]);
 
+  // The tapped slot gets the first photo; anything else picked at once goes to unlabelled extras,
+  // so a label never claims more than the user chose.
+  const add = (files: File[]) => {
+    const room = MAX - photos.length + (typeof target === "number" && slots[target] ? 1 : 0);
+    const picked = files.slice(0, room);
+    if (typeof target === "number" && picked[0]) {
+      const first = picked.shift()!;
+      setSlots((cur) => cur.map((f, i) => (i === target ? first : f)));
+    }
+    if (picked.length) setExtras((cur) => [...cur, ...picked]);
+  };
+
   const verify = useMutation({
-    mutationFn: async () =>
-      api.verify(await Promise.all(photos.map(preparePhoto)), location ?? undefined),
+    mutationFn: async () => {
+      // One at a time: six full-size phone photos decoded together can run a phone out of memory.
+      const prepared: Blob[] = [];
+      for (const p of photos) prepared.push(await preparePhoto(p));
+      return api.verify(prepared, location ?? undefined);
+    },
     onSuccess: (r) => {
       navigator.vibrate?.(10);
       navigate(`/v/${seedVerdict(r)}`);
     },
   });
   const elapsed = useElapsed(verify.isPending);
+  const n = photos.length;
 
   return (
     <Page
@@ -41,13 +75,13 @@ export function CaptureScreen() {
         <button
           type="button"
           className={primary}
-          disabled={!photos.length || verify.isPending}
+          disabled={!n || verify.isPending}
           onClick={() => verify.mutate()}
         >
           {verify.isPending
             ? `Checking… ${elapsed}s`
-            : photos.length
-              ? `Check ${photos.length} photo${photos.length > 1 ? "s" : ""}`
+            : n
+              ? `Check ${n} photo${n > 1 ? "s" : ""}`
               : "Add a photo to check"}
         </button>
       }
@@ -55,71 +89,73 @@ export function CaptureScreen() {
       {reason ? (
         <p className="rounded-panel bg-surface px-4 py-3 text-sm text-muted">{reason}</p>
       ) : null}
-      <p className="-mt-2 px-1 text-[15px] leading-normal text-muted">
-        Nameplate first, then the whole unit and its painted tag.
-      </p>
       <div className="flex min-h-16 items-center justify-between rounded-panel bg-surface pl-4 pr-1.5">
         <span className="text-base">Location</span>
         <LocationPicker value={location} onChange={setLocation} />
       </div>
-      {photos.length === 0 ? (
-        <button
-          type="button"
-          onClick={() => input.current?.click()}
-          className="press flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 rounded-card bg-surface"
-        >
-          <span className="flex size-14 items-center justify-center rounded-full bg-well text-ink">
-            <Camera className="size-6" strokeWidth={1.7} aria-hidden="true" />
-          </span>
-          <span className="text-base font-medium">Take or choose photos</span>
-          <span className="text-[13px] text-muted">Up to {MAX}. The nameplate matters most.</span>
-        </button>
-      ) : null}
-      <div className={photos.length ? "grid grid-cols-3 gap-2" : "hidden"}>
-        {urls.map((u, i) => (
+
+      <SectionLabel>Photos</SectionLabel>
+      <div className="grid grid-cols-3 gap-2">
+        {SLOTS.map((s, i) => (
+          <PhotoSlot
+            key={s.label}
+            label={s.label}
+            icon={s.icon}
+            url={slots[i] ? (urls.get(slots[i]!) ?? null) : null}
+            onAdd={() => setTarget(i)}
+            onRemove={() => setSlots((cur) => cur.map((f, j) => (j === i ? null : f)))}
+          />
+        ))}
+        {extras.map((f, i) => (
           <div
-            key={u}
-            className="resolve-in relative aspect-square overflow-hidden rounded-row bg-surface"
+            key={urls.get(f)}
+            className="resolve-in relative aspect-[3/4] overflow-hidden rounded-row bg-surface"
           >
-            <img src={u} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
+            <img
+              src={urls.get(f)}
+              alt={`Extra photo ${i + 1}`}
+              className="h-full w-full object-cover"
+            />
             <button
               type="button"
-              aria-label={`Remove photo ${i + 1}`}
-              onClick={() => setPhotos((p) => p.filter((_, j) => j !== i))}
+              aria-label={`Remove extra photo ${i + 1}`}
+              onClick={() => setExtras((cur) => cur.filter((_, j) => j !== i))}
               className="glass press absolute right-1.5 top-1.5 flex size-8 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur"
             >
               <X className="size-4" strokeWidth={2} />
             </button>
           </div>
         ))}
-        {photos.length < MAX ? (
+        {(slots.every(Boolean) || extras.length > 0) && n < MAX ? (
           <button
             type="button"
-            onClick={() => input.current?.click()}
-            className="press flex aspect-square flex-col items-center justify-center gap-1.5 rounded-row bg-surface text-muted"
+            onClick={() => setTarget("extra")}
+            aria-label="Add another photo"
+            className="press flex aspect-[3/4] flex-col items-center justify-center gap-2 rounded-row bg-surface text-muted"
           >
-            <ImagePlus className="size-6" strokeWidth={1.6} aria-hidden="true" />
-            <span className="text-xs">Add photo</span>
+            <span className="flex size-10 items-center justify-center rounded-full bg-well text-ink">
+              <Plus className={ic} strokeWidth={1.8} aria-hidden="true" />
+            </span>
+            <span className="text-[13px]">More</span>
           </button>
         ) : null}
       </div>
-      <input
-        ref={input}
-        type="file"
-        accept="image/*"
-        multiple
-        hidden
-        onChange={(e) => {
-          const files = [...(e.target.files ?? [])];
-          setPhotos((p) => [...p, ...files].slice(0, MAX));
-          e.target.value = "";
-        }}
-      />
+      <p className="px-1 text-[13px] leading-normal text-muted">
+        The nameplate matters most. Straight on, no glare. Up to {MAX} photos.
+      </p>
+
       {verify.isError ? (
         <p role="alert" className="px-1 text-sm text-block">
           {verify.error.message}
         </p>
       ) : null}
+      <AddPhotoSheet
+        open={target !== null}
+        label={typeof target === "number" ? SLOTS[target]!.label : null}
+        multiple={MAX - n > 1}
+        onClose={() => setTarget(null)}
+        onFiles={add}
+      />
     </Page>
   );
 }

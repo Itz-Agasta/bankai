@@ -1,6 +1,7 @@
 import { ChevronLeft } from "lucide-react";
 import type { ReactNode } from "react";
 import { useLocation } from "wouter";
+import { hasInAppHistory } from "@/lib/nav";
 
 export function Page({
   title,
@@ -23,7 +24,7 @@ export function Page({
           <button
             type="button"
             aria-label="Back"
-            onClick={() => (history.length > 1 ? history.back() : navigate(back))}
+            onClick={() => (hasInAppHistory() ? history.back() : navigate(back))}
             className="press flex size-10 items-center justify-center rounded-full bg-surface text-ink"
           >
             <ChevronLeft className="size-[18px]" strokeWidth={2} />
