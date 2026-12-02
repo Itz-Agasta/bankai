@@ -9,9 +9,10 @@ import { IconTile } from "@/components/icon-tile";
 import { PhotoBox } from "@/components/photo-box";
 import { UpdateCard } from "@/components/update-card";
 import { VerdictHero } from "@/components/verdict-hero";
+import { useMedia } from "@/hooks/use-media";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 import { type OpenItem, api } from "@/lib/api";
-import { citeLabel, reasonText, type Tone } from "@/lib/present";
+import { checkView, citeLabel, reasonText, type Tone } from "@/lib/present";
 import { firstPhoto } from "@/lib/region";
 import { cn } from "@/lib/utils";
 import { useVerdict } from "@/lib/verdicts";
@@ -22,34 +23,55 @@ type Item =
 
 function VerdictPane({ id }: { id: string }) {
   const q = useVerdict(id);
+  const wide = useMedia("(min-width: 1280px)");
   const [open, setOpen] = useState<string | null | undefined>(undefined);
   if (q.isPending) return <div className="h-64 animate-pulse rounded-card bg-surface" />;
   if (q.isError) return <p className="text-sm text-muted">{q.error.message}</p>;
   const v = q.data.verdict;
   const photo = firstPhoto(v);
-  // Open the first failing or unjudged check until the user picks one.
-  const first = sortedChecks(v)[0];
-  const active = open === undefined ? (first && first.result !== "pass" ? first.name : null) : open;
+  const checks = sortedChecks(v);
+  // Start on the first failing or unjudged check; on wide screens always show one.
+  const first = checks[0];
+  const fallback = first && (wide || first.result !== "pass") ? first.name : null;
+  const active = open === undefined ? fallback : open;
+  const selected = checks.find((c) => c.name === active);
   return (
-    <div className="flex flex-col gap-3">
-      <h1 className="mb-1 text-[34px] font-semibold leading-[1.1] tracking-[-0.025em]">
-        {v.subject_tag ?? "Unknown unit"}
-      </h1>
-      <VerdictHero
-        verdict={v}
-        aside={photo ? <PhotoBox photo={photo} className="h-full min-h-32" /> : undefined}
-      />
-      <h2 className="mx-1 mt-4 text-[15px] font-medium text-ink-2">Checks</h2>
-      <CheckRows
-        verdict={v}
-        active={active ?? undefined}
-        onOpen={(c) => setOpen(active === c.name ? null : c.name)}
-        expanded={(c) => <CheckEvidence check={c} />}
-      />
-      {q.data.proposals.map((u) => (
-        <UpdateCard key={u.id} update={u} />
-      ))}
-      <p className="mt-2 px-1 text-xs text-faint">Same result Amber gets over MCP.</p>
+    <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,440px)] xl:gap-8">
+      <div className="flex min-w-0 flex-col gap-3">
+        <h1 className="mb-1 text-[34px] font-semibold leading-[1.1] tracking-[-0.025em]">
+          {v.subject_tag ?? "Unknown unit"}
+        </h1>
+        <VerdictHero
+          verdict={v}
+          aside={photo ? <PhotoBox photo={photo} className="h-full min-h-32" /> : undefined}
+        />
+        <h2 className="mx-1 mt-4 text-[15px] font-medium text-ink-2">Checks</h2>
+        <CheckRows
+          verdict={v}
+          active={active ?? undefined}
+          onOpen={(c) => setOpen(wide ? c.name : active === c.name ? null : c.name)}
+          expanded={wide ? undefined : (c) => <CheckEvidence check={c} />}
+        />
+        {q.data.proposals.map((u) => (
+          <UpdateCard key={u.id} update={u} />
+        ))}
+        <p className="mt-2 px-1 text-xs text-faint">Same result Amber gets over MCP.</p>
+      </div>
+      {wide && selected ? (
+        <aside
+          aria-label="Evidence"
+          className="sticky top-10 flex flex-col gap-4 self-start pt-[58px]"
+        >
+          <div className="flex items-center gap-3 px-1">
+            <IconTile tone={checkView(selected).tone} size="sm" />
+            <div>
+              <div className="text-base font-semibold">{checkView(selected).label}</div>
+              <div className="text-[13px] text-muted">{reasonText(selected.reason)}</div>
+            </div>
+          </div>
+          <CheckEvidence check={selected} />
+        </aside>
+      ) : null}
     </div>
   );
 }
@@ -245,7 +267,7 @@ export function DeskScreen() {
           detail ? "block" : "hidden",
         )}
       >
-        <div className="mx-auto max-w-[760px] px-4 pb-16 pt-4 md:px-8 md:pt-10">
+        <div className="mx-auto max-w-[760px] px-4 pb-16 pt-4 md:px-8 md:pt-10 xl:max-w-[1280px] xl:px-10">
           <button
             type="button"
             onClick={() => {

@@ -50,6 +50,7 @@ export function CheckRows({
                 type="button"
                 onClick={() => onOpen(c)}
                 aria-expanded={expanded ? active === c.name : undefined}
+                aria-current={!expanded && active === c.name ? "true" : undefined}
                 className={cn(row, "press active:bg-well", active === c.name && "bg-well")}
               >
                 <IconTile tone={v.tone} />
