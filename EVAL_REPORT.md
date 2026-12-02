@@ -15,7 +15,7 @@ Headline numbers: held-out (test) split only, all tiers pooled; the `real` rows 
 | Cost, whole run | $0.9840 |
 | Mean latency per case | 71.7 s |
 
-Cold run on 2026-12-02: empty answer cache, every photo and note read live, so cost and latency are what a fresh run costs. The cached run on 2026-11-29 had 97.1% verdict accuracy and 76.5% coverage. This run handed two more cases to a person (`s008`, `s048`; `s025` already went to one), and none came back wrong. Latency per case: median 64 s, p90 123 s. That's well above the 11.9 s measured for live cases on 2026-11-29, and we haven't found out why yet. Earlier label fixes, each changed to what its photo shows: `nersc-esb-whole`, `mge-pdu-e-plate`, `mge-pdu-e-plate-hard` (commit `be33156`) and `nersc-pdu2-plate-angle`; `s007-pdu-e-hall-1` key back to `confirmed` (Project Alpha approves MGE PM126-42-075 for PDU-E, SUB-15).
+Cold run on 2026-12-02: empty answer cache, every photo and note read live, so cost and latency are what a fresh run costs. The cached run on 2026-11-29 had 97.1% verdict accuracy and 76.5% coverage. This run handed two more cases to a person (`s008`, `s048`; `s025` already went to one). They count against verdict accuracy, but no answered case was wrong. Latency per case: median 64 s, p90 123 s. That's well above the 11.9 s measured for live cases on 2026-11-29, and we haven't found out why yet. Earlier label fixes, each changed to what its photo shows: `nersc-esb-whole`, `mge-pdu-e-plate`, `mge-pdu-e-plate-hard` (commit `be33156`) and `nersc-pdu2-plate-angle`; `s007-pdu-e-hall-1` key back to `confirmed` (Project Alpha approves MGE PM126-42-075 for PDU-E, SUB-15).
 
 ## Abstention threshold
 
