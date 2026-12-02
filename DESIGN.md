@@ -89,9 +89,10 @@ Inputs are 16px minimum so iOS never zooms.
 - **Evidence panel**: kind label and mono ref above a `surface` group of key/value rows. Photo citations show the image with the cited box drawn on it. A superseded or missing record says so.
 - **Proposed update card** (`surface`, 22px): field, old value struck through, arrow, new value, where it came from ("said at 0:02"), confidence, an iOS segmented control for the role (`SUPT-01`, `PM-01`), then Reject (outline pill) and Approve (solid pill). After a decision the card shows "Approved by SUPT-01" in place.
 - **Tab bar**: floating pill, `.dark`, translucent with blur, 62px tall, inset 20px: Walk, Check, Notes, Open (badge with the count of open items and updates). Active tab gets a `well` capsule and a heavier icon. Hidden on desk.
+- **Location picker**: bottom sheet with a 48px search field and a grouped list of locations, a check on the current one.
 - **Status banner**: thin `.dark` bar at the top, only when offline or replay.
 - **Walk mode**: full-bleed camera, corner guides, glass location chip, hold button (88px ring fills while held), recording dot, timer and waveform, tab bar below.
-- **Desk** (laptop): same components laid out in three columns: open items list, the verdict (title, hero, photo, checks), and the selected check's evidence. No status indicator in the header.
+- **Desk** (laptop): a centered container up to 1400px with three columns: the open list (280px, sticky), the verdict (up to 720px: title, hero with the photo as a thumbnail inside it, checks), and the selected check's evidence (400px, sticky, scrolls on its own). On wide screens the hero's actions become compact pills in a row. No status indicator in the header.
 
 Icons: Lucide, stroke 1.7 to 2.2, 16 to 22px. No emoji.
 
@@ -115,4 +116,4 @@ Icons: Lucide, stroke 1.7 to 2.2, 16 to 22px. No emoji.
 
 ## Stack
 
-React and Vite in `apps/web`, Tailwind CSS v4 with these tokens as CSS variables (`@theme inline`), shadcn/ui (sheet, toggle group) restyled to these tokens. Types come from `@bankai/schemas`. Add a third-party component only when it does a job our own parts can't, and restyle it to this file.
+React and Vite in `apps/web`, Tailwind CSS v4 with these tokens as CSS variables (`@theme inline`), shadcn/ui only for the sheet, restyled to these tokens; small controls like the segmented control are our own. Types come from `@bankai/schemas`. Add a third-party component only when it does a job our own parts can't, and restyle it to this file.
