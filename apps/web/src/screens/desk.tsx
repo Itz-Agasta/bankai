@@ -1,6 +1,6 @@
 import type { ProposedUpdate } from "@bankai/schemas";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, Search } from "lucide-react";
+import { ChevronLeft, Search, X } from "lucide-react";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import { useLocation, useParams } from "wouter";
 import { CheckRows, sortedChecks } from "@/components/check-rows";
@@ -21,57 +21,82 @@ type Item =
   | { kind: "verdict"; key: string; item: OpenItem }
   | { kind: "update"; key: string; item: ProposedUpdate };
 
-function VerdictPane({ id }: { id: string }) {
+function VerdictPane({
+  id,
+  wide,
+  inspect,
+  onInspect,
+}: {
+  id: string;
+  wide: boolean;
+  inspect: string | null;
+  onInspect: (name: string | null) => void;
+}) {
   const q = useVerdict(id);
-  const wide = useMedia("(min-width: 1280px)");
-  const [open, setOpen] = useState<string | null | undefined>(undefined);
+  const [inline, setInline] = useState<string | null | undefined>(undefined);
   if (q.isPending) return <div className="h-64 animate-pulse rounded-card bg-surface" />;
   if (q.isError) return <p className="text-sm text-muted">{q.error.message}</p>;
   const v = q.data.verdict;
   const photo = firstPhoto(v);
-  const checks = sortedChecks(v);
-  // Start on the first failing or unjudged check; on wide screens always show one.
-  const first = checks[0];
-  const fallback = first && (wide || first.result !== "pass") ? first.name : null;
-  const active = open === undefined ? fallback : open;
-  const selected = checks.find((c) => c.name === active);
+  const first = sortedChecks(v)[0];
+  // Narrow: the first failing or unjudged check starts expanded inline. Wide: nothing opens until asked.
+  const inlineActive =
+    inline === undefined ? (first && first.result !== "pass" ? first.name : null) : inline;
+  const active = wide ? inspect : inlineActive;
   return (
-    <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,440px)] xl:gap-8">
-      <div className="flex min-w-0 flex-col gap-3">
-        <h1 className="mb-1 text-[34px] font-semibold leading-[1.1] tracking-[-0.025em]">
-          {v.subject_tag ?? "Unknown unit"}
-        </h1>
-        <VerdictHero
-          verdict={v}
-          aside={photo ? <PhotoBox photo={photo} className="h-full min-h-32" /> : undefined}
-        />
-        <h2 className="mx-1 mt-4 text-[15px] font-medium text-ink-2">Checks</h2>
-        <CheckRows
-          verdict={v}
-          active={active ?? undefined}
-          onOpen={(c) => setOpen(wide ? c.name : active === c.name ? null : c.name)}
-          expanded={wide ? undefined : (c) => <CheckEvidence check={c} />}
-        />
-        {q.data.proposals.map((u) => (
-          <UpdateCard key={u.id} update={u} />
-        ))}
-        <p className="mt-2 px-1 text-xs text-faint">Same result Amber gets over MCP.</p>
-      </div>
-      {wide && selected ? (
-        <aside
-          aria-label="Evidence"
-          className="sticky top-10 flex flex-col gap-4 self-start pt-[58px]"
-        >
-          <div className="flex items-center gap-3 px-1">
-            <IconTile tone={checkView(selected).tone} size="sm" />
-            <div>
-              <div className="text-base font-semibold">{checkView(selected).label}</div>
-              <div className="text-[13px] text-muted">{reasonText(selected.reason)}</div>
-            </div>
+    <div className="flex flex-col gap-3">
+      <h1 className="mb-1 text-[34px] font-semibold leading-[1.1] tracking-[-0.025em]">
+        {v.subject_tag ?? "Unknown unit"}
+      </h1>
+      <VerdictHero
+        verdict={v}
+        aside={photo ? <PhotoBox photo={photo} className="h-full min-h-32" /> : undefined}
+      />
+      <h2 className="mx-1 mt-4 text-[15px] font-medium text-ink-2">Checks</h2>
+      <CheckRows
+        verdict={v}
+        active={active ?? undefined}
+        onOpen={(c) =>
+          wide
+            ? onInspect(inspect === c.name ? null : c.name)
+            : setInline(inlineActive === c.name ? null : c.name)
+        }
+        expanded={wide ? undefined : (c) => <CheckEvidence check={c} />}
+      />
+      {q.data.proposals.map((u) => (
+        <UpdateCard key={u.id} update={u} />
+      ))}
+      <p className="mt-2 px-1 text-xs text-faint">Same result Amber gets over MCP.</p>
+    </div>
+  );
+}
+
+function Inspector({ id, name, onClose }: { id: string; name: string; onClose: () => void }) {
+  const c = useVerdict(id).data?.verdict.checks.find((k) => k.name === name);
+  if (!c) return null;
+  const v = checkView(c);
+  return (
+    <div className="flex h-full w-[440px] flex-col">
+      <div className="flex shrink-0 items-center gap-3 border-b border-line px-5 py-4">
+        <IconTile tone={v.tone} size="sm" />
+        <div className="min-w-0 flex-1">
+          <div className="text-base font-semibold">{v.label}</div>
+          <div className="truncate text-[13px] text-muted">
+            {v.tone === "unknown" ? "Not judged" : reasonText(c.reason)}
           </div>
-          <CheckEvidence check={selected} />
-        </aside>
-      ) : null}
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close evidence"
+          className="press flex size-9 items-center justify-center rounded-full bg-well text-muted hover:text-ink"
+        >
+          <X className="size-4" strokeWidth={2} />
+        </button>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5">
+        <CheckEvidence check={c} />
+      </div>
     </div>
   );
 }
@@ -128,6 +153,8 @@ export function DeskScreen() {
   const [, navigate] = useLocation();
   const [filter, setFilter] = useState("");
   const [update, setUpdate] = useState<ProposedUpdate | null>(null);
+  const [inspect, setInspect] = useState<string | null>(null);
+  const wide = useMedia("(min-width: 1280px)");
   const jump = useRef<HTMLInputElement>(null);
   const status = useQuery({ queryKey: ["status"], queryFn: api.status, refetchInterval: 5000 });
   const health = useQuery({ queryKey: ["health"], queryFn: api.health, staleTime: 60_000 });
@@ -156,7 +183,9 @@ export function DeskScreen() {
 
   const current = update?.id ?? id;
   const detail = !!current;
+  const showInspector = wide && !!inspect && !!id && !update;
   const select = (it: Item) => {
+    setInspect(null);
     if (it.kind === "verdict") {
       setUpdate(null);
       navigate(`/desk/${it.key}`);
@@ -169,11 +198,12 @@ export function DeskScreen() {
       j: () => items[at + 1] && select(items[at + 1]!),
       k: () => items[at - 1] && select(items[at - 1]!),
       Escape: () => {
+        if (inspect) return setInspect(null);
         setFilter("");
         jump.current?.blur();
       },
     }),
-    [items, at],
+    [items, at, inspect],
   );
   useShortcuts(keys);
 
@@ -196,7 +226,12 @@ export function DeskScreen() {
   );
 
   return (
-    <div className="grid h-dvh grid-cols-1 overflow-hidden md:grid-cols-[300px_minmax(0,1fr)]">
+    <div
+      className={cn(
+        "grid h-dvh grid-cols-1 overflow-hidden md:grid-cols-[300px_minmax(0,1fr)]",
+        wide && "xl:grid-cols-[300px_minmax(0,1fr)_auto]",
+      )}
+    >
       <aside
         aria-label="Queue"
         className={cn(
@@ -267,7 +302,7 @@ export function DeskScreen() {
           detail ? "block" : "hidden",
         )}
       >
-        <div className="mx-auto max-w-[760px] px-4 pb-16 pt-4 md:px-8 md:pt-10 xl:max-w-[1280px] xl:px-10">
+        <div className="mx-auto max-w-[760px] px-4 pb-16 pt-4 md:px-8 md:pt-10 xl:max-w-none xl:px-10">
           <button
             type="button"
             onClick={() => {
@@ -282,12 +317,26 @@ export function DeskScreen() {
           {update ? (
             <UpdateCard key={update.id} update={update} />
           ) : id ? (
-            <VerdictPane key={id} id={id} />
+            <VerdictPane key={id} id={id} wide={wide} inspect={inspect} onInspect={setInspect} />
           ) : (
             <p className="mt-10 text-sm text-muted">Pick an item from the queue.</p>
           )}
         </div>
       </main>
+      {wide ? (
+        <aside
+          aria-label="Evidence"
+          aria-hidden={!showInspector}
+          className={cn(
+            "h-dvh overflow-hidden border-l border-line bg-canvas transition-[width] duration-200 ease-out",
+            showInspector ? "w-[440px]" : "w-0 border-l-0",
+          )}
+        >
+          {showInspector && id ? (
+            <Inspector id={id} name={inspect!} onClose={() => setInspect(null)} />
+          ) : null}
+        </aside>
+      ) : null}
     </div>
   );
 }
