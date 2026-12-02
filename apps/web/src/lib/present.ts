@@ -90,3 +90,8 @@ export function spokenVerdict(v: Verdict): string {
 }
 
 export const formatConf = (n: number) => `conf ${n.toFixed(2)}`;
+
+export function reasonText(reason: string): string {
+  const s = /^[a-z_]+$/.test(reason) ? reason.replaceAll("_", " ") : reason;
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}

@@ -6,6 +6,7 @@ import {
   formatConf,
   headline,
   readinessView,
+  reasonText,
   spokenVerdict,
   statusView,
 } from "../src/lib/present";
@@ -104,4 +105,9 @@ describe("spokenVerdict", () => {
 
 test("formatConf", () => {
   expect(formatConf(0.914)).toBe("conf 0.91");
+});
+
+test("reasonText humanizes codes and capitalizes", () => {
+  expect(reasonText("components_not_observed")).toBe("Components not observed");
+  expect(reasonText("belongs at HALL-3 (M-301 rev B)")).toBe("Belongs at HALL-3 (M-301 rev B)");
 });

@@ -1,5 +1,6 @@
 import { Route, Switch } from "wouter";
 import { ConnectionBadge } from "./components/connection-badge";
+import { VerdictScreen } from "./screens/verdict";
 
 function Placeholder({ name }: { name: string }) {
   return (
@@ -18,7 +19,7 @@ export function App() {
     <Switch>
       <Route path="/">{() => <Placeholder name="Walk" />}</Route>
       <Route path="/capture">{() => <Placeholder name="Capture" />}</Route>
-      <Route path="/v/:id">{() => <Placeholder name="Verdict" />}</Route>
+      <Route path="/v/:id" component={VerdictScreen} />
       <Route path="/notes">{() => <Placeholder name="Notes" />}</Route>
       <Route path="/desk/:id?">{() => <Placeholder name="Desk" />}</Route>
       <Route>{() => <Placeholder name="Not found" />}</Route>
