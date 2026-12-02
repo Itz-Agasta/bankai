@@ -38,8 +38,10 @@ function VerdictPane({
       <h1 className="mb-1 text-[34px] font-semibold leading-[1.1] tracking-[-0.025em]">
         {v.subject_tag ?? "Unknown unit"}
       </h1>
-      <VerdictHero verdict={v} />
-      {photo ? <PhotoBox photo={photo} className="h-56" /> : null}
+      <VerdictHero
+        verdict={v}
+        aside={photo ? <PhotoBox photo={photo} className="h-full min-h-32" /> : undefined}
+      />
       <h2 className="mx-1 mt-4 text-[15px] font-medium text-ink-2">Checks</h2>
       <CheckRows verdict={v} onOpen={(c) => onCheck(c.name)} active={check ?? undefined} />
       {q.data.proposals.map((u) => (
@@ -65,6 +67,7 @@ export function DeskScreen() {
   const [update, setUpdate] = useState<ProposedUpdate | null>(null);
   const jump = useRef<HTMLInputElement>(null);
   const status = useQuery({ queryKey: ["status"], queryFn: api.status, refetchInterval: 5000 });
+  const health = useQuery({ queryKey: ["health"], queryFn: api.health, staleTime: 60_000 });
 
   const items = useMemo<Item[]>(() => {
     const f = filter.trim().toLowerCase();
@@ -104,9 +107,12 @@ export function DeskScreen() {
   useShortcuts(keys);
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="mx-auto flex min-h-dvh max-w-[1400px] flex-col">
       <header className="flex h-14 items-center gap-4 px-6">
         <span className="text-[15px] font-semibold tracking-[-0.01em]">Bankai</span>
+        {health.data ? (
+          <span className="font-mono text-[13px] text-faint">{health.data.project}</span>
+        ) : null}
         <label className="ml-auto flex h-9 w-72 items-center gap-2 rounded-full bg-surface px-3.5 focus-within:ring-2 focus-within:ring-ink-2">
           <span className="sr-only">Jump to tag or citation</span>
           <input
@@ -123,7 +129,10 @@ export function DeskScreen() {
         </label>
       </header>
       <div className="flex min-h-0 flex-1 flex-wrap gap-6 px-6 pb-8">
-        <nav aria-label="Open items" className="flex-[1_1_260px] lg:max-w-[300px]">
+        <nav
+          aria-label="Open items"
+          className="flex-[1_1_260px] lg:sticky lg:top-4 lg:max-w-[280px] lg:self-start"
+        >
           <h2 className="mx-1 mb-2 mt-2 text-[15px] font-medium text-ink-2">Open</h2>
           <div className="overflow-hidden rounded-panel bg-surface">
             {status.isError ? (
@@ -171,7 +180,7 @@ export function DeskScreen() {
             <kbd className="font-mono">/</kbd> to jump
           </p>
         </nav>
-        <main className="min-w-0 flex-[999_1_520px]">
+        <main className="min-w-0 max-w-[720px] flex-[999_1_520px]">
           {update ? (
             <UpdateCard update={update} />
           ) : id ? (
@@ -180,7 +189,10 @@ export function DeskScreen() {
             <p className="mt-10 text-sm text-muted">Pick an item on the left.</p>
           )}
         </main>
-        <aside aria-label="Evidence" className="flex-[1_1_340px] pt-14 lg:max-w-[420px]">
+        <aside
+          aria-label="Evidence"
+          className="flex-[1_1_340px] lg:sticky lg:top-4 lg:max-h-[calc(100dvh-32px)] lg:max-w-[400px] lg:self-start lg:overflow-y-auto lg:pt-[58px]"
+        >
           {id && !update ? <EvidencePane id={id} check={check} /> : null}
         </aside>
       </div>

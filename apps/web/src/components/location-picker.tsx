@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ChevronDown, MapPin } from "lucide-react";
+import { Check, ChevronDown, MapPin, Search } from "lucide-react";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { api } from "@/lib/api";
@@ -40,30 +40,37 @@ export function LocationPicker({
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
           side="bottom"
-          className="max-h-[80dvh] gap-0 rounded-t-sheet border-line-strong bg-surface px-4 pb-6 pt-3"
+          className="flex max-h-[82dvh] flex-col gap-0 rounded-t-sheet border-0 bg-canvas px-4 pb-[calc(env(safe-area-inset-bottom,0px)+16px)] pt-3"
         >
-          <div aria-hidden="true" className="mx-auto mb-3 h-1 w-9 rounded-full bg-line-strong" />
-          <SheetTitle className="text-[15px] font-medium">Where are you?</SheetTitle>
-          <SheetDescription className="mt-1 text-[13px] text-muted">
+          <div
+            aria-hidden="true"
+            className="mx-auto mb-4 h-1 w-9 shrink-0 rounded-full bg-line-strong"
+          />
+          <SheetTitle className="text-lg font-semibold tracking-[-0.01em]">
+            Where are you?
+          </SheetTitle>
+          <SheetDescription className="mt-1 text-sm text-muted">
             Pick the room or pad from the drawings. Bankai never uses GPS.
           </SheetDescription>
-          <label className="sr-only" htmlFor="loc-q">
-            Filter locations
+          <label className="mt-4 flex h-12 shrink-0 items-center gap-2.5 rounded-row bg-surface px-3.5 focus-within:ring-2 focus-within:ring-ink-2">
+            <Search aria-hidden="true" className="size-[18px] text-faint" strokeWidth={1.8} />
+            <span className="sr-only">Filter locations</span>
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search, e.g. PAD or HALL"
+              autoComplete="off"
+              autoCapitalize="characters"
+              enterKeyHint="search"
+              className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-faint"
+            />
           </label>
-          <input
-            id="loc-q"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Filter, e.g. PAD or HALL"
-            autoComplete="off"
-            className="mt-4 h-11 rounded-chip border border-line-strong bg-well px-3 font-mono text-sm text-ink-2 outline-none placeholder:font-sans placeholder:text-faint focus:border-ink-2"
-          />
-          <ul className="mt-2 overflow-y-auto">
+          <ul className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-panel bg-surface">
             {project.isError ? (
-              <li className="py-3 text-sm text-muted">{project.error.message}</li>
+              <li className="px-4 py-3 text-sm text-muted">{project.error.message}</li>
             ) : null}
             {list.map((l) => (
-              <li key={l}>
+              <li key={l} className="border-t border-line first:border-t-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -71,18 +78,18 @@ export function LocationPicker({
                     setOpen(false);
                     setQ("");
                   }}
-                  className={cn(
-                    "flex h-11 w-full items-center justify-between rounded-chip px-3 font-mono text-sm hover:bg-well",
-                    l === value ? "text-ink" : "text-ink-2",
-                  )}
+                  className="press flex h-12 w-full items-center justify-between px-4 font-mono text-[15px] text-ink active:bg-well"
                 >
                   {l}
                   {l === value ? (
-                    <span className="font-sans text-xs text-muted">current</span>
+                    <Check aria-label="current" className="size-4 text-ink" strokeWidth={2.2} />
                   ) : null}
                 </button>
               </li>
             ))}
+            {project.data && !list.length ? (
+              <li className="px-4 py-3 text-sm text-muted">No location matches "{q}".</li>
+            ) : null}
           </ul>
         </SheetContent>
       </Sheet>

@@ -32,7 +32,7 @@ export function OpenScreen() {
               >
                 <IconTile tone={i.status === "flagged" ? "flag" : "human"} />
                 <span className="min-w-0">
-                  <span className="block font-mono text-base">
+                  <span className={i.subject_tag ? "block font-mono text-base" : "block text-base"}>
                     {i.subject_tag ?? "Unknown unit"}
                   </span>
                   <span className="mt-0.5 block truncate text-[13px] text-muted">

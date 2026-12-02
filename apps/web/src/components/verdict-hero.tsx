@@ -29,13 +29,14 @@ function Action({
 }) {
   const inner = (
     <>
-      <span className="flex size-[52px] items-center justify-center rounded-full bg-well text-ink">
+      <span className="flex size-[52px] items-center justify-center rounded-full bg-well text-ink lg:size-auto lg:bg-transparent [&>svg]:lg:size-4">
         {icon}
       </span>
       {label}
     </>
   );
-  const cls = "press flex flex-1 flex-col items-center gap-2 text-xs text-ink-2";
+  const cls =
+    "press flex flex-1 flex-col items-center gap-2 text-xs text-ink-2 lg:h-9 lg:flex-none lg:flex-row lg:gap-2 lg:rounded-full lg:bg-well lg:px-4 lg:text-[13px] lg:text-ink";
   return href ? (
     <Link href={href} className={cls}>
       {inner}
@@ -50,9 +51,11 @@ function Action({
 export function VerdictHero({
   verdict,
   onEvidence,
+  aside,
 }: {
   verdict: Verdict;
   onEvidence?: () => void;
+  aside?: ReactNode;
 }) {
   const s = statusView(verdict);
   const [copied, setCopied] = useState(false);
@@ -63,29 +66,37 @@ export function VerdictHero({
       aria-label="Verdict"
       className="dark rounded-card bg-raised px-[18px] pb-5 pt-[18px] text-ink"
     >
-      <div className="flex items-center gap-2.5">
-        <IconTile tone={s.tone} size="sm" />
-        <span className={cn("text-sm font-medium", toneText(s.tone))}>{s.word}</span>
-        <span className="ml-auto font-mono text-xs text-faint">
-          {formatConf(verdict.confidence)}
-        </span>
-      </div>
-      <p className="mt-3.5 text-2xl font-semibold leading-tight tracking-[-0.02em]">
-        {headline(verdict)}
-      </p>
-      {text ? <p className="mt-1.5 text-sm leading-normal text-muted">{text}</p> : null}
-      {verdict.candidates.length > 1 ? (
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          <span className="text-xs text-faint">Could be</span>
-          {verdict.candidates.map((t) => (
-            <span key={t} className="rounded-full bg-well px-2.5 py-1 font-mono text-xs text-ink-2">
-              {t}
+      <div className={cn(aside && "grid grid-cols-[minmax(0,1fr)_200px] gap-5")}>
+        <div>
+          <div className="flex items-center gap-2.5">
+            <IconTile tone={s.tone} size="sm" />
+            <span className={cn("text-sm font-medium", toneText(s.tone))}>{s.word}</span>
+            <span className="ml-auto font-mono text-xs text-faint">
+              {formatConf(verdict.confidence)}
             </span>
-          ))}
+          </div>
+          <p className="mt-3.5 text-2xl font-semibold leading-tight tracking-[-0.02em]">
+            {headline(verdict)}
+          </p>
+          {text ? <p className="mt-1.5 text-sm leading-normal text-muted">{text}</p> : null}
+          {verdict.candidates.length > 1 ? (
+            <div className="mt-3 flex flex-wrap items-center gap-1.5">
+              <span className="text-xs text-faint">Could be</span>
+              {verdict.candidates.map((t) => (
+                <span
+                  key={t}
+                  className="rounded-full bg-well px-2.5 py-1 font-mono text-xs text-ink-2"
+                >
+                  {t}
+                </span>
+              ))}
+            </div>
+          ) : null}
         </div>
-      ) : null}
+        {aside}
+      </div>
       <div className="mb-4 mt-[18px] h-px bg-line" />
-      <div className="flex">
+      <div className="flex lg:gap-2">
         {onEvidence ? (
           <Action
             label="Evidence"
