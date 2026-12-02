@@ -95,3 +95,24 @@ export function reasonText(reason: string): string {
   const s = /^[a-z_]+$/.test(reason) ? reason.replaceAll("_", " ") : reason;
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
+
+const LEAD: Citation["kind"][] = [
+  "drawing",
+  "submittal",
+  "po_line",
+  "schedule_activity",
+  "delivery_line",
+  "decision",
+  "action_item",
+  "equipment_schedule_row",
+  "audio_span",
+];
+
+/** The citation to open first for a check: the document behind the claim, never the photo. */
+export function leadCitation(c: Check): Citation | null {
+  for (const kind of LEAD) {
+    const hit = c.citations.find((x) => x.kind === kind);
+    if (hit) return hit;
+  }
+  return null;
+}

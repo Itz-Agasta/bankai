@@ -1,6 +1,7 @@
 import { Route, Switch } from "wouter";
 import { ConnectionBadge } from "./components/connection-badge";
 import { CaptureScreen } from "./screens/capture";
+import { DeskScreen } from "./screens/desk";
 import { NoteRecordScreen, NoteScreen } from "./screens/note";
 import { VerdictScreen } from "./screens/verdict";
 import { WalkScreen } from "./screens/walk";
@@ -25,7 +26,7 @@ export function App() {
       <Route path="/v/:id" component={VerdictScreen} />
       <Route path="/notes" component={NoteRecordScreen} />
       <Route path="/notes/:id" component={NoteScreen} />
-      <Route path="/desk/:id?">{() => <Placeholder name="Desk" />}</Route>
+      <Route path="/desk/:id?" component={DeskScreen} />
       <Route>{() => <Placeholder name="Not found" />}</Route>
     </Switch>
   );

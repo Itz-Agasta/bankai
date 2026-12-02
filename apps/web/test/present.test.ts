@@ -7,6 +7,7 @@ import {
   headline,
   readinessView,
   reasonText,
+  leadCitation,
   spokenVerdict,
   statusView,
 } from "../src/lib/present";
@@ -110,4 +111,18 @@ test("formatConf", () => {
 test("reasonText humanizes codes and capitalizes", () => {
   expect(reasonText("components_not_observed")).toBe("Components not observed");
   expect(reasonText("belongs at HALL-3 (M-301 rev B)")).toBe("Belongs at HALL-3 (M-301 rev B)");
+});
+
+test("leadCitation prefers the document over the schedule row and skips photos", () => {
+  const c = check({
+    name: "location",
+    result: "fail",
+    citations: [
+      { kind: "equipment_schedule_row", ref: "equipment_schedule.csv#CRAH-1" },
+      { kind: "photo_region", ref: "a.jpg#full" },
+      { kind: "drawing", ref: "M-301@revB" },
+    ],
+  });
+  expect(leadCitation(c)).toEqual({ kind: "drawing", ref: "M-301@revB" });
+  expect(leadCitation(check({ name: "identity" }))).toBeNull();
 });

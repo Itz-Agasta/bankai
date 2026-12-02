@@ -8,7 +8,7 @@ import { ScreenHeader } from "@/components/screen-header";
 import { StatusLine } from "@/components/status-line";
 import { primary, secondary } from "@/components/ui-button";
 import { useCiteParam } from "@/hooks/use-cite-param";
-import { headline, reasonText } from "@/lib/present";
+import { headline, leadCitation, reasonText } from "@/lib/present";
 import { firstPhoto } from "@/lib/region";
 import { UpdateCard } from "@/components/update-card";
 import { useLinkedNote } from "@/lib/notes";
@@ -91,7 +91,7 @@ export function VerdictBody({
           </p>
         </section>
       ) : null}
-      {photo ? <PhotoBox photo={photo} className="h-32" /> : null}
+      {photo ? <PhotoBox photo={photo} className="h-32 lg:h-56" /> : null}
       <CheckList verdict={verdict} onCite={onCite} active={active} />
     </div>
   );
