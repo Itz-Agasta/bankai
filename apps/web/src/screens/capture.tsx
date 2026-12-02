@@ -43,7 +43,7 @@ export function CaptureScreen() {
           onClick={() => verify.mutate()}
         >
           {verify.isPending
-            ? `Checking ${elapsed}s`
+            ? `Checking… ${elapsed}s`
             : photos.length
               ? `Check ${photos.length} photo${photos.length > 1 ? "s" : ""}`
               : "Add a photo to check"}

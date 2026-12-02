@@ -80,7 +80,7 @@ export function VerdictHero({
               {formatConf(verdict.confidence)}
             </span>
           </div>
-          <p className="mt-3.5 text-2xl font-semibold leading-tight tracking-[-0.02em]">
+          <p className="mt-3.5 text-balance text-2xl font-semibold leading-tight tracking-[-0.02em]">
             {headline(verdict)}
           </p>
           {text ? <p className="mt-1.5 text-sm leading-normal text-muted">{text}</p> : null}

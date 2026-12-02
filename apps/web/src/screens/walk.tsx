@@ -143,7 +143,7 @@ export function WalkScreen() {
             <Waveform level={hold.level} />
           </div>
         ) : busy ? (
-          <span className="font-mono text-sm text-ink-2">Checking {elapsed}s</span>
+          <span className="font-mono text-sm text-ink-2">Checking… {elapsed}s</span>
         ) : null}
         <button
           type="button"
@@ -193,7 +193,7 @@ export function WalkScreen() {
           />
         </button>
         <span className="text-[13px] text-muted">
-          {hold.recording ? "Release to check" : busy ? "Bankai is checking" : "Hold to talk"}
+          {hold.recording ? "Release to check" : busy ? "Bankai is checking…" : "Hold to talk"}
         </span>
       </div>
     </div>

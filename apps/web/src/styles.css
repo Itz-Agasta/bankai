@@ -131,6 +131,11 @@
   }
   body {
     @apply bg-canvas text-ink font-sans antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+  h1,
+  h2 {
+    text-wrap: balance;
   }
   input,
   textarea,

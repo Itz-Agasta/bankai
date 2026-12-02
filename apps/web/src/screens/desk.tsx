@@ -255,7 +255,10 @@ export function DeskScreen() {
             onKeyDown={(e) => {
               if (e.key === "Enter" && items[0]) select(items[0]);
             }}
-            placeholder="Filter by tag or field"
+            placeholder="Filter by tag or field…"
+            name="queue-filter"
+            autoComplete="off"
+            spellCheck={false}
             className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-faint"
           />
           <kbd className="hidden rounded-md bg-well px-1.5 font-mono text-[11px] text-muted md:block">
@@ -287,7 +290,7 @@ export function DeskScreen() {
           </Group>
           {status.data && !items.length ? (
             <p className="px-2 py-3 text-sm text-muted">
-              {filter ? `Nothing matches "${filter}".` : "Nothing open."}
+              {filter ? `Nothing matches “${filter}”.` : "Nothing open."}
             </p>
           ) : null}
         </div>

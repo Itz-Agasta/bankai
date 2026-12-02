@@ -32,7 +32,7 @@ export function EvidencePanel({ citation }: { citation: Citation }) {
           <span className="font-mono text-[13px] text-ink-2">{citeLabel(citation)}</span>
         ) : null}
       </div>
-      {citation.quote ? <p className="px-1 text-[13px] text-muted">"{citation.quote}"</p> : null}
+      {citation.quote ? <p className="px-1 text-[13px] text-muted">“{citation.quote}”</p> : null}
       {q.isPending ? (
         <div className="h-28 animate-pulse rounded-panel bg-surface" />
       ) : q.isError ? (

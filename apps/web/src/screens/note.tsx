@@ -138,7 +138,7 @@ export function NoteRecordScreen() {
               onClick={() => void rec.start()}
             >
               <Mic className="size-4" strokeWidth={1.8} aria-hidden="true" />
-              {send.isPending ? `Processing ${elapsed}s` : "Record"}
+              {send.isPending ? `Processing… ${elapsed}s` : "Record"}
             </button>
           )}
         </>

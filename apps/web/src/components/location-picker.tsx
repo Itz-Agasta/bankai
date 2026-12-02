@@ -58,7 +58,9 @@ export function LocationPicker({
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search, e.g. PAD or HALL"
+              placeholder="Search, e.g. PAD or HALL…"
+              name="location-search"
+              spellCheck={false}
               autoComplete="off"
               autoCapitalize="characters"
               enterKeyHint="search"
@@ -88,7 +90,7 @@ export function LocationPicker({
               </li>
             ))}
             {project.data && !list.length ? (
-              <li className="px-4 py-3 text-sm text-muted">No location matches "{q}".</li>
+              <li className="px-4 py-3 text-sm text-muted">No location matches “{q}”.</li>
             ) : null}
           </ul>
         </SheetContent>
