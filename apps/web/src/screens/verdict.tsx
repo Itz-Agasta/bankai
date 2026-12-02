@@ -15,7 +15,7 @@ import { useVerdict } from "@/lib/verdicts";
 function summary(v: Verdict): string | null {
   const fail = v.checks.find((c) => c.result === "fail");
   if (fail) return reasonText(fail.reason);
-  if (v.retake_request) return reasonText(v.retake_request.why);
+  if (v.retake_request) return null;
   if (v.status === "needs_human") return "Bankai won't guess. A person should confirm this one.";
   return null;
 }
@@ -65,7 +65,7 @@ export function VerdictBody({
           className="rounded-panel border border-line-strong bg-surface px-4 py-3.5"
         >
           <div className="text-[15px] font-medium">Retake the {verdict.retake_request.region}</div>
-          <p className="mt-1 text-[13px] leading-normal text-muted">{verdict.retake_request.why}</p>
+          <p className="mt-1 text-[13px] leading-normal text-muted">{reasonText(verdict.retake_request.why)}</p>
         </section>
       ) : null}
       {photo ? <PhotoBox photo={photo} className="h-32" /> : null}
