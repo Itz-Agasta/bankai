@@ -10,6 +10,7 @@ import { primary, secondary } from "@/components/ui-button";
 import { useCiteParam } from "@/hooks/use-cite-param";
 import { headline, reasonText } from "@/lib/present";
 import { firstPhoto } from "@/lib/region";
+import { UpdateCard } from "@/components/update-card";
 import { useLinkedNote } from "@/lib/notes";
 import { useVerdict } from "@/lib/verdicts";
 
@@ -115,6 +116,9 @@ export function VerdictScreen() {
         ) : (
           <div className="flex flex-col gap-4">
             <VerdictBody verdict={v} onCite={setCite} active={raw} />
+            {q.data.proposals.map((u, i) => (
+              <UpdateCard key={u.id} update={u} index={i} total={q.data.proposals.length} />
+            ))}
             <LinkedNote verdictId={id} />
           </div>
         )}
