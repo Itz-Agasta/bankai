@@ -59,7 +59,6 @@ const Explain = z.object({
   note: NoteResult.optional(),
   update: ProposedUpdate.optional(),
 });
-export type Explain = z.infer<typeof Explain>;
 
 const Evidence = z.object({ citation: Citation, record: z.unknown() });
 

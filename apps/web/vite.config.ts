@@ -12,5 +12,8 @@ export default defineConfig({
       "@fonts": resolve(import.meta.dirname, "node_modules/geist/dist/fonts"),
     },
   },
-  server: { port: 5173 },
+  server: {
+    port: 5173,
+    proxy: { "/api": process.env.BANKAI_API ?? "http://localhost:8787" },
+  },
 });

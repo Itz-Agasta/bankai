@@ -102,9 +102,8 @@ export function VerdictScreen() {
   const q = useVerdict(id);
   const [cite, setCite, raw] = useCiteParam();
   const v = q.data?.verdict;
-  const firstCite = v?.checks
-    .find((c) => c.result === "fail")
-    ?.citations.find((x) => x.kind !== "photo_region");
+  const failing = v?.checks.find((c) => c.result === "fail");
+  const firstCite = failing ? leadCitation(failing) : null;
   return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col">
       <ScreenHeader title={v?.subject_tag ?? "verdict"} />

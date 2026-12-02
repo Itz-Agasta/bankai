@@ -15,7 +15,7 @@
     "apps/web": {
       "entry": ["test/**/*.test.ts"],
       "project": ["src/**/*.{ts,tsx}", "test/**/*.ts"],
-      "ignoreDependencies": ["tailwindcss"]
+      "ignoreDependencies": ["tailwindcss", "geist", "tw-animate-css"]
     }
   }
 }

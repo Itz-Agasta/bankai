@@ -1,4 +1,3 @@
-import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const BASE =
@@ -9,17 +8,3 @@ export const secondary = cn(
   BASE,
   "border border-line-strong text-ink-2 hover:border-muted hover:text-ink",
 );
-
-export function Button({
-  variant = "primary",
-  className,
-  ...p
-}: ComponentProps<"button"> & { variant?: "primary" | "secondary" }) {
-  return (
-    <button
-      type="button"
-      className={cn(variant === "primary" ? primary : secondary, className)}
-      {...p}
-    />
-  );
-}

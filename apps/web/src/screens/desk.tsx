@@ -106,7 +106,6 @@ export function DeskScreen() {
         jump.current?.blur();
       },
     }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [items, at],
   );
   useShortcuts(keys);
