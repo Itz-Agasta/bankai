@@ -10,6 +10,7 @@ import { primary, secondary } from "@/components/ui-button";
 import { useCiteParam } from "@/hooks/use-cite-param";
 import { headline, reasonText } from "@/lib/present";
 import { firstPhoto } from "@/lib/region";
+import { useLinkedNote } from "@/lib/notes";
 import { useVerdict } from "@/lib/verdicts";
 
 function summary(v: Verdict): string | null {
@@ -18,6 +19,25 @@ function summary(v: Verdict): string | null {
   if (v.retake_request) return null;
   if (v.status === "needs_human") return "Bankai won't guess. A person should confirm this one.";
   return null;
+}
+
+function LinkedNote({ verdictId }: { verdictId: string }) {
+  const slot = useLinkedNote(verdictId).data;
+  if (!slot) return null;
+  if ("error" in slot)
+    return <p className="text-[13px] text-muted">Your note wasn't processed: {slot.error}</p>;
+  const n = slot.run.result.updates.length;
+  return (
+    <Link
+      href={`/notes/${slot.run.result.id}`}
+      className="flex items-center justify-between rounded-panel border border-line-strong bg-surface px-4 py-3.5 text-sm hover:border-muted"
+    >
+      <span>Your voice note</span>
+      <span className="text-[13px] text-muted">
+        {n ? `${n} update${n > 1 ? "s" : ""} to review` : `${slot.run.result.claims.length} claims`}
+      </span>
+    </Link>
+  );
 }
 
 function citedBy(v: Verdict, c: Citation | null) {
@@ -65,7 +85,9 @@ export function VerdictBody({
           className="rounded-panel border border-line-strong bg-surface px-4 py-3.5"
         >
           <div className="text-[15px] font-medium">Retake the {verdict.retake_request.region}</div>
-          <p className="mt-1 text-[13px] leading-normal text-muted">{reasonText(verdict.retake_request.why)}</p>
+          <p className="mt-1 text-[13px] leading-normal text-muted">
+            {reasonText(verdict.retake_request.why)}
+          </p>
         </section>
       ) : null}
       {photo ? <PhotoBox photo={photo} className="h-32" /> : null}
@@ -91,7 +113,10 @@ export function VerdictScreen() {
         ) : q.isError || !v ? (
           <p className="text-sm text-muted">{q.error?.message ?? "Verdict not found."}</p>
         ) : (
-          <VerdictBody verdict={v} onCite={setCite} active={raw} />
+          <div className="flex flex-col gap-4">
+            <VerdictBody verdict={v} onCite={setCite} active={raw} />
+            <LinkedNote verdictId={id} />
+          </div>
         )}
       </main>
       {v ? (
