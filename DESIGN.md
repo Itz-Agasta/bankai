@@ -86,13 +86,13 @@ Inputs are 16px minimum so iOS never zooms.
 - **Grouped check list** (`surface`, 18px radius): failing first, then passes, then not judged. Row: 40px tinted icon tile, check name, reason in plain words (server codes are mapped to sentences), citation count and chevron on the right. Tap opens the check sheet.
 - **Install readiness**: its own one-row group, status on the right in its colour.
 - **Check sheet**: bottom sheet on `canvas`, drag handle, the check's tile, name and reason, then one evidence panel per citation, documents first and photos last.
-- **Evidence panel**: kind label and mono ref above a `surface` group of key/value rows. Photo citations show the image with the cited box drawn on it. A superseded or missing record says so.
+- **Evidence panel**: kind label and mono ref above a `surface` group of key/value rows. Records longer than 6 rows fold behind "Show all N". Photo citations show the image with the cited box drawn on it. A superseded or missing record says so.
 - **Proposed update card** (`surface`, 22px): field, old value struck through, arrow, new value, where it came from ("said at 0:02"), confidence, an iOS segmented control for the role (`SUPT-01`, `PM-01`), then Reject (outline pill) and Approve (solid pill). After a decision the card shows "Approved by SUPT-01" in place.
 - **Tab bar**: floating pill, `.dark`, translucent with blur, 62px tall, inset 20px: Walk, Check, Notes, Open (badge with the count of open items and updates). Active tab gets a `well` capsule and a heavier icon. Hidden on desk.
 - **Location picker**: bottom sheet with a 48px search field and a grouped list of locations, a check on the current one.
 - **Status banner**: thin `.dark` bar at the top, only when offline or replay.
 - **Walk mode**: full-bleed camera, corner guides, glass location chip, hold button (88px ring fills while held), recording dot, timer and waveform, tab bar below.
-- **Desk** (laptop): a centered container up to 1400px with three columns: the open list (280px, sticky), the verdict (up to 720px: title, hero with the photo as a thumbnail inside it, checks), and the selected check's evidence (400px, sticky, scrolls on its own). On wide screens the hero's actions become compact pills in a row. No status indicator in the header.
+- **Desk** (laptop): two panes, each with its own scroll. Left (300px): Bankai and project, a filter box, and the queue grouped as Flagged, Needs a person and To approve, each with a count. Right: one reading column (up to 760px) with the title, the hero (photo as a thumbnail inside it, actions as compact pills) and the checks. Clicking a check expands its evidence inline under the row, one at a time; the first failing or unjudged check starts open. No third column, no status indicator.
 
 Icons: Lucide, stroke 1.7 to 2.2, 16 to 22px. No emoji.
 

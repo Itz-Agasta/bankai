@@ -1,4 +1,5 @@
 import type { Check, Verdict } from "@bankai/schemas";
+import type { ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
 import { checkView, readinessView, reasonText } from "@/lib/present";
 import { cn } from "@/lib/utils";
@@ -23,10 +24,13 @@ export function CheckRows({
   verdict,
   onOpen,
   active,
+  expanded,
 }: {
   verdict: Verdict;
   onOpen: (c: Check) => void;
   active?: string;
+  /** Desk: render this under the active row instead of opening a sheet. */
+  expanded?: (c: Check) => ReactNode;
 }) {
   const ready = readinessView(verdict.install_readiness);
   const checks = sortedChecks(verdict);
@@ -45,7 +49,7 @@ export function CheckRows({
               <button
                 type="button"
                 onClick={() => onOpen(c)}
-                aria-current={active === c.name ? "true" : undefined}
+                aria-expanded={expanded ? active === c.name : undefined}
                 className={cn(row, "press active:bg-well", active === c.name && "bg-well")}
               >
                 <IconTile tone={v.tone} />
@@ -66,9 +70,21 @@ export function CheckRows({
                 </span>
                 <span className="flex items-center gap-1.5 text-[13px] text-faint">
                   {n ? <span className="font-mono">{n}</span> : null}
-                  <ChevronRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                  <ChevronRight
+                    className={cn(
+                      "size-3.5 transition-transform duration-200",
+                      expanded && active === c.name && "rotate-90",
+                    )}
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
                 </span>
               </button>
+              {expanded && active === c.name ? (
+                <div className="border-t border-line bg-canvas/40 px-4 pb-5 pt-4 sm:pl-[70px]">
+                  {expanded(c)}
+                </div>
+              ) : null}
             </li>
           );
         })}

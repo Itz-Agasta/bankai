@@ -1,16 +1,17 @@
 import type { ProposedUpdate } from "@bankai/schemas";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useRef, useState } from "react";
+import { Search } from "lucide-react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
 import { useLocation, useParams } from "wouter";
-import { CheckDetail } from "@/components/check-sheet";
 import { CheckRows, sortedChecks } from "@/components/check-rows";
+import { CheckEvidence } from "@/components/check-sheet";
 import { IconTile } from "@/components/icon-tile";
 import { PhotoBox } from "@/components/photo-box";
 import { UpdateCard } from "@/components/update-card";
 import { VerdictHero } from "@/components/verdict-hero";
 import { useShortcuts } from "@/hooks/use-shortcuts";
 import { type OpenItem, api } from "@/lib/api";
-import { citeLabel, reasonText } from "@/lib/present";
+import { citeLabel, reasonText, type Tone } from "@/lib/present";
 import { firstPhoto } from "@/lib/region";
 import { cn } from "@/lib/utils";
 import { useVerdict } from "@/lib/verdicts";
@@ -19,20 +20,16 @@ type Item =
   | { kind: "verdict"; key: string; item: OpenItem }
   | { kind: "update"; key: string; item: ProposedUpdate };
 
-function VerdictPane({
-  id,
-  check,
-  onCheck,
-}: {
-  id: string;
-  check: string | null;
-  onCheck: (n: string) => void;
-}) {
+function VerdictPane({ id }: { id: string }) {
   const q = useVerdict(id);
+  const [open, setOpen] = useState<string | null | undefined>(undefined);
   if (q.isPending) return <div className="h-64 animate-pulse rounded-card bg-surface" />;
   if (q.isError) return <p className="text-sm text-muted">{q.error.message}</p>;
   const v = q.data.verdict;
   const photo = firstPhoto(v);
+  // Open the first failing or unjudged check until the user picks one.
+  const first = sortedChecks(v)[0];
+  const active = open === undefined ? (first && first.result !== "pass" ? first.name : null) : open;
   return (
     <div className="flex flex-col gap-3">
       <h1 className="mb-1 text-[34px] font-semibold leading-[1.1] tracking-[-0.025em]">
@@ -43,7 +40,12 @@ function VerdictPane({
         aside={photo ? <PhotoBox photo={photo} className="h-full min-h-32" /> : undefined}
       />
       <h2 className="mx-1 mt-4 text-[15px] font-medium text-ink-2">Checks</h2>
-      <CheckRows verdict={v} onOpen={(c) => onCheck(c.name)} active={check ?? undefined} />
+      <CheckRows
+        verdict={v}
+        active={active ?? undefined}
+        onOpen={(c) => setOpen(active === c.name ? null : c.name)}
+        expanded={(c) => <CheckEvidence check={c} />}
+      />
       {q.data.proposals.map((u) => (
         <UpdateCard key={u.id} update={u} />
       ))}
@@ -52,51 +54,97 @@ function VerdictPane({
   );
 }
 
-function EvidencePane({ id, check }: { id: string; check: string | null }) {
-  const v = useVerdict(id).data?.verdict;
-  if (!v) return null;
-  const c = v.checks.find((k) => k.name === check) ?? sortedChecks(v)[0];
-  return c ? <CheckDetail check={c} /> : null;
+function Group({ title, count, children }: { title: string; count: number; children: ReactNode }) {
+  if (!count) return null;
+  return (
+    <section className="mt-4 first:mt-0">
+      <h2 className="mb-1.5 flex items-baseline justify-between px-2 text-[13px] font-medium text-ink-2">
+        {title}
+        <span className="font-mono text-xs text-faint">{count}</span>
+      </h2>
+      <div className="flex flex-col gap-0.5">{children}</div>
+    </section>
+  );
+}
+
+function Row({
+  on,
+  tone,
+  title,
+  mono,
+  sub,
+  onClick,
+}: {
+  on: boolean;
+  tone: Tone;
+  title: string;
+  mono: boolean;
+  sub: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-current={on ? "true" : undefined}
+      className={cn(
+        "press grid w-full grid-cols-[32px_minmax(0,1fr)] items-center gap-3 rounded-row px-2 py-2 text-left hover:bg-well",
+        on && "bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.08)] hover:bg-surface",
+      )}
+    >
+      <IconTile tone={tone} size="sm" />
+      <span className="min-w-0">
+        <span className={cn("block truncate text-sm", mono && "font-mono")}>{title}</span>
+        <span className="block truncate text-xs text-muted">{sub}</span>
+      </span>
+    </button>
+  );
 }
 
 export function DeskScreen() {
   const { id } = useParams<{ id?: string }>();
   const [, navigate] = useLocation();
   const [filter, setFilter] = useState("");
-  const [check, setCheck] = useState<string | null>(null);
   const [update, setUpdate] = useState<ProposedUpdate | null>(null);
   const jump = useRef<HTMLInputElement>(null);
   const status = useQuery({ queryKey: ["status"], queryFn: api.status, refetchInterval: 5000 });
   const health = useQuery({ queryKey: ["health"], queryFn: api.health, staleTime: 60_000 });
 
-  const items = useMemo<Item[]>(() => {
+  const { flagged, people, approvals, items } = useMemo(() => {
     const f = filter.trim().toLowerCase();
     const match = (s: string) => !f || s.toLowerCase().includes(f);
-    return [
-      ...(status.data?.open_items ?? [])
-        .filter((i) => match(`${i.subject_tag ?? ""} ${i.reason}`))
-        .map((i) => ({ kind: "verdict" as const, key: i.verdict_id, item: i })),
-      ...(status.data?.pending_updates ?? [])
-        .filter((u) => match(`${u.target.ref} ${u.field} ${u.new}`))
-        .map((u) => ({ kind: "update" as const, key: u.id, item: u })),
+    const open = (status.data?.open_items ?? []).filter((i) =>
+      match(`${i.subject_tag ?? "unknown"} ${i.reason}`),
+    );
+    const flagged = open.filter((i) => i.status === "flagged");
+    const people = open.filter((i) => i.status === "needs_human");
+    const approvals = (status.data?.pending_updates ?? []).filter((u) =>
+      match(`${u.target.ref} ${u.field} ${u.new}`),
+    );
+    const items: Item[] = [
+      ...[...flagged, ...people].map((i) => ({
+        kind: "verdict" as const,
+        key: i.verdict_id,
+        item: i,
+      })),
+      ...approvals.map((u) => ({ kind: "update" as const, key: u.id, item: u })),
     ];
+    return { flagged, people, approvals, items };
   }, [status.data, filter]);
 
-  const open = (it: Item) => {
-    setCheck(null);
+  const current = update?.id ?? id;
+  const select = (it: Item) => {
     if (it.kind === "verdict") {
       setUpdate(null);
       navigate(`/desk/${it.key}`);
     } else setUpdate(it.item);
   };
-  const at = items.findIndex((it) => it.key === (update?.id ?? id));
+  const at = items.findIndex((it) => it.key === current);
   const keys = useMemo(
     () => ({
       "/": () => jump.current?.focus(),
-      j: () =>
-        items[Math.min(items.length - 1, at + 1)] &&
-        open(items[Math.min(items.length - 1, at + 1)]!),
-      k: () => items[Math.max(0, at - 1)] && open(items[Math.max(0, at - 1)]!),
+      j: () => items[at + 1] && select(items[at + 1]!),
+      k: () => items[at - 1] && select(items[at - 1]!),
       Escape: () => {
         setFilter("");
         jump.current?.blur();
@@ -106,96 +154,93 @@ export function DeskScreen() {
   );
   useShortcuts(keys);
 
+  const verdictRow = (i: OpenItem) => (
+    <Row
+      key={i.verdict_id}
+      on={i.verdict_id === current}
+      tone={i.status === "flagged" ? "flag" : "human"}
+      title={i.subject_tag ?? "Unknown unit"}
+      mono={!!i.subject_tag}
+      sub={
+        i.status === "flagged"
+          ? reasonText(i.reason)
+          : i.retake
+            ? "Needs a retake"
+            : "Needs a person"
+      }
+      onClick={() => select({ kind: "verdict", key: i.verdict_id, item: i })}
+    />
+  );
+
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[1400px] flex-col">
-      <header className="flex h-14 items-center gap-4 px-6">
-        <span className="text-[15px] font-semibold tracking-[-0.01em]">Bankai</span>
-        {health.data ? (
-          <span className="font-mono text-[13px] text-faint">{health.data.project}</span>
-        ) : null}
-        <label className="ml-auto flex h-9 w-72 items-center gap-2 rounded-full bg-surface px-3.5 focus-within:ring-2 focus-within:ring-ink-2">
-          <span className="sr-only">Jump to tag or citation</span>
+    <div className="grid h-dvh grid-cols-[300px_minmax(0,1fr)] overflow-hidden">
+      <aside aria-label="Queue" className="flex min-h-0 flex-col border-r border-line">
+        <div className="flex items-baseline gap-2 px-5 pb-3 pt-5">
+          <span className="text-[15px] font-semibold tracking-[-0.01em]">Bankai</span>
+          {health.data ? (
+            <span className="font-mono text-[13px] text-faint">{health.data.project}</span>
+          ) : null}
+        </div>
+        <label className="mx-3 mb-3 flex h-10 shrink-0 items-center gap-2 rounded-row bg-surface px-3 focus-within:ring-2 focus-within:ring-ink-2">
+          <Search aria-hidden="true" className="size-4 text-faint" strokeWidth={1.8} />
+          <span className="sr-only">Filter the queue</span>
           <input
             ref={jump}
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && items[0]) open(items[0]);
+              if (e.key === "Enter" && items[0]) select(items[0]);
             }}
-            placeholder="Jump to tag or citation"
+            placeholder="Filter by tag or field"
             className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-faint"
           />
           <kbd className="rounded-md bg-well px-1.5 font-mono text-[11px] text-muted">/</kbd>
         </label>
-      </header>
-      <div className="flex min-h-0 flex-1 flex-wrap gap-6 px-6 pb-8">
-        <nav
-          aria-label="Open items"
-          className="flex-[1_1_260px] lg:sticky lg:top-4 lg:max-w-[280px] lg:self-start"
-        >
-          <h2 className="mx-1 mb-2 mt-2 text-[15px] font-medium text-ink-2">Open</h2>
-          <div className="overflow-hidden rounded-panel bg-surface">
-            {status.isError ? (
-              <p className="px-4 py-3 text-sm text-muted">{status.error.message}</p>
-            ) : null}
-            {items.map((it) => {
-              const on = it.key === (update?.id ?? id);
-              const isV = it.kind === "verdict";
-              return (
-                <button
-                  key={it.key}
-                  type="button"
-                  onClick={() => open(it)}
-                  aria-current={on ? "true" : undefined}
-                  className={cn(
-                    "press grid w-full grid-cols-[32px_minmax(0,1fr)] items-center gap-3 px-3 py-2.5 text-left hover:bg-well",
-                    on && "bg-well",
-                  )}
-                >
-                  <IconTile
-                    tone={isV && it.item.status === "flagged" ? "flag" : "human"}
-                    size="sm"
-                  />
-                  <span className="min-w-0">
-                    <span className="block truncate font-mono text-sm">
-                      {isV ? (it.item.subject_tag ?? "Unknown unit") : citeLabel(it.item.target)}
-                    </span>
-                    <span className="block truncate text-xs text-muted">
-                      {isV
-                        ? it.item.status === "flagged"
-                          ? reasonText(it.item.reason)
-                          : "Needs a person"
-                        : `Approve ${it.item.field.replaceAll("_", " ")}`}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-            {status.data && !items.length ? (
-              <p className="px-4 py-3 text-sm text-muted">Nothing open.</p>
-            ) : null}
-          </div>
-          <p className="mt-3 px-1 text-xs text-faint">
-            <kbd className="font-mono">j</kbd> / <kbd className="font-mono">k</kbd> to move,{" "}
-            <kbd className="font-mono">/</kbd> to jump
-          </p>
-        </nav>
-        <main className="min-w-0 max-w-[720px] flex-[999_1_520px]">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4">
+          {status.isError ? (
+            <p className="px-2 text-sm text-muted">{status.error.message}</p>
+          ) : null}
+          <Group title="Flagged" count={flagged.length}>
+            {flagged.map(verdictRow)}
+          </Group>
+          <Group title="Needs a person" count={people.length}>
+            {people.map(verdictRow)}
+          </Group>
+          <Group title="To approve" count={approvals.length}>
+            {approvals.map((u) => (
+              <Row
+                key={u.id}
+                on={u.id === current}
+                tone="human"
+                title={citeLabel(u.target)}
+                mono
+                sub={`${u.field.replaceAll("_", " ")}: ${u.new}`}
+                onClick={() => select({ kind: "update", key: u.id, item: u })}
+              />
+            ))}
+          </Group>
+          {status.data && !items.length ? (
+            <p className="px-2 py-3 text-sm text-muted">
+              {filter ? `Nothing matches "${filter}".` : "Nothing open."}
+            </p>
+          ) : null}
+        </div>
+        <p className="shrink-0 border-t border-line px-5 py-3 text-xs text-faint">
+          <kbd className="font-mono">j</kbd> <kbd className="font-mono">k</kbd> move,{" "}
+          <kbd className="font-mono">/</kbd> filter
+        </p>
+      </aside>
+      <main className="min-h-0 overflow-y-auto overscroll-contain">
+        <div className="mx-auto max-w-[760px] px-8 pb-16 pt-10">
           {update ? (
-            <UpdateCard update={update} />
+            <UpdateCard key={update.id} update={update} />
           ) : id ? (
-            <VerdictPane id={id} check={check} onCheck={setCheck} />
+            <VerdictPane key={id} id={id} />
           ) : (
-            <p className="mt-10 text-sm text-muted">Pick an item on the left.</p>
+            <p className="mt-10 text-sm text-muted">Pick an item from the queue.</p>
           )}
-        </main>
-        <aside
-          aria-label="Evidence"
-          className="flex-[1_1_340px] lg:sticky lg:top-4 lg:max-h-[calc(100dvh-32px)] lg:max-w-[400px] lg:self-start lg:overflow-y-auto lg:pt-[58px]"
-        >
-          {id && !update ? <EvidencePane id={id} check={check} /> : null}
-        </aside>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }

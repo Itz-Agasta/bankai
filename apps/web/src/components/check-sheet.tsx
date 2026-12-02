@@ -4,9 +4,25 @@ import { checkView, citationsInOrder, reasonText } from "@/lib/present";
 import { EvidencePanel } from "./evidence";
 import { IconTile } from "./icon-tile";
 
-export function CheckDetail({ check }: { check: Check }) {
-  const v = checkView(check);
+export function CheckEvidence({ check }: { check: Check }) {
   const cites = citationsInOrder(check);
+  if (!cites.length)
+    return (
+      <p className="text-sm text-muted">
+        No record was cited for this check, so it is not counted as a pass.
+      </p>
+    );
+  return (
+    <div className="flex flex-col gap-4">
+      {cites.map((c) => (
+        <EvidencePanel key={`${c.kind}:${c.ref}`} citation={c} />
+      ))}
+    </div>
+  );
+}
+
+function CheckDetail({ check }: { check: Check }) {
+  const v = checkView(check);
   return (
     <div className="flex flex-col gap-5">
       <div className="flex items-center gap-3">
@@ -18,14 +34,7 @@ export function CheckDetail({ check }: { check: Check }) {
           </div>
         </div>
       </div>
-      {cites.length === 0 ? (
-        <p className="text-sm text-muted">
-          No record was cited for this check, so it is not counted as a pass.
-        </p>
-      ) : null}
-      {cites.map((c) => (
-        <EvidencePanel key={`${c.kind}:${c.ref}`} citation={c} />
-      ))}
+      <CheckEvidence check={check} />
     </div>
   );
 }
