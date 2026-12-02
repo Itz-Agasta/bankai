@@ -1,9 +1,6 @@
 test:
     bun test
 
-web:
-    bun run --cwd apps/web dev
-
 check:
     bunx oxlint && bunx oxfmt --write . && bunx knip
 

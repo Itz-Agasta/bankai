@@ -4,7 +4,6 @@
     { "path": "packages/schemas" },
     { "path": "packages/core" },
     { "path": "apps/cli" },
-    { "path": "apps/mcp" },
-    { "path": "apps/web" }
+    { "path": "apps/mcp" }
   ]
 }
