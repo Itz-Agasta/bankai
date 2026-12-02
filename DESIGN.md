@@ -89,6 +89,8 @@ Inputs are 16px minimum so iOS never zooms.
 - **Evidence panel**: kind label and mono ref above a `surface` group of key/value rows. Records longer than 6 rows fold behind "Show all N". Photo citations show the image with the cited box drawn on it. A superseded or missing record says so.
 - **Proposed update card** (`surface`, 22px): field, old value struck through, arrow, new value, where it came from ("said at 0:02"), confidence, an iOS segmented control for the role (`SUPT-01`, `PM-01`), then Reject (outline pill) and Approve (solid pill). After a decision the card shows "Approved by SUPT-01" in place.
 - **Tab bar**: floating pill, `.dark`, translucent with blur, 62px tall, inset 20px: Walk, Check, Notes, Open (badge with the count of open items and updates). Active tab gets a `well` capsule and a heavier icon. Hidden on desk.
+- **Photo check**: with no photos, one large card "Take or choose photos" (camera icon, 4:3); with photos, a 3-column grid with a small add tile. The picker never forces the camera, so phones offer camera or library. Photos are redrawn to JPEG up to 2560px before upload (stays under the request limit and drops EXIF/GPS).
+- **Photo viewer**: tap any photo to see it full screen with the cited box; tap, X or `Esc` closes.
 - **Location picker**: bottom sheet with a 48px search field and a grouped list of locations, a check on the current one.
 - **Status banner**: thin `.dark` bar at the top, only when offline or replay.
 - **Walk mode**: full-bleed camera, corner guides, glass location chip, hold button (88px ring fills while held), recording dot, timer and waveform, tab bar below.
@@ -98,6 +100,7 @@ Icons: Lucide, stroke 1.7 to 2.2, 16 to 22px. No emoji.
 
 ## Motion and touch
 
+- Controls show `cursor: pointer` from the global stylesheet; disabled ones show `not-allowed`.
 - Press feedback on pointer-down: `.press` scales to 0.97 in 120ms ease-out. Hover styles only behind `(hover: hover)`.
 - No tap highlight, `touch-action: manipulation` on controls, `user-select: none` on controls only, `overscroll-behavior: none` on the page and `contain` in sheets.
 - Hold-to-talk vibrates 10ms on press and release; copy JSON and a finished check vibrate once.
