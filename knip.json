@@ -11,6 +11,11 @@
     "packages/*": {
       "entry": ["scripts/*.ts", "test/**/*.test.ts"],
       "project": ["src/**/*.ts", "scripts/**/*.ts", "test/**/*.ts"]
+    },
+    "apps/web": {
+      "entry": ["test/**/*.test.ts"],
+      "project": ["src/**/*.{ts,tsx}", "test/**/*.ts"],
+      "ignoreDependencies": ["tailwindcss", "geist", "tw-animate-css"]
     }
   }
 }
