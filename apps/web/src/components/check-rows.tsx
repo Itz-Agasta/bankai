@@ -25,12 +25,15 @@ export function CheckRows({
   onOpen,
   active,
   expanded,
+  stagger = true,
 }: {
   verdict: Verdict;
   onOpen: (c: Check) => void;
   active?: string;
   /** Desk: render this under the active row instead of opening a sheet. */
   expanded?: (c: Check) => ReactNode;
+  /** Entrance stagger; off where rows change by keyboard (desk). */
+  stagger?: boolean;
 }) {
   const ready = readinessView(verdict.install_readiness);
   const checks = sortedChecks(verdict);
@@ -43,8 +46,8 @@ export function CheckRows({
           return (
             <li
               key={c.name}
-              className={cn("resolve-in relative", divider)}
-              style={{ animationDelay: `${i * 40}ms` }}
+              className={cn("relative", stagger && "resolve-in", divider)}
+              style={stagger ? { animationDelay: `${i * 40}ms` } : undefined}
             >
               <button
                 type="button"
@@ -73,7 +76,7 @@ export function CheckRows({
                   {n ? <span className="font-mono">{n}</span> : null}
                   <ChevronRight
                     className={cn(
-                      "size-3.5 transition-transform duration-200",
+                      "size-3.5 transition-transform duration-200 ease-[var(--ease-out)]",
                       expanded && active === c.name && "rotate-90",
                     )}
                     strokeWidth={2}

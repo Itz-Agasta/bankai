@@ -26,8 +26,8 @@ function Waveform({ level }: { level: number }) {
       {bars.map((b, i) => (
         <span
           key={i}
-          className="w-[3px] rounded-full bg-ink transition-[height] duration-75"
-          style={{ height: `${Math.max(4, b * level * 28)}px` }}
+          className="h-7 w-[3px] origin-center rounded-full bg-ink transition-transform duration-75"
+          style={{ transform: `scaleY(${Math.max(0.15, b * level)})` }}
         />
       ))}
     </div>
@@ -184,12 +184,15 @@ export function WalkScreen() {
               strokeWidth="3"
               strokeLinecap="round"
               strokeDasharray="257.6"
-              strokeDashoffset={257.6 * (1 - progress)}
+              style={{
+                strokeDashoffset: 257.6 * (1 - progress),
+                transition: "stroke-dashoffset 150ms linear",
+              }}
               transform="rotate(-90 44 44)"
             />
           </svg>
           <span
-            className={`rounded-full bg-ink transition-transform duration-150 ${hold.recording ? "size-[54px]" : "size-[62px]"}`}
+            className={`size-[62px] rounded-full bg-ink transition-transform duration-150 ease-[var(--ease-out)] ${hold.recording ? "scale-[0.87]" : ""}`}
           />
         </button>
         <span className="text-[13px] text-muted">

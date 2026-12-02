@@ -62,6 +62,7 @@ function VerdictPane({
             : setInline(inlineActive === c.name ? null : c.name)
         }
         expanded={wide ? undefined : (c) => <CheckEvidence check={c} />}
+        stagger={false}
       />
       {q.data.proposals.map((u) => (
         <UpdateCard key={u.id} update={u} />
@@ -76,7 +77,7 @@ function Inspector({ id, name, onClose }: { id: string; name: string; onClose: (
   if (!c) return null;
   const v = checkView(c);
   return (
-    <div className="flex h-full w-[440px] flex-col">
+    <div key={name} className="inspect-in flex h-full w-[440px] flex-col">
       <div className="flex shrink-0 items-center gap-3 border-b border-line px-5 py-4">
         <IconTile tone={v.tone} size="sm" />
         <div className="min-w-0 flex-1">
@@ -331,7 +332,7 @@ export function DeskScreen() {
           aria-label="Evidence"
           aria-hidden={!showInspector}
           className={cn(
-            "h-dvh overflow-hidden border-l border-line bg-canvas transition-[width] duration-200 ease-out",
+            "h-dvh overflow-hidden border-l border-line bg-canvas",
             showInspector ? "w-[440px]" : "w-0 border-l-0",
           )}
         >

@@ -52,7 +52,8 @@
   --radius-card: 22px;
   --radius-sheet: 24px;
 
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /* Light is the default; dark follows the system. `.dark` pins a region dark in either mode. */
@@ -171,6 +172,17 @@
   animation: resolve-in 200ms var(--ease-out) both;
 }
 
+@keyframes inspect-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+.inspect-in {
+  animation: inspect-in 200ms var(--ease-out) both;
+}
+
 .press {
   transition:
     transform 120ms var(--ease-out),
@@ -194,7 +206,6 @@
   *::after {
     animation-duration: 1ms !important;
     transition-duration: 1ms !important;
-    transform: none !important;
   }
 }
 
