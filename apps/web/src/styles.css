@@ -1,0 +1,94 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@font-face {
+  font-family: "Geist";
+  src: url("@fonts/geist-sans/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("@fonts/geist-mono/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+
+  --color-canvas: #0a0b0d;
+  --color-surface: #0f1012;
+  --color-raised: #141518;
+  --color-line: #1f2125;
+  --color-line-strong: #26282d;
+  --color-ink: #edeef0;
+  --color-ink-2: #d0d6e0;
+  --color-muted: #8a8f98;
+  --color-faint: #62666d;
+  --color-pass: #3fb950;
+  --color-flag: #e5a73a;
+  --color-block: #f0645a;
+
+  --radius-chip: 6px;
+  --radius-panel: 12px;
+  --radius-sheet: 16px;
+
+  /* shadcn/ui names mapped onto our tokens */
+  --color-background: var(--color-surface);
+  --color-foreground: var(--color-ink);
+  --color-secondary: var(--color-raised);
+  --color-accent: rgb(255 255 255 / 0.06);
+  --color-accent-foreground: var(--color-ink);
+  --color-muted-foreground: var(--color-muted);
+  --color-border: var(--color-line);
+  --color-input: var(--color-line-strong);
+  --color-ring: var(--color-ink-2);
+  --color-destructive: var(--color-block);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-line);
+  }
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :focus-visible {
+    outline: 1px solid var(--color-ink-2);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes resolve-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.resolve-in {
+  animation: resolve-in 200ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+    transform: none !important;
+  }
+}

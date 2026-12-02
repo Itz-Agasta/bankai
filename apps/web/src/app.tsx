@@ -1,0 +1,27 @@
+import { Route, Switch } from "wouter";
+import { ConnectionBadge } from "./components/connection-badge";
+
+function Placeholder({ name }: { name: string }) {
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-4 p-4">
+      <header className="flex items-center justify-between">
+        <span className="font-mono text-[13px] text-muted">bankai</span>
+        <ConnectionBadge />
+      </header>
+      <h1 className="text-[28px] font-medium tracking-[-0.02em]">{name}</h1>
+    </main>
+  );
+}
+
+export function App() {
+  return (
+    <Switch>
+      <Route path="/">{() => <Placeholder name="Walk" />}</Route>
+      <Route path="/capture">{() => <Placeholder name="Capture" />}</Route>
+      <Route path="/v/:id">{() => <Placeholder name="Verdict" />}</Route>
+      <Route path="/notes">{() => <Placeholder name="Notes" />}</Route>
+      <Route path="/desk/:id?">{() => <Placeholder name="Desk" />}</Route>
+      <Route>{() => <Placeholder name="Not found" />}</Route>
+    </Switch>
+  );
+}

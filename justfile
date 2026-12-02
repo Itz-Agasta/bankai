@@ -1,3 +1,6 @@
+web:
+    bun run --cwd apps/web dev
+
 test:
     bun test
 
