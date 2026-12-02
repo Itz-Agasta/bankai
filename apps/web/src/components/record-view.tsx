@@ -24,7 +24,7 @@ function Panel({ row, title }: { row: Row; title?: string }) {
         {shown.map(([k, v]) => (
           <div
             key={k}
-            className="grid grid-cols-[110px_minmax(0,1fr)] gap-2 border-t border-line px-4 py-2.5 text-sm first:border-t-0"
+            className="grid grid-cols-[110px_minmax(0,1fr)] gap-2 border-t border-line px-4 py-2 text-sm first:border-t-0"
           >
             <dt className="text-faint">{k.replaceAll("_", " ")}</dt>
             <dd className="break-words font-mono text-ink">{show(v)}</dd>
@@ -35,7 +35,7 @@ function Panel({ row, title }: { row: Row; title?: string }) {
         <button
           type="button"
           onClick={() => setAll((a) => !a)}
-          className="w-full border-t border-line px-4 py-2.5 text-left text-[13px] text-muted hover:text-ink"
+          className="w-full border-t border-line px-4 py-2 text-left text-[13px] text-muted hover:text-ink"
         >
           {all ? "Show less" : `Show all ${entries.length}`}
         </button>
@@ -62,7 +62,7 @@ export function RecordView({ record }: { record: unknown }) {
       typeof r.region === "string" &&
       !String(r.file).endsWith(".webm")
     )
-      return <PhotoBox photo={parsePhotoRef(`${r.file}#${r.region}`)} className="aspect-[4/3]" />;
+      return <PhotoBox photo={parsePhotoRef(`${r.file}#${r.region}`)} className="h-32" />;
     return <Panel row={r} />;
   }
   return <p className="font-mono text-sm text-muted">{show(record)}</p>;
