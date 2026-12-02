@@ -27,8 +27,11 @@ function NoteBody({ note }: { note: NoteView }) {
   return (
     <div className="flex flex-col gap-3">
       {words.length ? (
-        <Transcript run={{ result, transcript: words, dropped: note.dropped ?? [] }} />
+        <div className="rounded-panel bg-surface px-4 py-3.5">
+          <Transcript run={{ result, transcript: words, dropped: note.dropped ?? [] }} />
+        </div>
       ) : null}
+      <SectionLabel>Claims</SectionLabel>
       <ul aria-label="Claims" className="overflow-hidden rounded-panel bg-surface">
         {result.claims.map((c) => (
           <li
