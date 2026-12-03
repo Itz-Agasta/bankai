@@ -4,6 +4,7 @@ import { mkdtemp, truncate, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fakeVision, memoryMeter, memoryTracer, sha256Hex } from "../src/models";
+import { BankaiFailure } from "../src/errors";
 import { hasExif } from "../src/perceive/exif";
 import { loadImage, perceivePhoto, validateField } from "../src/perceive";
 
@@ -163,6 +164,21 @@ describe("perceivePhoto", () => {
       primary: "C2000D6",
       checker: null,
     });
+  });
+
+  test("a replay miss on the checker still surfaces", async () => {
+    const primary = fakeVision("fake-primary", {
+      "*": { plate: null, tags: [], fields: { model: "C2000D6" } },
+    });
+    const miss = new BankaiFailure("PERCEPTION_UNAVAILABLE", "not in replay cache", "checker");
+    const checker = {
+      id: "replay",
+      locate: () => Promise.reject(miss),
+      read: () => Promise.reject(miss),
+    };
+    await expect(
+      perceivePhoto([PLATE], { primary, checker }, memoryMeter(), memoryTracer("t")),
+    ).rejects.toBe(miss);
   });
 
   test("records trace steps in order", async () => {

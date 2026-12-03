@@ -92,7 +92,8 @@ async function perceiveOne(
     call(() => models.primary.read(crop)),
     // The checker has no fallback: a timeout leaves the primary's reading unconfirmed, which
     // lowers agreement and confidence instead of failing the whole verdict.
-    models.checker.read(crop).catch((e: Error) => {
+    (async () => models.checker.read(crop))().catch((e: Error) => {
+      if (e instanceof BankaiFailure) throw e; // a replay miss must surface, not degrade
       tracer.step("read.checker", crop, `failed: ${e.message}`);
       return null;
     }),

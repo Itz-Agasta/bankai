@@ -155,13 +155,18 @@ describe("citations", () => {
 
 describe("verifyEquipment latency", () => {
   test("photos are read together and latency is wall clock, not the sum of calls", async () => {
+    let inFlight = 0;
+    let most = 0;
     const slow = (m: VisionModel): VisionModel => {
-      const wait = async <T>(r: Promise<Metered<T>>) => {
+      const wait = async <T>(r: Promise<Metered<T>>, locate = false) => {
+        if (locate) most = Math.max(most, ++inFlight);
         const v = await r;
-        await Bun.sleep(40);
-        return { ...v, cost: { ...v.cost, ms: 40 } };
+        await Bun.sleep(20);
+        if (locate) inFlight--;
+        // Each call claims a minute: a summed latency would show it.
+        return { ...v, cost: { ...v.cost, ms: 60_000 } };
       };
-      return { ...m, locate: (i) => wait(m.locate(i)), read: (i) => wait(m.read(i)) };
+      return { ...m, locate: (i) => wait(m.locate(i), true), read: (i) => wait(m.read(i)) };
     };
     const m = models(GEN, ["GEN-3"]);
     const v = await verifyEquipment(
@@ -172,9 +177,8 @@ describe("verifyEquipment latency", () => {
         tracer: memoryTracer("t"),
       },
     );
-    // 6 calls of 40 ms; serial photos would take at least 160 ms of wall time.
-    expect(v.latency_ms).toBeGreaterThanOrEqual(80);
-    expect(v.latency_ms).toBeLessThan(150);
+    expect(most).toBeGreaterThanOrEqual(2); // both photos' locates were in flight together
+    expect(v.latency_ms).toBeLessThan(60_000);
   });
 });
 
