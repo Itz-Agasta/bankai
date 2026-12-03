@@ -30,7 +30,7 @@ export function modelConfig(
   defaults: { cacheDir?: string } = {},
 ): ModelConfig {
   return {
-    vision: env.BANKAI_VISION_MODEL || "gemini-3.8-flash",
+    vision: env.BANKAI_VISION_MODEL || "google/gemini-3.8-flash",
     visionFallback: env.BANKAI_VISION_FALLBACK_MODEL || "gemini-3.5-flash-lite",
     checker: env.BANKAI_CHECKER_MODEL || "openai/gpt-6.1-terra",
     speech: env.BANKAI_SPEECH_MODEL || "whisper-large-v3-turbo",

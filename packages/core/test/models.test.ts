@@ -141,7 +141,9 @@ describe("speech config", () => {
   });
 
   test("extraction uses the vision models with their fallback", () => {
-    expect(liveModels(modelConfig({})).extract?.id).toBe("gemini-3.8-flash|gemini-3.5-flash-lite");
+    expect(liveModels(modelConfig({})).extract?.id).toBe(
+      "google/gemini-3.8-flash|gemini-3.5-flash-lite",
+    );
   });
 
   test("replay mode wires speech without a Groq key", () => {

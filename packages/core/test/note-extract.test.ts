@@ -72,6 +72,7 @@ describe("aiExtractor", () => {
     const call = model.doGenerateCalls[0]!;
     expect(call.providerOptions).toEqual({
       google: { structuredOutputs: false, thinkingConfig: { thinkingLevel: "low" } },
+      openrouter: { reasoning: { effort: "low" } },
     });
     expect(JSON.stringify(call.prompt)).toContain("properties");
   });
