@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Route, Switch, useLocation } from "wouter";
 import { StatusBanner } from "./components/status-banner";
 import { useTrackNavigation } from "./lib/nav";
@@ -9,6 +10,8 @@ import { OpenScreen } from "./screens/open";
 import { VerdictScreen } from "./screens/verdict";
 import { WalkScreen } from "./screens/walk";
 
+const LandingPage = lazy(() => import("./landing/LandingPage"));
+
 function NotFound() {
   return <p className="p-6 text-sm text-muted">Nothing here.</p>;
 }
@@ -16,11 +19,19 @@ function NotFound() {
 export function App() {
   const [path] = useLocation();
   useTrackNavigation();
+  if (path === "/" || path === "") {
+    return (
+      <Suspense fallback={null}>
+        <LandingPage />
+      </Suspense>
+    );
+  }
+
   return (
     <>
       <StatusBanner />
       <Switch>
-        <Route path="/" component={WalkScreen} />
+        <Route path="/walk" component={WalkScreen} />
         <Route path="/capture" component={CaptureScreen} />
         <Route path="/v/:id" component={VerdictScreen} />
         <Route path="/notes" component={NoteRecordScreen} />

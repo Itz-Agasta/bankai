@@ -8,6 +8,6 @@
     "types": ["bun", "vite/client"],
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src", "test", "vite.config.ts"],
+  "include": ["src", "src/landing/generated/home.json", "test", "vite.config.ts"],
   "references": [{ "path": "../../packages/schemas" }]
 }
