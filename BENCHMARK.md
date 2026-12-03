@@ -10,7 +10,7 @@ Each scenario is one unit on a site walk: one to three photos, a location, and t
 - **Selective accuracy:** accuracy on the cases Bankai answered itself. This is the trust number: 100% means no confident wrong answer.
 - **Coverage:** the share of cases Bankai answered instead of handing to a person.
 - **Real test:** the same three numbers on real photos only (14 held-out cases), because synthetic plates are easier.
-- **Fabricated records:** a verdict that names a unit the project doesn't have, or names any unit when the scenario's unit isn't in the project. It counts every split, not only the test split. Every row in this file has 0. Claims without a citation are removed before output by design, so they can't reach a verdict.
+- **Fabricated records:** a verdict that names a unit the project doesn't have, or names any unit when the scenario's unit isn't in the project. It counts every split, not only the test split. Every row in this file has 0. A check that ends up without a citation is turned into `unknown` before output, and the verdict goes to a person.
 - **Latency:** wall-clock time per case, from photos in to verdict out.
 
 ## Results
