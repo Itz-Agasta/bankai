@@ -1,0 +1,30 @@
+@source not "./generated";
+
+@theme {
+  --font-landing: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
+  --color-forest: #0a281e;
+  --color-success: #196c49;
+}
+
+@theme inline {
+  --color-card: var(--landing-card);
+  --color-card-foreground: var(--ink);
+  --color-primary: var(--ink);
+  --color-primary-foreground: var(--landing-card);
+  --color-secondary-foreground: var(--ink);
+  --color-landing-muted: var(--landing-muted);
+}
+
+.bankai-landing {
+  --surface: #f2f4ef;
+  --ink: #10372a;
+  --landing-card: #fff;
+  --raised: #e4eee7;
+  --landing-muted: #e9eee9;
+  --muted: #5d7166;
+  --well: #8fd3ae;
+  --line: #d9e2da;
+  --line-strong: #cdd8cf;
+  --ink-2: #2f8f62;
+  --block: #a8342a;
+}

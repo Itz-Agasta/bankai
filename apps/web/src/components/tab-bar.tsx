@@ -5,7 +5,7 @@ import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { href: "/", label: "Walk", icon: ScanLine, match: (p: string) => p === "/" },
+  { href: "/walk", label: "Walk", icon: ScanLine, match: (p: string) => p === "/walk" },
   {
     href: "/capture",
     label: "Check",
