@@ -60,6 +60,8 @@ export function aiVision(id: string, model: LanguageModel): VisionModel {
       temperature: 0,
       // A hung call must fail so withFallback can switch models.
       timeout: CALL_TIMEOUT_MS,
+      // A plate read is under 300 tokens; uncapped, OpenRouter reserves the full window against credit.
+      maxOutputTokens: 1024,
       output: Output.object({ schema }),
       providerOptions,
       messages: [

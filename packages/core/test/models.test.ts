@@ -260,5 +260,7 @@ describe("aiVision request", () => {
       openrouter: { reasoning: { effort: "low" } },
     });
     expect(JSON.stringify(call.prompt)).toContain("properties");
+    // Without a cap OpenRouter reserves the model's whole output window against the balance.
+    expect(call.maxOutputTokens).toBe(1024);
   });
 });
