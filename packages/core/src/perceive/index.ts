@@ -90,16 +90,22 @@ async function perceiveOne(
   const crop = !plate || noCrop ? img : await cropPadded(img, plate);
   const [p, c] = await Promise.all([
     call(() => models.primary.read(crop)),
-    call(() => models.checker.read(crop)),
+    // The checker has no fallback: a timeout leaves the primary's reading unconfirmed, which
+    // lowers agreement and confidence instead of failing the whole verdict.
+    models.checker.read(crop).catch((e: Error) => {
+      tracer.step("read.checker", crop, `failed: ${e.message}`);
+      return null;
+    }),
   ]);
   for (const [step, r] of [
     ["read.primary", p],
     ["read.checker", c],
   ] as const) {
+    if (!r) continue;
     meter.record(r.cost.model, r.cost.ms, r.cost.usd);
     tracer.step(step, crop, `${Object.keys(r.value).length} fields`, r.cost);
   }
-  const { kept: merged, dropped: lost } = mergeReadings(p.value, c.value);
+  const { kept: merged, dropped: lost } = mergeReadings(p.value, c?.value ?? {});
   tracer.step("merge", crop, merged.map((m) => m.field).join(",") || "none");
   for (const m of merged) {
     observations.push({

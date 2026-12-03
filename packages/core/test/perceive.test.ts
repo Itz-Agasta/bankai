@@ -147,6 +147,24 @@ describe("perceivePhoto", () => {
     });
   });
 
+  test("a checker outage leaves the primary's reading, unconfirmed", async () => {
+    const k = await key(PLATE);
+    const primary = fakeVision("fake-primary", {
+      [k]: { plate: BOX, tags: [], fields: {} },
+      "*": { plate: null, tags: [], fields: { manufacturer: "Cummins", model: "C2000D6" } },
+    });
+    const checker = {
+      id: "down",
+      locate: () => Promise.reject(new Error("x")),
+      read: () => Promise.reject(new Error("timed out")),
+    };
+    const r = await perceivePhoto([PLATE], { primary, checker }, memoryMeter(), memoryTracer("t"));
+    expect(r.observations.find((o) => o.field === "model")?.model_votes).toEqual({
+      primary: "C2000D6",
+      checker: null,
+    });
+  });
+
   test("records trace steps in order", async () => {
     const r = await run({ model: "C2000D6" }, { model: "C2000D6" });
     expect(r.tracer.events().map((e) => e.step)).toEqual([
