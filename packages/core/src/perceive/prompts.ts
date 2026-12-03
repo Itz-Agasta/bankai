@@ -1,5 +1,5 @@
 /** Bump when a prompt or output schema changes: it is part of every cache key. */
-export const PROMPT_VERSION = "2";
+export const PROMPT_VERSION = "3";
 
 export const LOCATE_PROMPT = `You are looking at a photo taken on a data center construction site.
 Find the equipment nameplate (the metal or plastic plate with manufacturer, model, serial and ratings).
@@ -11,6 +11,7 @@ Do not guess. Return an empty list if no tag is readable.`;
 export const READ_PROMPT = `This is a crop of an equipment nameplate.
 Copy the printed text for each field exactly as it appears on the plate, without the unit suffix for ratings
 (voltage "415/240", kva "2000", kw "1600", phase "3", frequency "50").
+When the plate prints both an input and an output rating, give the input (supply) voltage.
 Use null for any field that is not printed or that you cannot read with certainty.
 Never infer, complete or correct a value from what the equipment usually is. A wrong value is worse than null.`;
 

@@ -4,6 +4,7 @@ import { mkdtemp, truncate, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fakeVision, memoryMeter, memoryTracer, sha256Hex } from "../src/models";
+import { BankaiFailure } from "../src/errors";
 import { hasExif } from "../src/perceive/exif";
 import { loadImage, perceivePhoto, validateField } from "../src/perceive";
 
@@ -76,10 +77,23 @@ describe("perceivePhoto", () => {
   });
 
   test("a photo with no nameplate gives no observations", async () => {
-    const r = await run({ model: "C2000D6" }, { model: "C2000D6" }, BLANK);
+    const r = await run({}, {}, BLANK);
     expect(r.noNameplate).toBe(true);
     expect(r.observations).toEqual([]);
     expect(r.retake).toBeNull();
+  });
+
+  test("a close-up plate the locate step misses is still read whole", async () => {
+    const r = await run(
+      { manufacturer: "Cummins", model: "C2000D6" },
+      { manufacturer: "Cummins", model: "C2000D6" },
+      BLANK,
+    );
+    expect(r.noNameplate).toBe(false);
+    expect(r.observations.find((o) => o.field === "model")?.evidence).toEqual({
+      kind: "photo_region",
+      ref: "blank.jpg#full",
+    });
   });
 
   test("sentinel words are not readings", async () => {
@@ -132,6 +146,39 @@ describe("perceivePhoto", () => {
     ).rejects.toMatchObject({
       code: "PERCEPTION_UNAVAILABLE",
     });
+  });
+
+  test("a checker outage leaves the primary's reading, unconfirmed", async () => {
+    const k = await key(PLATE);
+    const primary = fakeVision("fake-primary", {
+      [k]: { plate: BOX, tags: [], fields: {} },
+      "*": { plate: null, tags: [], fields: { manufacturer: "Cummins", model: "C2000D6" } },
+    });
+    const checker = {
+      id: "down",
+      locate: () => Promise.reject(new Error("x")),
+      read: () => Promise.reject(new Error("timed out")),
+    };
+    const r = await perceivePhoto([PLATE], { primary, checker }, memoryMeter(), memoryTracer("t"));
+    expect(r.observations.find((o) => o.field === "model")?.model_votes).toEqual({
+      primary: "C2000D6",
+      checker: null,
+    });
+  });
+
+  test("a replay miss on the checker still surfaces", async () => {
+    const primary = fakeVision("fake-primary", {
+      "*": { plate: null, tags: [], fields: { model: "C2000D6" } },
+    });
+    const miss = new BankaiFailure("PERCEPTION_UNAVAILABLE", "not in replay cache", "checker");
+    const checker = {
+      id: "replay",
+      locate: () => Promise.reject(miss),
+      read: () => Promise.reject(miss),
+    };
+    await expect(
+      perceivePhoto([PLATE], { primary, checker }, memoryMeter(), memoryTracer("t")),
+    ).rejects.toBe(miss);
   });
 
   test("records trace steps in order", async () => {

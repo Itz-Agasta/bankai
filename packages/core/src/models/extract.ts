@@ -3,6 +3,7 @@ import { generateText, Output, type LanguageModel } from "ai";
 import { z } from "zod";
 import { NOTE_PROMPT, NOTE_PROMPT_VERSION } from "../note/prompts";
 import { cacheFor, eitherOf, type CacheOpts } from "./cache";
+import { jsonMode } from "./ai";
 import { costUsd } from "./config";
 import { sha256Hex } from "./hash";
 import type { Metered } from "./types";
@@ -64,14 +65,15 @@ export function aiExtractor(id: string, model: LanguageModel): ExtractModel {
     id,
     async extract(input) {
       const started = performance.now();
+      const mode = jsonMode(ExtractOut);
       const r = await generateText({
         model,
         temperature: 0,
         timeout: CALL_TIMEOUT_MS,
         output: Output.object({ schema: ExtractOut }),
         // Default thinking made one note take 40 s and $0.02 (2026-11-16); reading a transcript needs little. 3.8 Flash refuses "minimal".
-        providerOptions: { google: { thinkingConfig: { thinkingLevel: "low" } } },
-        system: NOTE_PROMPT,
+        providerOptions: mode.providerOptions,
+        system: NOTE_PROMPT + mode.shape,
         prompt: render(input),
       });
       const ms = Math.round(performance.now() - started);

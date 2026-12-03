@@ -141,7 +141,9 @@ describe("speech config", () => {
   });
 
   test("extraction uses the vision models with their fallback", () => {
-    expect(liveModels(modelConfig({})).extract?.id).toBe("gemini-3.8-flash|gemini-3.5-flash-lite");
+    expect(liveModels(modelConfig({})).extract?.id).toBe(
+      "google/gemini-3.8-flash|gemini-3.5-flash-lite",
+    );
   });
 
   test("replay mode wires speech without a Groq key", () => {
@@ -221,5 +223,44 @@ describe("aiVision.choose", () => {
       { field: "kva", options: ["2000", "2500"] },
     ]);
     expect(r.value).toEqual({});
+  });
+});
+
+describe("aiVision request", () => {
+  test("uses JSON mode with the shape in the prompt and low reasoning on both providers", async () => {
+    const { MockLanguageModelV4 } = await import("ai/test");
+    const { aiVision } = await import("../src/models/ai");
+    const model = new MockLanguageModelV4({
+      doGenerate: {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify({
+              manufacturer: "Cummins",
+              ...Object.fromEntries(
+                ["model", "serial", "tag", "voltage", "kva", "kw", "phase", "frequency"].map(
+                  (k) => [k, null],
+                ),
+              ),
+            }),
+          },
+        ],
+        finishReason: { unified: "stop", raw: "stop" },
+        usage: {
+          inputTokens: { total: 10, noCache: 10, cacheRead: 0, cacheWrite: 0 },
+          outputTokens: { total: 5, text: 5, reasoning: 0 },
+        },
+        warnings: [],
+      },
+    });
+    await aiVision("gemini-3.8-flash", model).read(IMG);
+    const call = model.doGenerateCalls[0]!;
+    expect(call.providerOptions).toEqual({
+      google: { structuredOutputs: false, thinkingConfig: { thinkingLevel: "low" } },
+      openrouter: { reasoning: { effort: "low" } },
+    });
+    expect(JSON.stringify(call.prompt)).toContain("properties");
+    // Without a cap OpenRouter reserves the model's whole output window against the balance.
+    expect(call.maxOutputTokens).toBe(1024);
   });
 });
