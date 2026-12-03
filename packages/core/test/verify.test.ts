@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, test } from "bun:test";
 import type { Check, Field, Verdict } from "@bankai/schemas";
 import { join } from "node:path";
 import { fakeVision, memoryTracer } from "../src/models";
-import type { BBox } from "../src/models/types";
+import type { BBox, Metered, VisionModel } from "../src/models/types";
 import type { Project } from "../src/project/types";
 import { confidence, decideStatus, dropUncited, verifyEquipment } from "../src/verify";
 import { loadMini } from "./helpers";
@@ -77,7 +77,7 @@ describe("verifyEquipment", () => {
   });
 
   test("a blank photo needs a human: no nameplate found", async () => {
-    const v = await verify({ photo: BLANK, location: "PAD-B", tags: [], plate: null });
+    const v = await verify({ photo: BLANK, location: "PAD-B", tags: [], plate: null, fields: {} });
     expect(v.status).toBe("needs_human");
     expect(v.retake_request).toEqual({ region: "nameplate", why: "no nameplate found" });
     expect(v.install_readiness.status).toBe("unknown");
@@ -150,6 +150,35 @@ describe("citations", () => {
       const keys = c.citations.map((x) => `${x.kind}|${x.ref}|${x.quote ?? ""}`);
       expect(new Set(keys).size).toBe(keys.length);
     }
+  });
+});
+
+describe("verifyEquipment latency", () => {
+  test("photos are read together and latency is wall clock, not the sum of calls", async () => {
+    let inFlight = 0;
+    let most = 0;
+    const slow = (m: VisionModel): VisionModel => {
+      const wait = async <T>(r: Promise<Metered<T>>, locate = false) => {
+        if (locate) most = Math.max(most, ++inFlight);
+        const v = await r;
+        await Bun.sleep(20);
+        if (locate) inFlight--;
+        // Each call claims a minute: a summed latency would show it.
+        return { ...v, cost: { ...v.cost, ms: 60_000 } };
+      };
+      return { ...m, locate: (i) => wait(m.locate(i), true), read: (i) => wait(m.read(i)) };
+    };
+    const m = models(GEN, ["GEN-3"]);
+    const v = await verifyEquipment(
+      { photos: [PLATE, BLANK], location: "PAD-B" },
+      {
+        project: mini,
+        models: { primary: slow(m.primary), checker: slow(m.checker) },
+        tracer: memoryTracer("t"),
+      },
+    );
+    expect(most).toBeGreaterThanOrEqual(2); // both photos' locates were in flight together
+    expect(v.latency_ms).toBeLessThan(60_000);
   });
 });
 

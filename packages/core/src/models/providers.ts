@@ -21,8 +21,17 @@ export function liveModels(cfg: ModelConfig): Models {
     if (!PRICES[id])
       throw new Error(`No price for model ${id}: add it to PRICES in models/config.ts`);
   }
-  const vision = (id: string) => withCache(aiVision(id, google(id)), cache);
-  const extract = (id: string) => withExtractCache(aiExtractor(id, google(id)), cache);
+  // "google/..." ids go through OpenRouter pinned to Vertex: AI Studio has the responseSchema
+  // slowdown, Vertex did not (2026-12-03 A/B). JSON mode, the shape is in the prompt.
+  const visionModel = (id: string) =>
+    id.startsWith("google/")
+      ? openrouter(id, {
+          provider: { order: ["google-vertex"] },
+          extraBody: { response_format: { type: "json_object" } },
+        })
+      : google(id);
+  const vision = (id: string) => withCache(aiVision(id, visionModel(id)), cache);
+  const extract = (id: string) => withExtractCache(aiExtractor(id, visionModel(id)), cache);
   const models: Models = {
     primary: withFallback(vision(cfg.vision), vision(cfg.visionFallback)),
     checker: withCache(aiVision(cfg.checker, openrouter(cfg.checker)), cache),
