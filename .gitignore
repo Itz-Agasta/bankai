@@ -12,3 +12,9 @@ __pycache__/
 .venv/
 .cache/
 .bankai/
+
+# Deck (submission artifact, kept out of the repo)
+deck/
+Bankai-Kaya-Track02.pptx
+Bankai-Kaya-Track02.pdf
+

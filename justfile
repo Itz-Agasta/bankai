@@ -1,23 +1,111 @@
+# List the recipes.
+default:
+    @just --list
+
+# Install dependencies (Bun 1.4.4).
+install:
+    bun install
+
+# --- develop -----------------------------------------------------------
+
+# Serve the JSON API on :8787 (the phone app proxies /api here).
+serve project="data/projects/alpha" port="8787":
+    bun apps/cli/src/main.ts serve --project "{{project}}" --port "{{port}}"
+
+# Serve the replay-only demo on a throwaway copy of the project.
+demo project="data/projects/alpha" port="8787":
+    bun apps/cli/src/main.ts serve --project "{{project}}" --port "{{port}}" --demo
+
+# Run the phone app on :5173 against the API on :8787.
 web:
     bun run --cwd apps/web dev
 
+# Run the phone app over HTTPS so a real phone can use the camera.
+web-phone:
+    bun run --cwd apps/web dev:phone
+
+# Serve the MCP tools and skill over stdio.
+mcp project="data/projects/alpha":
+    bun apps/cli/src/main.ts mcp --project "{{project}}"
+
+# --- command line ------------------------------------------------------
+
+# Check photos against the project records.
+verify project +photos:
+    bun apps/cli/src/main.ts verify {{photos}} --project "{{project}}"
+
+# Same, with the location the unit was found at.
+verify-at project location +photos:
+    bun apps/cli/src/main.ts verify {{photos}} --project "{{project}}" --location "{{location}}"
+
+# Turn a spoken site note into cited claims and proposed updates.
+note project audio:
+    bun apps/cli/src/main.ts note "{{audio}}" --project "{{project}}"
+
+# List open items (flagged or needing a human), oldest first.
+status project="data/projects/alpha":
+    bun apps/cli/src/main.ts status --project "{{project}}"
+
+# --- quality -----------------------------------------------------------
+
+# Run the unit tests.
 test:
     bun test
 
-check:
-    bunx oxlint && bunx oxfmt --write . && bunx knip
-
-check-ci:
-    bunx oxlint --deny-warnings && bunx oxfmt --check . && bunx knip
-
+# Type-check every workspace.
 types:
     bunx tsc -b
 
+# Lint, format (rewrites files) and check for unused code.
+check:
+    bunx oxlint && bunx oxfmt --write . && bunx knip
+
+# What CI runs: read-only lint, format and unused-code checks.
+check-ci:
+    bunx oxlint --deny-warnings && bunx oxfmt --check . && bunx knip
+
+# The full CI gate locally.
+ci: check-ci types test
+    just validate-data data/fixtures/mini
+    just validate-eval
+    just validate-eval eval/fixtures data/fixtures
+    just eval-fake
+    @if [ -d data/projects/alpha ]; then just validate-data data/projects/alpha; fi
+
+# --- data --------------------------------------------------------------
+
+# Validate one project folder against the schemas.
 validate-data dir:
     bun packages/core/scripts/validate-data.ts "{{dir}}"
 
+# Validate a labelled eval set and the projects its scenarios name.
 validate-eval set="eval" projects="data/projects":
     bun packages/core/scripts/validate-eval.ts "{{set}}" "{{projects}}"
 
-strip-exif dir:
+# Strip EXIF from every photo in a folder (default: the eval photos).
+strip-exif dir="eval/photos":
     bun packages/core/scripts/strip-exif.ts "{{dir}}"
+
+# --- eval --------------------------------------------------------------
+
+# Score the live models on the labelled set and write EVAL_REPORT.md.
+eval set="eval" projects="data/projects" out="eval/out":
+    bun apps/cli/src/main.ts eval --set "{{set}}" --projects "{{projects}}" --out "{{out}}"
+
+# Score the scripted fake models (no keys, no cost).
+eval-fake set="eval/fixtures" projects="data/fixtures" out="eval/out":
+    bun apps/cli/src/main.ts eval --set "{{set}}" --projects "{{projects}}" --fake --out "{{out}}"
+
+# --- build -------------------------------------------------------------
+
+# Build the phone app for production.
+build:
+    bun run --cwd apps/web build
+
+# Preview the production build on :4173.
+preview:
+    bun run --cwd apps/web preview
+
+# Build the container image used for deployment.
+image:
+    docker build -t bankai .
