@@ -64,6 +64,7 @@ function ratingCoverage(project: Project, tag: string | null, obs: Observation[]
 export async function verifyEquipment(input: VerifyInput, deps: VerifyDeps): Promise<Verdict> {
   const { project, models, tracer } = deps;
   const meter = memoryMeter();
+  const started = performance.now();
   const runId = deps.runId ?? crypto.randomUUID();
   const perception = await perceivePhoto(input.photos, models, meter, tracer, {
     noCrop: input.noCrop,
@@ -72,7 +73,9 @@ export async function verifyEquipment(input: VerifyInput, deps: VerifyDeps): Pro
   const done = (
     v: Omit<Verdict, "id" | "models" | "cost_usd" | "latency_ms" | "install_readiness">,
   ): Verdict => {
-    const verdict = dropUncited({ id: runId, ...v, ...meter.total() });
+    // Calls run in parallel, so the user waits the wall clock, not the sum of call times.
+    const latency_ms = Math.round(performance.now() - started);
+    const verdict = dropUncited({ id: runId, ...v, ...meter.total(), latency_ms });
     tracer.step("decide", runId, `${verdict.status} ${verdict.confidence}`);
     return verdict;
   };

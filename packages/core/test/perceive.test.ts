@@ -76,10 +76,23 @@ describe("perceivePhoto", () => {
   });
 
   test("a photo with no nameplate gives no observations", async () => {
-    const r = await run({ model: "C2000D6" }, { model: "C2000D6" }, BLANK);
+    const r = await run({}, {}, BLANK);
     expect(r.noNameplate).toBe(true);
     expect(r.observations).toEqual([]);
     expect(r.retake).toBeNull();
+  });
+
+  test("a close-up plate the locate step misses is still read whole", async () => {
+    const r = await run(
+      { manufacturer: "Cummins", model: "C2000D6" },
+      { manufacturer: "Cummins", model: "C2000D6" },
+      BLANK,
+    );
+    expect(r.noNameplate).toBe(false);
+    expect(r.observations.find((o) => o.field === "model")?.evidence).toEqual({
+      kind: "photo_region",
+      ref: "blank.jpg#full",
+    });
   });
 
   test("sentinel words are not readings", async () => {

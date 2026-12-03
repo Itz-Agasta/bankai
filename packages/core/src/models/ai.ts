@@ -25,7 +25,23 @@ const ReadOut = z.object({
   frequency: text,
 });
 
-const CALL_TIMEOUT_MS = 60_000;
+// Past this the fallback model gets its turn; a healthy read answers in under 10 s.
+const CALL_TIMEOUT_MS = 20_000;
+
+/**
+ * Gemini 3.8 Flash answers 2-6x slower when sent a responseSchema (Google regression since
+ * 2026-11-23). JSON mode with the schema in the prompt answers the same, and the AI SDK still
+ * validates the reply against the zod schema. Low thinking: reading a plate needs little.
+ */
+export function jsonMode(schema: z.ZodType) {
+  return {
+    shape: `\nReply with only a JSON object matching this JSON Schema: ${JSON.stringify(z.toJSONSchema(schema))}`,
+    providerOptions: {
+      google: { structuredOutputs: false, thinkingConfig: { thinkingLevel: "low" } },
+      openrouter: { reasoning: { effort: "low" } },
+    },
+  };
+}
 
 const mediaType = (img: Uint8Array) =>
   img[0] === 0x89 ? "image/png" : img[0] === 0x52 && img[8] === 0x57 ? "image/webp" : "image/jpeg";
@@ -38,17 +54,19 @@ export function aiVision(id: string, model: LanguageModel): VisionModel {
     img: Uint8Array,
   ): Promise<Metered<z.infer<S>>> {
     const started = performance.now();
+    const { shape, providerOptions } = jsonMode(schema);
     const r = await generateText({
       model,
       temperature: 0,
       // A hung call must fail so withFallback can switch models.
       timeout: CALL_TIMEOUT_MS,
       output: Output.object({ schema }),
+      providerOptions,
       messages: [
         {
           role: "user",
           content: [
-            { type: "text", text: prompt },
+            { type: "text", text: prompt + shape },
             { type: "file", data: img, mediaType: mediaType(img) },
           ],
         },
