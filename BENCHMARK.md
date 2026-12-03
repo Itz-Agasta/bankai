@@ -1,28 +1,28 @@
 # How we chose Bankai's models
 
-Bankai reads a nameplate with two model families and lets rules decide the verdict. We measured six setups for that reading step on the same 65 test scenarios. The current setup, Gemini 3.8 Flash through Vertex with GPT-6.1 Terra as the checker, scores 97.1% verdict accuracy with no wrong answers among the cases it answers, and checks a unit in a median 16.3s (90th percentile, or p90, 22.8s). Every alternative we tried scored lower on accuracy, coverage or both. The full current run is in [EVAL_REPORT.md](EVAL_REPORT.md).
+Bankai reads a nameplate with two model families and lets rules decide the verdict. We measured seven setups for that reading step on the same set of 65 scenarios, and report the 34 held out for testing. The current setup, Gemini 3.8 Flash through Vertex with GPT-6.1 Terra as the checker, scores 97.1% verdict accuracy with no wrong answers among the cases it answers, and checks a unit in a median 16.3s (90th percentile, or p90, 22.8s). Every alternative we tried scored lower on accuracy, coverage or both. The full current run is in [EVAL_REPORT.md](EVAL_REPORT.md).
 
 ## What the benchmark measures
 
 Each scenario is one unit on a site walk: one to three photos, a location, and the verdict a person wrote down for it before Bankai saw it. The set and its splits are described in [the dataset guide](docs/dataset.md#splits-and-metrics). The numbers here use these metrics:
 
-- **Verdict accuracy:** the share of held-out scenarios where status, unit and the set of failing checks all match the key. A case handed to a person counts as wrong.
+- **Verdict accuracy:** the share of held-out scenarios where status, unit and the set of failing checks all match the key, plus the list of candidate units when the scenario gives one. A case handed to a person counts as wrong.
 - **Selective accuracy:** accuracy on the cases Bankai answered itself. This is the trust number: 100% means no confident wrong answer.
 - **Coverage:** the share of cases Bankai answered instead of handing to a person.
 - **Real test:** the same three numbers on real photos only (14 held-out cases), because synthetic plates are easier.
-- **Fabricated records:** any vendor, model or citation that isn't in the project files. Every row in this file has 0.
+- **Fabricated records:** a verdict that names a unit the project doesn't have, or names any unit when the scenario's unit isn't in the project. It counts every split, not only the test split. Every row in this file has 0. Claims without a citation are removed before output by design, so they can't reach a verdict.
 - **Latency:** wall-clock time per case, from photos in to verdict out.
 
 ## Results
 
-Every setup ran against the same 65 scenarios and 466 labelled fields. The first two rows are full cold runs: empty answer cache, every model call live.
+Every setup ran against the same 65 scenarios and 466 labelled fields; the accuracy columns cover the 34 held-out test cases. The first two rows are full cold runs: empty answer cache, every model call live.
 
 | Setup | Verdict | Selective | Coverage | Real test (verdict / selective / coverage) | Latency per case | Cost, whole run |
 |---|---|---|---|---|---|---|
 | Current: Gemini 3.8 Flash via Vertex, Terra checker | 97.1% | 100% | 76.5% | 92.9% / 100% / 50.0% | median 16.3s, p90 22.8s | $0.74 |
 | Before: same models, direct Gemini API with a response schema, photos read in turn | 91.2% | 100% | 70.6% | 78.6% / 100% / 35.7% | median 64s, p90 123s | $0.98 |
 
-The experiments below changed one part of the current setup at a time. They ran before two perception fixes landed (see [what changed along the way](#what-changed-along-the-way)), so compare them with the baseline row, not with the final one.
+The experiments below changed one part of the current setup at a time. They ran before the voltage fix and the checker-timeout change landed (see [what changed along the way](#what-changed-along-the-way)), so compare them with the baseline row, not with the final one.
 
 | Experiment | Verdict | Selective | Coverage | Real test (verdict / selective / coverage) |
 |---|---|---|---|---|
