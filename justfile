@@ -29,8 +29,20 @@ serve *args:
             *) positional+=("$arg") ;;
         esac
     done
+    if (( ${#positional[@]} > 2 )); then
+        echo "serve: too many arguments (expected at most project and port)" >&2
+        exit 2
+    fi
     if (( ${#positional[@]} > 0 )); then project="${positional[0]}"; fi
     if (( ${#positional[@]} > 1 )); then port="${positional[1]}"; fi
+    if [[ -z "$project" ]]; then
+        echo "serve: project must not be empty" >&2
+        exit 2
+    fi
+    if [[ -z "$port" ]]; then
+        echo "serve: port must not be empty" >&2
+        exit 2
+    fi
     exec bun apps/cli/src/main.ts serve --project "$project" --port "$port"
 
 # Serve the replay-only demo on a throwaway copy of the project.
@@ -49,8 +61,20 @@ demo *args:
             *) positional+=("$arg") ;;
         esac
     done
+    if (( ${#positional[@]} > 2 )); then
+        echo "demo: too many arguments (expected at most project and port)" >&2
+        exit 2
+    fi
     if (( ${#positional[@]} > 0 )); then project="${positional[0]}"; fi
     if (( ${#positional[@]} > 1 )); then port="${positional[1]}"; fi
+    if [[ -z "$project" ]]; then
+        echo "demo: project must not be empty" >&2
+        exit 2
+    fi
+    if [[ -z "$port" ]]; then
+        echo "demo: port must not be empty" >&2
+        exit 2
+    fi
     exec bun apps/cli/src/main.ts serve --project "$project" --port "$port" --demo
 
 # Run the phone app on :5173 against the API on :8787.
