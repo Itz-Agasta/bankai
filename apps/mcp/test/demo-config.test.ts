@@ -26,9 +26,11 @@ describe("demo models", () => {
     const empty = await mkdtemp(join(tmpdir(), "bankai-empty-cache-"));
     try {
       const m = demoModels(demoConfig({ OPENROUTER_API_KEY: "k", BANKAI_CACHE_DIR: empty }));
-      await expect(m.speech!.transcribe(new Uint8Array([1, 2, 3]), "")).rejects.toThrow(
-        "not in replay cache",
-      );
+      const e = (await m.speech!.transcribe(new Uint8Array([1, 2, 3]), "").catch((x) => x)) as {
+        detail?: string;
+      };
+      // Both speech models miss the cache; neither tries Groq.
+      expect(e.detail?.match(/not in replay cache/g)).toHaveLength(2);
     } finally {
       await rm(empty, { recursive: true, force: true });
     }
