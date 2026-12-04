@@ -35,7 +35,7 @@ just validate-eval
 just eval-fake   # eval on the scripted models, no keys or cost
 ```
 
-`just --list` has the rest: `verify`, `note`, `status`, `mcp`, `eval`, `build`, `image`. Bun 1.4.4 and `just` required.
+`just --list` shows every recipe, including `verify`, `verify-at`, `note`, `status`, `mcp`, `strip-exif`, `eval`, `build` and `image`. Bun 1.4.4 and `just` required.
 
 ## Working rules
 

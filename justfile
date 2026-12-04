@@ -30,13 +30,19 @@ mcp project="data/projects/alpha":
 
 # --- command line ------------------------------------------------------
 
-# Check photos against the project records.
+# Check photos against the project records (paths may contain spaces).
+[positional-arguments]
 verify project +photos:
-    bun apps/cli/src/main.ts verify {{photos}} --project "{{project}}"
+    #!/usr/bin/env bash
+    set -euo pipefail
+    bun apps/cli/src/main.ts verify --project "$1" -- "${@:2}"
 
 # Same, with the location the unit was found at.
+[positional-arguments]
 verify-at project location +photos:
-    bun apps/cli/src/main.ts verify {{photos}} --project "{{project}}" --location "{{location}}"
+    #!/usr/bin/env bash
+    set -euo pipefail
+    bun apps/cli/src/main.ts verify --project "$1" --location "$2" -- "${@:3}"
 
 # Turn a spoken site note into cited claims and proposed updates.
 note project audio:
