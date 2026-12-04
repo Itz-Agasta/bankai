@@ -44,7 +44,7 @@ Bankai keeps state between runs:
 
 - **Memory**: a SQLite store at `.bankai/state.db` keeps verdicts, notes, open items and proposed updates across restarts
 - **Trace**: every pipeline step records its input hash, summary, model, latency and cost, and `explain` returns it
-- **Replay**: `bankai serve --demo` answers only from recorded model responses, so the demo needs no API keys
+- **Replay**: `bankai serve --demo` answers from recorded model responses first; with `OPENROUTER_API_KEY` or `GEMINI_API_KEY` set, an unrecorded photo goes to the live models, and an unrecorded note too when `GROQ_API_KEY` is also set. Without keys, or with `BANKAI_REPLAY=1`, it answers only what was recorded
 
 ## Project data
 

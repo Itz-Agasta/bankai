@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { existsSync, readdirSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -8,7 +8,14 @@ import { cleanup, miniProject, PLATE } from "./helpers";
 import { form, startTest, stopAll } from "./http-helpers";
 
 const stops: (() => Promise<void>)[] = [];
+// Bun loads .env: without this a local run would see live keys that CI never has.
+const KEYS = ["OPENROUTER_API_KEY", "GEMINI_API_KEY"] as const;
+const saved = Object.fromEntries(KEYS.map((k) => [k, process.env[k]]));
+beforeAll(() => {
+  for (const k of KEYS) delete process.env[k];
+});
 afterAll(async () => {
+  for (const k of KEYS) if (saved[k] !== undefined) process.env[k] = saved[k];
   for (const s of stops) await s();
   await stopAll();
   await cleanup();
@@ -108,6 +115,17 @@ describe("demo mode", () => {
       if (prev === undefined) delete process.env.BANKAI_CACHE_DIR;
       else process.env.BANKAI_CACHE_DIR = prev;
       await rm(empty, { recursive: true, force: true });
+    }
+  });
+
+  test("a keyed demo is not replay-only", async () => {
+    process.env.OPENROUTER_API_KEY = "k";
+    try {
+      const s = await startTest({ demo: true });
+      const h = (await (await fetch(s.at("/api/health"))).json()) as { replay: boolean };
+      expect(h.replay).toBe(false);
+    } finally {
+      delete process.env.OPENROUTER_API_KEY;
     }
   });
 
