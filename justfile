@@ -13,12 +13,45 @@ install:
 # --- develop -----------------------------------------------------------
 
 # Serve the JSON API on :8787 (the phone app proxies /api here).
-serve project="data/projects/alpha" port="8787":
-    bun apps/cli/src/main.ts serve --project "{{project}}" --port "{{port}}"
+# Defaults: project=data/projects/alpha, port=8787. Arguments may be named
+# (`just serve project=data/projects/beta port=9000`) or positional.
+serve *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    project="data/projects/alpha"
+    port="8787"
+    positional=()
+    for arg in "$@"; do
+        case "$arg" in
+            project=*) project="${arg#project=}" ;;
+            port=*) port="${arg#port=}" ;;
+            *=*) echo "serve: unknown argument '$arg' (use project=... or port=...)" >&2; exit 2 ;;
+            *) positional+=("$arg") ;;
+        esac
+    done
+    if (( ${#positional[@]} > 0 )); then project="${positional[0]}"; fi
+    if (( ${#positional[@]} > 1 )); then port="${positional[1]}"; fi
+    exec bun apps/cli/src/main.ts serve --project "$project" --port "$port"
 
 # Serve the replay-only demo on a throwaway copy of the project.
-demo project="data/projects/alpha" port="8787":
-    bun apps/cli/src/main.ts serve --project "{{project}}" --port "{{port}}" --demo
+# Same arguments as `serve`.
+demo *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    project="data/projects/alpha"
+    port="8787"
+    positional=()
+    for arg in "$@"; do
+        case "$arg" in
+            project=*) project="${arg#project=}" ;;
+            port=*) port="${arg#port=}" ;;
+            *=*) echo "demo: unknown argument '$arg' (use project=... or port=...)" >&2; exit 2 ;;
+            *) positional+=("$arg") ;;
+        esac
+    done
+    if (( ${#positional[@]} > 0 )); then project="${positional[0]}"; fi
+    if (( ${#positional[@]} > 1 )); then port="${positional[1]}"; fi
+    exec bun apps/cli/src/main.ts serve --project "$project" --port "$port" --demo
 
 # Run the phone app on :5173 against the API on :8787.
 web:
