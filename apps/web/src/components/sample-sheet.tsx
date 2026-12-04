@@ -60,17 +60,20 @@ export function SampleSheet({
 export function SampleRow({
   label,
   icon,
+  disabled,
   onOpen,
 }: {
   label: string;
   icon: ReactNode;
+  disabled?: boolean;
   onOpen: () => void;
 }) {
   return (
     <button
       type="button"
+      disabled={disabled}
       onClick={onOpen}
-      className="press grid min-h-16 w-full grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3.5 rounded-panel bg-surface px-4 py-3 text-left active:bg-well"
+      className="press grid min-h-16 w-full grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3.5 rounded-panel bg-surface px-4 py-3 text-left active:bg-well disabled:opacity-50"
     >
       <span className="flex size-10 items-center justify-center rounded-full bg-well">{icon}</span>
       <span className="text-base">{label}</span>

@@ -13,7 +13,7 @@ describe("samples are eval inputs, byte for byte", () => {
     test(s.scenario, async () => {
       const sc = await Bun.file(join(repo, "eval/scenarios", `${s.scenario}.json`)).json();
       const photos = s.photos.filter((p): p is string => !!p);
-      expect([...photos].sort()).toEqual([...sc.photos].sort());
+      expect(photos).toEqual(sc.photos);
       expect(s.location).toBe(sc.location);
       expect(s.components).toEqual(sc.observed_components);
       for (const p of photos)

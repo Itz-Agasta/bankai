@@ -130,6 +130,7 @@ export function CaptureScreen() {
         <SampleRow
           label="Try a sample unit"
           icon={<Images className={ic} strokeWidth={1.8} aria-hidden="true" />}
+          disabled={sample.isPending || verify.isPending}
           onOpen={() => setSamplesOpen(true)}
         />
       )}
@@ -144,7 +145,10 @@ export function CaptureScreen() {
             url={slots[i] ? (urls.get(slots[i]!) ?? null) : null}
             disabled={!slots[i] && n >= MAX}
             onAdd={() => setTarget(i)}
-            onRemove={() => setSlots((cur) => cur.map((f, j) => (j === i ? null : f)))}
+            onRemove={() => {
+              setComponents(undefined);
+              setSlots((cur) => cur.map((f, j) => (j === i ? null : f)));
+            }}
           />
         ))}
         {extras.map((f, i) => (
@@ -159,7 +163,10 @@ export function CaptureScreen() {
             />
             <RemoveButton
               label={`Remove extra photo ${i + 1}`}
-              onClick={() => setExtras((cur) => cur.filter((_, j) => j !== i))}
+              onClick={() => {
+                setComponents(undefined);
+                setExtras((cur) => cur.filter((_, j) => j !== i));
+              }}
             />
           </div>
         ))}

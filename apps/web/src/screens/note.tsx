@@ -167,6 +167,7 @@ export function NoteRecordScreen() {
         <SampleRow
           label="Try a sample note"
           icon={<AudioLines className="size-5" strokeWidth={1.8} aria-hidden="true" />}
+          disabled={send.isPending}
           onOpen={() => setSamplesOpen(true)}
         />
       )}
