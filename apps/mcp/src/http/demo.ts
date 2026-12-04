@@ -1,4 +1,4 @@
-import { modelConfig, type ModelConfig } from "@bankai/core";
+import { liveModels, modelConfig, type ModelConfig, type Models } from "@bankai/core";
 import { cp, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
@@ -26,6 +26,14 @@ export function demoConfig(env: Record<string, string | undefined> = process.env
   const cacheDir = resolve(env.BANKAI_CACHE_DIR || "data/replay");
   const live = env.BANKAI_REPLAY !== "1" && Boolean(env.OPENROUTER_API_KEY || env.GEMINI_API_KEY);
   return modelConfig({ ...env, BANKAI_REPLAY: live ? undefined : "1", BANKAI_CACHE_DIR: cacheDir });
+}
+
+/** Without a Groq key, notes still answer from the replay cache. */
+export function demoModels(cfg: ModelConfig): Models {
+  const models = liveModels(cfg);
+  return models.speech
+    ? models
+    : { ...models, speech: liveModels({ ...cfg, replayOnly: true }).speech };
 }
 
 export const DEMO_MISS = "demo answers the sample photos and notes only";

@@ -1,4 +1,4 @@
-import { BankaiFailure } from "@bankai/core";
+import { BankaiFailure, loadUserEnv } from "@bankai/core";
 import { startHttp } from "@bankai/mcp";
 import { safe } from "../format";
 
@@ -18,12 +18,11 @@ export async function serveCommand(opts: {
     console.error("error: --port must be a port number");
     return 2;
   }
+  const demo = opts.demo || process.env.BANKAI_DEMO === "1";
+  // The demo builds its models from process.env; the normal path loads this in modelsFromEnv.
+  if (demo) await loadUserEnv();
   try {
-    const s = await startHttp({
-      projectDir,
-      port,
-      demo: opts.demo || process.env.BANKAI_DEMO === "1",
-    });
+    const s = await startHttp({ projectDir, port, demo });
     console.error(`bankai serving ${s.url}`);
     // A demo copy lives in the temp folder: remove it on the way out.
     for (const sig of ["SIGINT", "SIGTERM"] as const)

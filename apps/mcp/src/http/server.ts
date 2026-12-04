@@ -1,11 +1,11 @@
-import { liveModels, type Models } from "@bankai/core";
+import type { Models } from "@bankai/core";
 import { createMcpHandler, validateOriginHeader } from "@modelcontextprotocol/server";
 import { rm } from "node:fs/promises";
 import { dirname } from "node:path";
 import { buildContext, type ServerContext } from "../context";
 import { createServer } from "../server";
 import { allowedOrigins, preflight, withCors } from "./cors";
-import { DEMO_MISS, demoConfig, demoCopy } from "./demo";
+import { DEMO_MISS, demoConfig, demoCopy, demoModels } from "./demo";
 import { json, notFound, safe, type Handler } from "./respond";
 import { readRoutes } from "./read-routes";
 import { apiRoutes } from "./routes";
@@ -35,7 +35,7 @@ export async function startHttp(opts: {
   const allowed = (opts.allowedOrigins ?? allowedOrigins()).map((h) => h.toLowerCase());
   const demoCfg = demo ? demoConfig() : undefined;
   const replay = demoCfg ? demoCfg.replayOnly : process.env.BANKAI_REPLAY === "1";
-  const models = opts.models ?? (demoCfg ? liveModels(demoCfg) : undefined);
+  const models = opts.models ?? (demoCfg ? demoModels(demoCfg) : undefined);
   const build = async () => {
     if (!demo) return buildContext({ projectDir: opts.projectDir, models });
     const copy = await demoCopy(opts.projectDir);
