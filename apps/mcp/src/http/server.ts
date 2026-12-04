@@ -5,7 +5,7 @@ import { dirname } from "node:path";
 import { buildContext, type ServerContext } from "../context";
 import { createServer } from "../server";
 import { allowedOrigins, preflight, withCors } from "./cors";
-import { DEMO_MISS, demoCopy, replayModels } from "./demo";
+import { DEMO_MISS, demoConfig, demoCopy, demoModels } from "./demo";
 import { json, notFound, safe, type Handler } from "./respond";
 import { readRoutes } from "./read-routes";
 import { apiRoutes } from "./routes";
@@ -25,7 +25,7 @@ const RETIRE_MS = 120_000;
 export async function startHttp(opts: {
   projectDir: string;
   port?: number;
-  /** Replay-only, on a throwaway copy of the project that `POST /api/demo/reset` replaces. */
+  /** On a throwaway copy of the project that `POST /api/demo/reset` replaces; replay cache first, live on a miss when keyed. */
   demo?: boolean;
   models?: Models;
   /** Origin hostnames allowed to call from a browser; default BANKAI_ALLOWED_ORIGINS. */
@@ -33,7 +33,9 @@ export async function startHttp(opts: {
 }): Promise<HttpServer> {
   const demo = opts.demo ?? false;
   const allowed = (opts.allowedOrigins ?? allowedOrigins()).map((h) => h.toLowerCase());
-  const models = opts.models ?? (demo ? replayModels() : undefined);
+  const demoCfg = demo ? demoConfig() : undefined;
+  const replay = demoCfg ? demoCfg.replayOnly : process.env.BANKAI_REPLAY === "1";
+  const models = opts.models ?? (demoCfg ? demoModels(demoCfg) : undefined);
   const build = async () => {
     if (!demo) return buildContext({ projectDir: opts.projectDir, models });
     const copy = await demoCopy(opts.projectDir);
@@ -66,7 +68,7 @@ export async function startHttp(opts: {
     return mcp.fetch(req);
   };
   const routes: Record<string, Route> = {
-    ...apiRoutes(getCtx, { demo, replay: demo || process.env.BANKAI_REPLAY === "1" }),
+    ...apiRoutes(getCtx, { demo, replay }),
     ...readRoutes(getCtx),
     "/mcp": mcpRoute,
   };
@@ -83,13 +85,13 @@ export async function startHttp(opts: {
     };
 
   // Every answer carries CORS headers for a listed origin; every path answers a preflight.
-  // In the demo a replay miss says what the demo can answer.
+  // A replay-only demo miss says what the demo can answer.
   const cors =
     (h: Handler): Handler =>
     async (req) => {
       if (req.method === "OPTIONS") return preflight(req, allowed);
       let res = await h(req);
-      if (demo && res.status === 503)
+      if (demo && replay && res.status === 503)
         res = json({ error: { code: "PERCEPTION_UNAVAILABLE", message: DEMO_MISS } }, 503);
       return withCors(req, res, allowed);
     };
