@@ -23,12 +23,6 @@ const glassTones = {
     "border-success/20 bg-card/85 text-success [@media(prefers-reduced-transparency:reduce)]:bg-card",
 };
 
-const particles = [
-  { left: "20%", top: "10%", duration: 2, delay: 0 },
-  { left: "50%", top: "30%", duration: 2.5, delay: 0.3 },
-  { left: "80%", top: "50%", duration: 3, delay: 0.6 },
-];
-
 export function GlassBadge({
   text,
   emoji,
@@ -45,6 +39,7 @@ export function GlassBadge({
   const reduceMotion = useReducedMotion();
   const playEffects = inView && !reduceMotion;
   const Element = href ? "a" : onClick ? "button" : "span";
+  const interactive = Element !== "span";
 
   return (
     <motion.span
@@ -68,18 +63,24 @@ export function GlassBadge({
         className={cn(
           "group relative isolate max-w-full min-w-0 shrink overflow-visible bg-transparent font-semibold whitespace-normal [a&]:hover:bg-transparent",
           compact
-            ? "gap-2 px-3 py-1 text-xs"
-            : "gap-1.5 px-3 py-2 text-xs sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm md:px-5",
+            ? "gap-1.5 px-2 py-0.5 text-xs"
+            : "min-h-[34px] gap-1.5 px-2.5 py-1 text-[13px] leading-4",
           tone === "dark"
             ? "text-white/90 focus-visible:ring-white/60"
             : tone === "success"
               ? "text-success"
               : "text-foreground",
-          (href || onClick) && "min-h-11 cursor-pointer",
+          interactive && "min-h-11 cursor-pointer",
         )}
       >
         <Element href={href} type={Element === "button" ? "button" : undefined} onClick={onClick}>
-          <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full">
+          <span
+            aria-hidden="true"
+            className={cn(
+              "pointer-events-none absolute inset-0 rounded-full",
+              interactive && "inset-y-1",
+            )}
+          >
             <span
               className={cn(
                 "absolute inset-0 rounded-full border backdrop-blur-xl [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none",
@@ -92,37 +93,14 @@ export function GlassBadge({
             <span className="absolute inset-0 rounded-full bg-linear-to-r from-blue-400/5 via-white/5 to-blue-400/5 opacity-0 group-hover:opacity-100 motion-safe:transition-opacity motion-safe:duration-500" />
             <span className="absolute -inset-1 rounded-full bg-linear-to-r from-blue-400/20 via-white/10 to-blue-400/20 opacity-0 blur-sm group-hover:opacity-60 motion-safe:transition-opacity motion-safe:duration-500" />
             {playEffects && (
-              <>
-                <span className="absolute inset-0 overflow-hidden rounded-full">
-                  <motion.span
-                    className="absolute inset-0 -skew-x-12 bg-linear-to-r from-transparent via-white/20 to-transparent"
-                    initial={{ x: "-100%" }}
-                    animate={{ x: "200%" }}
-                    transition={{ duration: 3, repeat: Infinity, ease: "linear", delay: 1 }}
-                  />
-                </span>
-                <span className="absolute inset-0 hidden sm:block">
-                  {particles.map(({ left, top, duration, delay }) => (
-                    <motion.span
-                      key={left}
-                      className="absolute size-1 rounded-full bg-blue-400/40"
-                      style={{ left, top }}
-                      animate={{
-                        y: [-10, -20, -10],
-                        opacity: [0.4, 0.8, 0.4],
-                        scale: [0.5, 1, 0.5],
-                      }}
-                      transition={{
-                        duration,
-                        delay,
-                        repeat: Infinity,
-                        repeatType: "reverse",
-                        ease: "easeInOut",
-                      }}
-                    />
-                  ))}
-                </span>
-              </>
+              <span className="absolute inset-0 overflow-hidden rounded-full">
+                <motion.span
+                  className="absolute inset-0 -skew-x-12 bg-linear-to-r from-transparent via-white/20 to-transparent"
+                  initial={{ x: "-100%" }}
+                  animate={{ x: "200%" }}
+                  transition={{ duration: 3, repeat: Infinity, ease: "linear", delay: 1 }}
+                />
+              </span>
             )}
           </span>
           {leading && <span className="relative inline-flex shrink-0">{leading}</span>}
@@ -145,7 +123,7 @@ export function GlassBadge({
             </motion.span>
           )}
           {prefix && (
-            <span className="relative shrink-0 border-r border-current/20 pr-1.5 tabular-nums sm:pr-2">
+            <span className="relative shrink-0 border-r border-current/20 pr-1.5 tabular-nums">
               {prefix}
             </span>
           )}
