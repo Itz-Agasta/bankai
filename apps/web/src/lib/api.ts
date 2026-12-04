@@ -119,11 +119,11 @@ export const api = {
   explain: (id: string) => call(`/api/explain/${encodeURIComponent(id)}`, Explain),
   evidence: (c: CitationT) =>
     call(`/api/evidence?${new URLSearchParams({ kind: c.kind, ref: c.ref })}`, Evidence),
-  verify: (photos: Blob[], location?: string) =>
+  verify: (photos: Blob[], location?: string, components?: string[]) =>
     call("/api/verify", VerifyResult, {
       method: "POST",
       body: form(
-        { location },
+        { location, components: components?.join(",") },
         photos.map((p) => ["photos", p]),
       ),
     }),

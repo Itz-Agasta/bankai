@@ -1,10 +1,11 @@
 import type { ClaimType } from "@bankai/schemas";
 import { useMutation } from "@tanstack/react-query";
-import { FileAudio, Mic, Square } from "lucide-react";
-import { useRef } from "react";
+import { AudioLines, FileAudio, Mic, Square } from "lucide-react";
+import { useRef, useState } from "react";
 import { useLocation, useParams } from "wouter";
 import { IconTile } from "@/components/icon-tile";
 import { Page, SectionLabel } from "@/components/page";
+import { SampleRow, SampleSheet } from "@/components/sample-sheet";
 import { Transcript } from "@/components/notes/transcript";
 import { primary, secondary } from "@/components/ui-button";
 import { UpdateCard } from "@/components/update-card";
@@ -13,6 +14,7 @@ import { useRecorder } from "@/hooks/use-recorder";
 import { api } from "@/lib/api";
 import { type NoteView, seedNote, useNote } from "@/lib/notes";
 import { citeLabel, clock, reasonText } from "@/lib/present";
+import { SAMPLE_NOTES, sampleFile } from "@/lib/samples";
 
 const TYPE: Record<ClaimType, string> = {
   status: "Status",
@@ -107,8 +109,10 @@ export function NoteRecordScreen() {
   const [, navigate] = useLocation();
   const rec = useRecorder();
   const file = useRef<HTMLInputElement>(null);
+  const [samplesOpen, setSamplesOpen] = useState(false);
   const send = useMutation({
-    mutationFn: api.note,
+    mutationFn: async (audio: Blob | string) =>
+      api.note(typeof audio === "string" ? await sampleFile(audio) : audio),
     onSuccess: (run) => {
       seedNote(run);
       navigate(`/notes/${run.result.id}`);
@@ -159,6 +163,13 @@ export function NoteRecordScreen() {
         Talk through the walk. Say tags and what changed. Bankai turns it into updates you approve,
         and nothing is written until you do.
       </p>
+      {rec.recording ? null : (
+        <SampleRow
+          label="Try a sample note"
+          icon={<AudioLines className="size-5" strokeWidth={1.8} aria-hidden="true" />}
+          onOpen={() => setSamplesOpen(true)}
+        />
+      )}
       {rec.recording ? (
         <div className="flex items-center gap-3 rounded-panel bg-surface px-4 py-4">
           <span className="size-2 animate-pulse rounded-full bg-block" />
@@ -176,6 +187,23 @@ export function NoteRecordScreen() {
           {send.error.message}
         </p>
       ) : null}
+      <SampleSheet
+        open={samplesOpen}
+        title="Sample notes"
+        description="Recorded with a synthetic voice on Project Alpha. Pick one to send it."
+        items={SAMPLE_NOTES.map((n) => ({
+          key: n.file,
+          lead: (
+            <span className="flex size-10 items-center justify-center rounded-full bg-well">
+              <AudioLines className="size-5" strokeWidth={1.8} aria-hidden="true" />
+            </span>
+          ),
+          title: n.said,
+          shows: n.shows,
+        }))}
+        onClose={() => setSamplesOpen(false)}
+        onPick={(k) => send.mutate(k)}
+      />
       <input
         ref={file}
         type="file"
