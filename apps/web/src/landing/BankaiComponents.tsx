@@ -1,8 +1,8 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { GlassBadge } from "./GlassBadge";
 
 const checks = [
   {
@@ -62,12 +62,17 @@ function BankaiStory() {
               src={check.image}
               alt={check.note}
             />
-            <figcaption className="absolute right-5 bottom-5 flex items-center gap-2.5 rounded-xl bg-card/95 px-3.5 py-2.5 text-[13px] backdrop-blur-md">
-              <span
-                aria-hidden="true"
-                className="size-2 rounded-full bg-ring ring-[5px] ring-ring/15"
+            <figcaption className="absolute right-5 bottom-5 max-w-[calc(100%-2.5rem)]">
+              <GlassBadge
+                text={check.note}
+                compact
+                leading={
+                  <span
+                    aria-hidden="true"
+                    className="size-2 rounded-full bg-ring ring-[3px] ring-ring/15"
+                  />
+                }
               />
-              {check.note}
             </figcaption>
           </figure>
         </Card>
@@ -86,9 +91,7 @@ function ProjectAlphaReceipt() {
     <Card className="w-full gap-0 rounded-3xl border-border p-[clamp(24px,4vw,48px)] shadow-none">
       <CardHeader className="flex items-center justify-between gap-5 px-0 pb-[22px] text-xs tracking-[0.08em] text-muted-foreground">
         <span>PROJECT ALPHA / GEN-3</span>
-        <Badge variant="secondary" className="text-success">
-          CONFIRMED
-        </Badge>
+        <GlassBadge text="CONFIRMED" tone="success" compact />
       </CardHeader>
       <Separator />
       <CardContent className="grid items-center gap-9 px-0 py-[38px] min-[901px]:grid-cols-[minmax(220px,0.8fr)_minmax(0,1.2fr)]">

@@ -13,12 +13,14 @@ import siteDataJson from "./generated/home.json";
 import type { FramerNode, SiteData, TextStyle } from "./types";
 import { applyAttributeOverrides, textOverrides } from "./bankai-content";
 import { customBankaiNode } from "./BankaiComponents";
+import { GlassBadge } from "./GlassBadge";
 import { cn } from "@/lib/utils";
 
 const siteData = siteDataJson as unknown as SiteData;
-const moduleLoaders = import.meta.glob<{ default: ComponentType<Record<string, unknown>> }>(
+const moduleLoaders = import.meta.glob<{ default: ComponentType<Record<string, unknown>> }>([
   "./generated/framer-modules/*.js",
-);
+  "!./generated/framer-modules/MmsZeieUX.js",
+]);
 const lazyComponents = new Map<string, ComponentType<Record<string, unknown>>>();
 
 class ModuleBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -236,7 +238,6 @@ const bankaiNodeClasses: Record<string, string> = {
   WqaNK_EFE: "text-white/72!",
   zZ6EPo5iK: "text-white/72!",
   WdmgTMFJt: "text-white/72!",
-  xjwfD1snQ: "text-white! [&_*]:text-white!",
   xFzWpWOkV: "text-white! [&_*]:text-white!",
   gMHJ4No8f: "text-white! [&_*]:text-white!",
   zbu4ZWIeg: "hidden!",
@@ -264,7 +265,6 @@ function nodeElement(node: FramerNode, key: string, isRoot = false): ReactNode {
     (attrs.gridColumns === "3" || attrs.gridColumns === "4") &&
       "min-[621px]:max-[900px]:grid-cols-2!",
   );
-  const moduleComponent = attrs.componentId ? getLazyComponent(attrs.componentId) : null;
   const dataProps = {
     "data-framer-node": node.tag,
     "data-node-id": attrs.nodeId,
@@ -272,6 +272,20 @@ function nodeElement(node: FramerNode, key: string, isRoot = false): ReactNode {
     id: attrs.nodeId === "Xslk7qbI8" ? "proof" : attrs.nodeId === "BxFGmaapt" ? "faq" : undefined,
   };
 
+  if (attrs.componentId === "MmsZeieUX") {
+    return (
+      <div key={key} {...dataProps} style={style} className={nodeClasses}>
+        <GlassBadge
+          text={attrs.hWA428ws5 ?? ""}
+          prefix={attrs.vJFVBsCsf}
+          href={attrs.kHk4pyxpA}
+          tone={node.tag === "Announcement" ? "dark" : "light"}
+        />
+      </div>
+    );
+  }
+
+  const moduleComponent = attrs.componentId ? getLazyComponent(attrs.componentId) : null;
   if (moduleComponent) {
     const ModuleComponent = moduleComponent;
     const customNode = customBankaiNode(attrs.nodeId);
