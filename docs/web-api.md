@@ -10,7 +10,7 @@ Run it against a project folder:
 bun apps/cli/src/main.ts serve --project data/fixtures/mini
 ```
 
-It listens on `http://localhost:8787`. Pass `--demo` to answer only from recorded model responses on a throwaway copy of the project, with no API keys and no cost.
+It listens on `http://localhost:8787`. Pass `--demo` to run on a throwaway copy of the project that answers from recorded model responses first. Without API keys it costs nothing and answers only what was recorded; with keys, anything else goes to the live models.
 
 Settings come from the environment:
 
@@ -19,7 +19,8 @@ Settings come from the environment:
 - **`BANKAI_ALLOWED_ORIGINS`**: comma separated hostnames a browser may call from, for example `localhost,your_app_host`
 - **`BANKAI_DEMO=1`**: same as `--demo`
 - **`BANKAI_CACHE_DIR`**: folder of recorded model responses (with `--demo`, defaults to `data/replay`)
-- **`GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `GROQ_API_KEY`**: model keys, not needed with `--demo`
+- **`GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `GROQ_API_KEY`**: model keys; optional with `--demo`, which then answers only recorded photos and notes
+- **`BANKAI_REPLAY=1`**: never call live models, even with keys set
 
 ## Routes
 
@@ -62,7 +63,7 @@ Failures return `{ error: { code, message, detail? } }` with this status:
 | `PROJECT_INVALID` | 500 |
 | `INTERNAL` | 500 |
 
-Each photo can be up to 20 MB and each audio file up to 25 MB. A request over 64 MB gets a plain 413 without the JSON body. In demo mode, a photo or note without a recorded answer returns 503.
+Each photo can be up to 20 MB and each audio file up to 25 MB. A request over 64 MB gets a plain 413 without the JSON body. In demo mode without keys, a photo or note without a recorded answer returns 503.
 
 ## Browser access
 
