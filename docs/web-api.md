@@ -63,7 +63,7 @@ Failures return `{ error: { code, message, detail? } }` with this status:
 | `PROJECT_INVALID` | 500 |
 | `INTERNAL` | 500 |
 
-Each photo can be up to 20 MB and each audio file up to 25 MB. A request over 64 MB gets a plain 413 without the JSON body. In demo mode, a photo or note without a recorded answer returns 503 unless its model key is set.
+Each photo can be up to 20 MB and each audio file up to 25 MB. A request over 64 MB gets a plain 413 without the JSON body. In demo mode, a photo without a recorded answer returns 503 unless a vision key is set; a note needs a vision key and `GROQ_API_KEY`.
 
 ## Browser access
 
