@@ -6,7 +6,7 @@ export function StatusBanner() {
   const health = useQuery({ queryKey: ["health"], queryFn: api.health, refetchInterval: 15_000 });
   const text = health.isError
     ? "Offline. Checks will fail until Bankai is reachable."
-    : health.data && (health.data.demo || health.data.replay)
+    : health.data?.replay
       ? "Replay mode. Answers come from recorded runs."
       : null;
   if (!text) return null;

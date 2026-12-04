@@ -34,6 +34,12 @@ describe("api", () => {
     expect(r.verdict.subject_tag).toBe("GEN-3");
   });
 
+  test("verify sends observed components as one comma list", async () => {
+    respond(verifyResult());
+    await api.verify([new Blob(["x"])], "UPS-RM-B", ["ups module", "bypass panel"]);
+    expect((lastInit!.body as FormData).get("components")).toBe("ups module,bypass panel");
+  });
+
   test("maps error body to ApiError", async () => {
     respond({ error: { code: "PERCEPTION_UNAVAILABLE", message: "x" } }, 503);
     const e = await failure(api.verify([new Blob(["x"])]));
