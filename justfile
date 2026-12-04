@@ -1,3 +1,7 @@
+# Pass recipe parameters as positional arguments so shebang recipes can use "$@".
+# This keeps photo paths with spaces intact and works on older just versions.
+set positional-arguments
+
 # List the recipes.
 default:
     @just --list
@@ -31,14 +35,12 @@ mcp project="data/projects/alpha":
 # --- command line ------------------------------------------------------
 
 # Check photos against the project records (paths may contain spaces).
-[positional-arguments]
 verify project +photos:
     #!/usr/bin/env bash
     set -euo pipefail
     bun apps/cli/src/main.ts verify --project "$1" -- "${@:2}"
 
 # Same, with the location the unit was found at.
-[positional-arguments]
 verify-at project location +photos:
     #!/usr/bin/env bash
     set -euo pipefail
