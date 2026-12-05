@@ -22,15 +22,20 @@ Bankai checks data center equipment on site. It reads photos and voice notes, li
 
 ```bash
 bun install
+just serve       # JSON API on :8787 (the phone app proxies /api here)
+just web         # phone app on :5173
+just demo        # replay-only demo on a throwaway copy of the project
 just test        # unit tests
 just types       # type check
 just check       # lint, format (rewrites files) and knip
 just check-ci    # what CI runs, read only (lint, format, knip)
+just ci          # the whole CI gate locally
 just validate-data data/fixtures/mini
 just validate-eval
+just eval-fake   # eval on the scripted models, no keys or cost
 ```
 
-Bun 1.4.4 and `just` required.
+`just --list` shows every recipe, including `verify`, `verify-at`, `note`, `status`, `mcp`, `strip-exif`, `eval`, `build` and `image`. Bun 1.4.4 and `just` required.
 
 ## Working rules
 
