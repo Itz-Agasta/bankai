@@ -222,9 +222,9 @@ Team Vyse, B.Tech CSE (3rd year), Institute of Engineering and Management (IEM),
 
 | Name | Role | GitHub |
 |---|---|---|
-| Rupam Golui | Lead: pipeline, MCP server, eval | [@Itz-Agasta](https://github.com/Itz-Agasta) |
+| Rupam Golui | pipeline, harness, MCP server | [@Itz-Agasta](https://github.com/Itz-Agasta) |
 | Saswata Biswas | Frontend | [@s9swata](https://github.com/s9swata) |
-| Yashraj Singh | Data and photos | [@y4sh-codes](https://github.com/y4sh-codes) |
+| Yashraj Singh | Data and evals | [@y4sh-codes](https://github.com/y4sh-codes) |
 | Suchetan Chakraborty | Project data and voice notes | [@ZotacMaster](https://github.com/ZotacMaster) |
 
 <p align="center"><sub>Bankai is the final release in Bleach. It felt right for the step that finally lets Amber see.</sub></p>
