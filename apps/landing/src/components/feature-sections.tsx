@@ -1,10 +1,7 @@
 import {
-  ArrowDown,
-  ArrowRight,
   Braces,
   Camera,
   Check,
-  ClipboardCheck,
   FileSearch,
   GitBranch,
   MapPin,
@@ -13,6 +10,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { Action, SectionHeading } from "@/components/site";
+import { VerificationWalkthrough } from "@/components/verification-walkthrough";
 import { CodePanel } from "@/components/workflow";
 import { docsUrl, n8nDocs, verifyCommand } from "@/content";
 
@@ -51,30 +49,6 @@ const features = [
   },
 ] as const;
 
-const steps = [
-  {
-    icon: Camera,
-    name: "Capture",
-    endpoint: "POST /api/verify",
-    description:
-      "Send the nameplate photo and observed pad from a phone, an API client or an n8n HTTP Request node.",
-  },
-  {
-    icon: GitBranch,
-    name: "Branch on the verdict",
-    endpoint: "verdict.status",
-    description:
-      "Route flagged equipment and uncertain reads to a reviewer. Open the cited drawing, purchase order or field evidence to see what drove the result.",
-  },
-  {
-    icon: ClipboardCheck,
-    name: "Review",
-    endpoint: "POST /api/updates/:id/approve",
-    description:
-      "For a proposed record change, a person approves or rejects it. Bankai logs the decision. Amber can use the same workflow over MCP, where approval is handled by apply_update.",
-  },
-] as const;
-
 export function Features() {
   return (
     <section className="section-space page-width" id="features-overview" tabIndex={-1}>
@@ -105,37 +79,9 @@ export function HowItWorks() {
   return (
     <section className="section-space page-width" id="how-it-works" tabIndex={-1}>
       <SectionHeading label="HOW IT WORKS" className="max-w-[610px]">
-        Send the evidence. <span>Route the decision.</span>
+        Check what’s on site. <span>See what the drawing says.</span>
       </SectionHeading>
-      <div data-reveal="" className="overflow-hidden border border-border bg-panel">
-        <div className="border-b border-border px-5 py-3 font-mono text-xs text-muted-foreground">
-          Example n8n workflow using Bankai’s HTTP API
-        </div>
-        <ol className="grid gap-px bg-border min-[810px]:grid-cols-3">
-          {steps.map(({ icon: Icon, name, endpoint, description }, index) => (
-            <li key={name} className="relative min-w-0 bg-panel p-5 sm:p-6">
-              <div className="mb-5 flex items-center gap-3">
-                <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
-                <h3>{name}</h3>
-              </div>
-              <code className="break-words text-xs text-primary">{endpoint}</code>
-              <p className="mt-3 text-sm text-muted-foreground">{description}</p>
-              {index < steps.length - 1 && (
-                <>
-                  <ArrowDown
-                    aria-hidden="true"
-                    className="mt-4 size-4 text-primary min-[810px]:hidden"
-                  />
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="absolute top-6 right-4 hidden size-4 text-primary min-[810px]:block"
-                  />
-                </>
-              )}
-            </li>
-          ))}
-        </ol>
-      </div>
+      <VerificationWalkthrough />
       <div data-reveal="" className="mt-5 flex flex-wrap items-center gap-2">
         <Action href={docsUrl} arrow>
           Read the API docs
