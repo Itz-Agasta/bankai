@@ -3,7 +3,8 @@ dev project="data/projects/alpha":
     #!/usr/bin/env bash
     set -euo pipefail
     bun apps/cli/src/main.ts serve --project "{{project}}" --demo &
-    trap "kill $! 2>/dev/null" EXIT
+    api=$!
+    trap 'kill $api 2>/dev/null' EXIT INT TERM
     bun run --cwd apps/web dev
 
 # Same over HTTPS, so the phone camera and mic work.
@@ -11,7 +12,8 @@ dev-phone project="data/projects/alpha":
     #!/usr/bin/env bash
     set -euo pipefail
     bun apps/cli/src/main.ts serve --project "{{project}}" --demo &
-    trap "kill $! 2>/dev/null" EXIT
+    api=$!
+    trap 'kill $api 2>/dev/null' EXIT INT TERM
     bun run --cwd apps/web dev:phone
 
 # API on :8787 against a real project folder (writes to it).

@@ -98,15 +98,15 @@ Then ask Claude something like "Check GEN-1 at PAD-A with the photos in alpha/si
 
 ### Run it locally
 
-You need [Bun](https://bun.sh) 1.4 or later:
+You need [Bun](https://bun.sh) 1.4 or later and [just](https://github.com/casey/just):
 
 ```sh
 git clone https://github.com/Itz-Agasta/bankai && cd bankai
 bun install
-bun apps/cli/src/main.ts serve --project data/projects/alpha --demo
+just dev
 ```
 
-`--demo` answers from recorded model responses first, so it runs with no keys and costs nothing. For live reads, put keys in `.env` at the repo root or in `~/.config/bankai/env` (mode 600):
+`just dev` starts the API on Project Alpha in demo mode and the phone app on port 5173. It prints a Network URL you can open on a phone on the same Wi-Fi; `just dev-phone` serves it over HTTPS so the camera and mic work. Demo mode answers from recorded model responses first, so it runs with no keys and costs nothing. For live reads, put keys in `.env` at the repo root or in `~/.config/bankai/env` (mode 600):
 
 | Variable | For |
 |---|---|
@@ -114,7 +114,7 @@ bun apps/cli/src/main.ts serve --project data/projects/alpha --demo
 | `GEMINI_API_KEY` | Fallback vision model, used when the primary fails |
 | `GROQ_API_KEY` | Voice notes (Whisper). Not needed for photo checks |
 
-`BANKAI_REPLAY=1` forces replay-only mode even with keys set. To start the phone app against your local server, run `just web`.
+`BANKAI_REPLAY=1` forces replay-only mode even with keys set.
 
 Bankai runs from source with Bun. There is no compiled binary yet: the image library (sharp) doesn't load inside `bun build --compile`.
 
