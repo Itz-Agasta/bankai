@@ -187,7 +187,7 @@
     content: "";
   }
 
-  #testimonials {
+  #evaluation-results {
     padding-block: 96px;
   }
   #pricing {
@@ -299,7 +299,7 @@
     mask-image: linear-gradient(black 50%, transparent);
   }
 
-  .testimonials-carousel [data-slot="carousel-content"] {
+  .evaluation-results-carousel [data-slot="carousel-content"] {
     overflow: visible;
   }
 }

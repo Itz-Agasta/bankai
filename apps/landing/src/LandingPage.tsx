@@ -179,11 +179,11 @@ function UseCases() {
   );
 }
 
-function Testimonials() {
+function EvaluationResults() {
   return (
-    <section className="section-space overflow-clip" id="testimonials" tabIndex={-1}>
+    <section className="section-space overflow-clip" id="evaluation-results" tabIndex={-1}>
       <div className="page-width">
-        <SectionHeading label="TESTIMONIALS" className="max-w-[650px]">
+        <SectionHeading label="EVALUATION RESULTS" className="max-w-[650px]">
           What Project Alpha <span>put to the test.</span>
         </SectionHeading>
         <Carousel
@@ -193,7 +193,7 @@ function Testimonials() {
             breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
           }}
           data-reveal="fade"
-          className="testimonials-carousel"
+          className="evaluation-results-carousel"
         >
           <CarouselContent className="touch-pan-y">
             {results.map(([value, title, description]) => (
@@ -308,7 +308,7 @@ export function LandingPage() {
       <UseCases />
       <HowItWorks />
       <Benefits />
-      <Testimonials />
+      <EvaluationResults />
       <Pricing />
       <Faq />
       <FinalCta />
