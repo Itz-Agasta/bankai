@@ -11,6 +11,10 @@ export const navigation = [
   ["Features", "features-overview"],
   ["Use cases", "use-cases"],
   ["How It Works", "how-it-works"],
+] as const;
+
+export const footerNavigation = [
+  ...navigation,
   ["Testimonials", "testimonials"],
   ["Pricing", "pricing"],
 ] as const;
