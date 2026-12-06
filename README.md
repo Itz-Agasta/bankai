@@ -139,7 +139,7 @@ For Claude Desktop, add the same command to `claude_desktop_config.json`:
 }
 ```
 
-The server speaks MCP protocol 2026-07-28 and 2025-11-25. A successful call returns `structuredContent` plus the same JSON as text. Errors are one line of text, `CODE: message`.
+The server speaks MCP protocol 2026-07-28 and 2025-11-25. A successful call returns `structuredContent` plus the same JSON as text. Errors are text that starts with `CODE: message`.
 
 | Tool | What it does | Writes? |
 |---|---|---|
