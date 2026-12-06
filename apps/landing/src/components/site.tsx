@@ -3,7 +3,7 @@ import { ArrowRight, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { footerNavigation, navigation, notesUrl, repository, startUrl } from "@/content";
+import { navigation, notesUrl, repository, startUrl } from "@/content";
 import { cn } from "@/lib/utils";
 
 export const actionButtonClass =
@@ -79,8 +79,8 @@ function Logo() {
   );
 }
 
-function NavLinks({ links }: { links: readonly (readonly [string, string])[] }) {
-  return links.map(([label, hash]) => (
+function NavLinks() {
+  return navigation.map(([label, hash]) => (
     <Link key={hash} to="/" hash={hash} className="transition-colors hover:text-primary">
       {label}
     </Link>
@@ -115,7 +115,7 @@ export function Header() {
           aria-label="Main navigation"
           className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-4 whitespace-nowrap text-[15px] min-[810px]:flex"
         >
-          <NavLinks links={navigation} />
+          <NavLinks />
         </nav>
         <Action quiet={!scrolled} className="hidden h-8 px-2 min-[810px]:inline-flex">
           Try the demo
@@ -206,7 +206,7 @@ export function Footer() {
             className="flex flex-col gap-2 text-sm text-muted-foreground"
           >
             <h2 className="mb-2 text-base text-foreground">Navigation</h2>
-            <NavLinks links={footerNavigation} />
+            <NavLinks />
           </nav>
           <div className="flex flex-col gap-2 text-sm text-muted-foreground">
             <h2 className="mb-2 text-base text-foreground">Socials</h2>

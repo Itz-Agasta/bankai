@@ -13,12 +13,6 @@ export const navigation = [
   ["How It Works", "how-it-works"],
 ] as const;
 
-export const footerNavigation = [
-  ...navigation,
-  ["Testimonials", "testimonials"],
-  ["Pricing", "pricing"],
-] as const;
-
 export const verifyCommand = `curl http://localhost:8787/api/verify \\
   -F 'photos=@gen1-nameplate.jpg' \\
   -F 'location=PAD-A'`;
