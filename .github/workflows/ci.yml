@@ -25,6 +25,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: just check-ci
       - run: just types
+      - run: bun run --cwd apps/landing build
       - run: just test
       - run: just validate-data data/fixtures/mini
       - run: just validate-eval
