@@ -265,7 +265,7 @@
   }
 
   .use-case-progress {
-    animation: use-case-countdown 10s linear both;
+    animation: use-case-countdown 7s linear both;
     animation-play-state: paused;
   }
 
