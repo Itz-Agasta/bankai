@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Camera, Check, Mic, PackageCheck } from "lucide-react";
-import { Fragment, useRef } from "react";
+import { Fragment, useRef, useState } from "react";
 import { ChannelFlow } from "@/components/channel-flow";
 import { ClaudeSession } from "@/components/claude-session";
 import { Benefits, Features, HowItWorks } from "@/components/feature-sections";
@@ -21,10 +21,11 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { UseCaseTimer } from "@/components/use-case-timer";
 import { CodePanel, HeroWorkflow, WorkflowLink } from "@/components/workflow";
 import { appUrl, benchmarkUrl, docsUrl, faqs, repository, results, useCases } from "@/content";
 import { useDemoReveals } from "@/lib/demo-reveals";
-import { useScrollReveals } from "@/lib/motion";
+import { useInView, useReducedMotion, useScrollReveals } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const heroWords = "The eyes for Kaya AI".split(" ");
@@ -102,31 +103,51 @@ function SocialProof() {
 const useCaseIcons = { install: Camera, delivery: PackageCheck, notes: Mic };
 
 function UseCases() {
+  const [active, setActive] = useState<string>(useCases[0].id);
+  const controls = useRef<HTMLDivElement>(null);
+  const controlsVisible = useInView(controls, "0px 0px -96px");
+  const reducedMotion = useReducedMotion();
+
+  function advance() {
+    setActive((current) => {
+      const index = useCases.findIndex(({ id }) => id === current);
+      return useCases[(index + 1) % useCases.length].id;
+    });
+  }
+
   return (
     <section className="section-space page-width" id="use-cases" tabIndex={-1}>
       <SectionHeading label="USE CASES" className="max-w-[540px]">
         One site walk. <span>Three ways to catch a problem.</span>
       </SectionHeading>
-      <Tabs defaultValue="install" data-reveal="" className="gap-5">
-        <TabsList
-          variant="line"
-          aria-label="Bankai use cases"
-          className="use-case-tabs w-full max-w-full justify-start gap-0 p-0 sm:w-fit"
-        >
-          {useCases.map(({ id, label }) => {
-            const Icon = useCaseIcons[id];
-            return (
-              <TabsTrigger
-                key={id}
-                value={id}
-                className="use-case-tab min-w-0 rounded-none px-1 font-mono text-xs font-normal sm:px-5 sm:text-base"
-              >
-                <Icon aria-hidden="true" className="max-sm:hidden" />
-                {label}
-              </TabsTrigger>
-            );
-          })}
-        </TabsList>
+      <Tabs value={active} onValueChange={setActive} data-reveal="" className="gap-3">
+        <div ref={controls} className="w-full sm:w-fit">
+          <TabsList
+            variant="line"
+            aria-label="Bankai use cases"
+            className="use-case-tabs w-full max-w-full justify-start gap-0 p-0"
+          >
+            {useCases.map(({ id, label }) => {
+              const Icon = useCaseIcons[id];
+              return (
+                <TabsTrigger
+                  key={id}
+                  value={id}
+                  className="use-case-tab min-w-0 rounded-none px-1 font-mono text-xs font-normal after:hidden data-[state=active]:text-primary sm:px-5 sm:text-base"
+                >
+                  <Icon aria-hidden="true" className="max-sm:hidden" />
+                  {label}
+                </TabsTrigger>
+              );
+            })}
+          </TabsList>
+          <UseCaseTimer
+            slide={active}
+            inView={controlsVisible}
+            reducedMotion={reducedMotion}
+            onAdvance={advance}
+          />
+        </div>
         {useCases.map(({ id, title, description, points, file, code, result, href, action }) => (
           <TabsContent
             key={id}

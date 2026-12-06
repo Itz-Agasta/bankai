@@ -73,6 +73,15 @@
   }
 }
 
+@keyframes use-case-countdown {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @keyframes tab-reveal {
   from {
     opacity: 0;
@@ -253,6 +262,25 @@
 
   .use-case-tabs[data-slot="tabs-list"] {
     height: 40px;
+  }
+
+  .use-case-progress {
+    animation: use-case-countdown 10s linear both;
+    animation-play-state: paused;
+  }
+
+  .use-case-progress[data-running="true"] {
+    animation-play-state: running;
+  }
+
+  #use-cases:has(.use-case-tab:focus-visible, .use-case-panel:focus-within) .use-case-progress {
+    animation-play-state: paused;
+  }
+
+  @media (hover: hover) {
+    #use-cases:has(.use-case-panel:hover) .use-case-progress {
+      animation-play-state: paused;
+    }
   }
 
   [data-slot="tabs-content"][hidden] {
