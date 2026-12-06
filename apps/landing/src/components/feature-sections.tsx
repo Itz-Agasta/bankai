@@ -79,7 +79,7 @@ export function HowItWorks() {
   return (
     <section className="section-space page-width" id="how-it-works" tabIndex={-1}>
       <SectionHeading label="HOW IT WORKS" className="max-w-[610px]">
-        Check what’s on site. <span>See what the drawing says.</span>
+        From field evidence <span>to a decision you can trace.</span>
       </SectionHeading>
       <VerificationWalkthrough />
       <div data-reveal="" className="mt-5 flex flex-wrap items-center gap-2">
