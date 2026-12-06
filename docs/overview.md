@@ -4,12 +4,22 @@ Bankai checks data center equipment once it reaches the site gate, as the eyes a
 
 ## The gap after site arrival
 
-Kaya’s products stop at “site arrival” or “brought to the pad”. After that, these problems never reach the system:
+Kaya tracks owner-furnished equipment from order to install, but nothing in that chain looks at the unit once it's on site. These problems never reach the system:
 
 - A unit installed in the wrong place
 - A crew working from a superseded drawing
 - A partial shipment
 - A decision said out loud on a site walk
+
+![The super says GEN-1 is set. Amber hears it, but can't see that rev C moved GEN-1 to Pad B, and one wrong unit becomes a schedule, installation and commissioning issue.](assets/problem-amber-cant-see.png)
+
+Bankai is the See step after Buy, Track and Deliver. Its cited `install_readiness` field is shaped so a delay-risk engine such as Foreman can read it.
+
+![Kaya's chain: Buy, Track, Deliver. Bankai adds See, and its output can feed Foreman.](assets/see-step.png)
+
+The same wrong generator plays out two ways: found at install and reworked, or flagged on the walk with the drawing cited and set once.
+
+![Same wrong unit, two timelines](assets/two-timelines.png)
 
 ## Who uses it
 
