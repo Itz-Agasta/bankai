@@ -87,7 +87,7 @@ export function HeroWorkflow() {
   return (
     <figure
       data-reveal="hero-evidence"
-      className="mt-4 overflow-hidden border border-border bg-panel sm:mt-6"
+      className="mt-[clamp(3rem,6.67vw,5rem)] overflow-hidden border border-border bg-panel"
     >
       <figcaption className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 font-mono text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-2">

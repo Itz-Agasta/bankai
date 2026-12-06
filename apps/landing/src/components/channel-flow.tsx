@@ -88,8 +88,9 @@ export function ChannelFlow() {
   const frame = useRef<HTMLElement>(null);
   const drawing = useRef<SVGSVGElement>(null);
   const id = useId();
-  const visible = useInView(frame);
+  const visible = useInView(frame, false, "0px 0px -32px");
   const reducedMotion = useReducedMotion();
+  const [entered, setEntered] = useState(false);
   const [paused, setPaused] = useState(false);
   const [width, setWidth] = useState(600);
   const [cycle, setCycle] = useState(0);
@@ -107,6 +108,10 @@ export function ChannelFlow() {
   }, []);
 
   useEffect(() => {
+    if (visible && reducedMotion) setEntered(true);
+  }, [reducedMotion, visible]);
+
+  useLayoutEffect(() => {
     const svg = drawing.current;
     if (!svg) return;
 
@@ -120,7 +125,7 @@ export function ChannelFlow() {
     };
     const update = () => {
       window.clearTimeout(timer);
-      if (visible && !paused && !reducedMotion && !document.hidden) {
+      if (entered && visible && !paused && !reducedMotion && !document.hidden) {
         svg.unpauseAnimations();
         syncVerdict();
       } else {
@@ -133,7 +138,7 @@ export function ChannelFlow() {
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", update);
     };
-  }, [cycle, paused, reducedMotion, visible]);
+  }, [cycle, entered, paused, reducedMotion, visible]);
 
   const nextScenario = () => {
     const next = cycle + 1;
@@ -157,12 +162,7 @@ export function ChannelFlow() {
   const output = `M ${center + radius} ${mid} C ${Math.round(width * 0.71)} ${mid} ${Math.round(width * 0.81)} ${exitY} ${right} ${exitY}`;
 
   return (
-    <figure
-      ref={frame}
-      id="channel-flow"
-      data-reveal="hero-flow"
-      className="channel-flow relative scroll-mt-24"
-    >
+    <figure ref={frame} id="channel-flow" className="channel-flow relative scroll-mt-24">
       <figcaption className="sr-only">
         Bankai combines field evidence and project records. Example verdicts: GEN-1 installation is
         blocked because drawing E-201 revision C requires PAD-B. The UPS-3 delivery is partial
@@ -171,6 +171,12 @@ export function ChannelFlow() {
       </figcaption>
       <svg
         ref={drawing}
+        data-flow-entering={visible && !entered ? "true" : undefined}
+        onAnimationEnd={(event) => {
+          if (event.target === event.currentTarget && event.animationName === "flow-reveal") {
+            setEntered(true);
+          }
+        }}
         width="100%"
         height={height}
         viewBox={`0 0 ${width} ${height}`}

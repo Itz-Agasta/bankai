@@ -32,7 +32,7 @@ function Hero() {
   return (
     <section id="hero" className="relative isolate overflow-clip">
       <HeroBackground />
-      <div className="page-width pt-40 pb-24 min-[810px]:pb-16">
+      <div className="page-width pt-40 pb-[clamp(4rem,8vw,6rem)]">
         <h1 className="hero-title max-w-[780px]">
           {heroWords.map((word, index) => (
             <Fragment key={word}>

@@ -135,7 +135,7 @@ function makeScan() {
 
 export function EvidenceScan() {
   const overlay = useRef<HTMLDivElement>(null);
-  const visible = useInView(overlay, true);
+  const visible = useInView(overlay, true, "0px 0px -64px");
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
