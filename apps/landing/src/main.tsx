@@ -8,11 +8,14 @@ import {
 } from "@tanstack/react-router";
 import { Footer, Header } from "@/components/site";
 import { LandingPage, NotFoundPage } from "@/LandingPage";
+import { useSmoothScroll } from "@/lib/smooth-scroll";
 import "@/fonts.css";
 import "@fontsource-variable/geist-mono/wght.css";
 import "@/styles.css";
 
 function SiteLayout() {
+  useSmoothScroll();
+
   return (
     <>
       <Header />

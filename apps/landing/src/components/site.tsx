@@ -135,6 +135,7 @@ export function Header() {
             side="bottom"
             showCloseButton={false}
             aria-describedby={undefined}
+            data-lenis-prevent=""
             className="mobile-menu h-dvh overflow-y-auto border-0 duration-200 data-[state=closed]:duration-200 data-[state=open]:duration-250"
             onCloseAutoFocus={(event) => {
               if (!pendingAnchor.current) return;
