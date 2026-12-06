@@ -23,16 +23,23 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CodePanel, HeroWorkflow, WorkflowLink } from "@/components/workflow";
 import { appUrl, benchmarkUrl, docsUrl, faqs, repository, results, useCases } from "@/content";
+import { useDemoReveals } from "@/lib/demo-reveals";
 import { useScrollReveals } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const heroWords = "The eyes for Kaya AI".split(" ");
 
-function Hero() {
+function Hero({
+  terminalReady,
+  evidenceReady,
+}: {
+  terminalReady: boolean;
+  evidenceReady: boolean;
+}) {
   return (
     <section id="hero" className="relative isolate overflow-clip">
       <HeroBackground />
-      <div className="page-width pt-40 pb-[clamp(4rem,8vw,6rem)]">
+      <div className="page-width pt-40 pb-[clamp(7rem,12vw,10rem)]">
         <h1 className="hero-title max-w-[780px]">
           {heroWords.map((word, index) => (
             <Fragment key={word}>
@@ -53,8 +60,8 @@ function Hero() {
           </Action>
           <WorkflowLink />
         </div>
-        <ClaudeSession />
-        <HeroWorkflow />
+        <ClaudeSession ready={terminalReady} />
+        <HeroWorkflow ready={evidenceReady} />
       </div>
     </section>
   );
@@ -267,12 +274,13 @@ function FinalCta() {
 
 export function LandingPage() {
   const main = useRef<HTMLElement>(null);
+  const revealed = useDemoReveals(main);
   useScrollReveals(main);
   return (
     <main ref={main}>
-      <Hero />
+      <Hero terminalReady={!!revealed.terminal} evidenceReady={!!revealed.evidence} />
       <div className="page-width">
-        <ChannelFlow />
+        <ChannelFlow ready={!!revealed.flow} />
       </div>
       <SocialProof />
       <Features />

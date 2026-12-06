@@ -15,23 +15,19 @@ export function useReducedMotion() {
   return reduced;
 }
 
-export function useInView(ref: RefObject<HTMLElement | null>, once = false, rootMargin = "0px") {
+export function useInView(ref: RefObject<HTMLElement | null>, rootMargin = "0px") {
   const [inView, setInView] = useState(false);
 
   useEffect(() => {
     const element = ref.current;
     if (!element || !("IntersectionObserver" in window)) return;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setInView(entry.isIntersecting);
-        if (once && entry.isIntersecting) observer.disconnect();
-      },
-      { rootMargin },
-    );
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
+      rootMargin,
+    });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [ref, once, rootMargin]);
+  }, [ref, rootMargin]);
 
   return inView || !("IntersectionObserver" in window);
 }

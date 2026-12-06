@@ -133,14 +133,15 @@ function makeScan() {
   };
 }
 
-export function EvidenceScan() {
+export function EvidenceScan({ ready }: { ready: boolean }) {
   const overlay = useRef<HTMLDivElement>(null);
-  const visible = useInView(overlay, true, "0px 0px -64px");
+  const played = useRef(false);
+  const visible = useInView(overlay, "0px 0px -64px");
   const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     const container = overlay.current;
-    if (reducedMotion || !visible || !container) return;
+    if (!ready || reducedMotion || !visible || !container || played.current) return;
 
     let disposed = false;
     let animation: AnimationItem | undefined;
@@ -154,6 +155,7 @@ export function EvidenceScan() {
           autoplay: true,
           animationData: makeScan(),
         });
+        played.current = true;
       })
       .catch(() => {
         // The evidence photo is already visible if the animation can't load.
@@ -163,7 +165,7 @@ export function EvidenceScan() {
       disposed = true;
       animation?.destroy();
     };
-  }, [reducedMotion, visible]);
+  }, [ready, reducedMotion, visible]);
 
   return <div ref={overlay} aria-hidden="true" className="pointer-events-none absolute inset-0" />;
 }

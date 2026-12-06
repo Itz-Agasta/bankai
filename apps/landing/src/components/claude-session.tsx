@@ -74,7 +74,7 @@ const controlClass =
 const start = { row: 0, column: 0 };
 const end = { row: lines.length, column: 0 };
 
-export function ClaudeSession() {
+export function ClaudeSession({ ready }: { ready: boolean }) {
   const panel = useRef<HTMLElement>(null);
   const transcript = useRef<HTMLDivElement>(null);
   const followOutput = useRef(false);
@@ -86,7 +86,7 @@ export function ClaudeSession() {
   const [paused, setPaused] = useState(false);
   const { row, column } = position;
   const complete = row === lines.length;
-  const running = inView && !reducedMotion && !paused && !complete;
+  const running = ready && inView && !reducedMotion && !paused && !complete;
 
   useEffect(() => {
     if (!running) return;
@@ -162,7 +162,7 @@ export function ClaudeSession() {
   return (
     <figure
       id="claude-demo"
-      data-reveal="hero-terminal"
+      data-demo="terminal"
       ref={panel}
       className="mt-8 min-w-0 scroll-mt-24 border border-border bg-panel font-mono sm:mt-10"
     >

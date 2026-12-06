@@ -83,11 +83,11 @@ export function CodePanel({
   );
 }
 
-export function HeroWorkflow() {
+export function HeroWorkflow({ ready }: { ready: boolean }) {
   return (
     <figure
-      data-reveal="hero-evidence"
-      className="mt-[clamp(3rem,6.67vw,5rem)] overflow-hidden border border-border bg-panel"
+      data-demo="evidence"
+      className="mt-[clamp(6rem,10vw,8rem)] overflow-hidden border border-border bg-panel"
     >
       <figcaption className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4 font-mono text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-2">
@@ -104,7 +104,7 @@ export function HeroWorkflow() {
               fetchPriority="high"
               className="aspect-[5/3] w-full border border-border object-cover"
             />
-            <EvidenceScan />
+            <EvidenceScan ready={ready} />
           </div>
           <p className="mt-3 flex justify-between gap-2 font-mono text-xs text-muted-foreground">
             <span>GEN-1 · nameplate</span>
