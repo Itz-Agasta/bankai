@@ -12,19 +12,4 @@ __pycache__/
 .venv/
 .cache/
 .bankai/
-
-# Deck (submission artifact, kept out of the repo)
-deck/
-Bankai-Kaya-Track02.pptx
-Bankai-Kaya-Track02.pdf
-docs/system-design-diagram-prompt-v2.md
-Bankai system architecture.html
-Pasted image.png
-docs/system-design-diagram-prompt.md
-docs/system-design-diagram-prompt-v3.md
-ss.png
-a.jpg
-Bankai-Pitch.pdf                   
-Bankai-Pitch.pptx                  
-docs/superpowers/
 .wrangler/
