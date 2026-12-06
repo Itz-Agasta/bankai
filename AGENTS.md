@@ -22,6 +22,8 @@ Bankai checks data center equipment on site. It reads photos and voice notes, li
 
 ```bash
 bun install
+just dev         # API (demo project) and phone app together
+just dev-phone   # same over HTTPS, so a phone's camera and mic work
 just test        # unit tests
 just types       # type check
 just check       # lint, format (rewrites files) and knip
@@ -30,7 +32,7 @@ just validate-data data/fixtures/mini
 just validate-eval
 ```
 
-Bun 1.4.4 and `just` required.
+Bun 1.4.4 and `just` required. `just dev` prints a Network URL; open it on a phone on the same Wi-Fi.
 
 ## Working rules
 
