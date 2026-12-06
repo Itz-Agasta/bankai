@@ -2,9 +2,13 @@
 
 One core library serves four entry points: an MCP server, a command line, an HTTP API for the phone app, and a skill for coding agents. A photo check goes through five stages: perceive, link, decide, calibrate, act. A delivery check skips linking and calibration, and a site note adds grounding.
 
+![Perceive, link, decide, calibrate, act: models read, records link, seven rules decide, the 0.7 gate hands off, a person approves writes.](assets/how-it-decides.png)
+
 ## The principle
 
-The AI perceives, rules decide, a human approves. Models never write records, rules are pure functions you can unit-test, and writes wait for a person.
+The AI perceives, rules decide, a human approves. Models never write records, rules are pure functions you can unit-test, and writes wait for a person. Three gates enforce it before anything leaves Bankai:
+
+![Three gates: no source, no claim; unsure goes to a person; nothing written without a yes.](assets/three-gates.png)
 
 ## Pipeline
 
@@ -21,6 +25,10 @@ Each stage feeds the next:
 
 ## Entry points
 
+One core serves every entry point, with the same zod schemas and the same JSON on each.
+
+![One core, four ways in: MCP server, CLI, HTTP API and phone app, SKILL.md.](assets/one-core.png)
+
 The MCP server has 5 tools:
 
 | Tool | Input | Returns |
@@ -35,8 +43,12 @@ The other entry points share the same core:
 
 - **Command line**: `bankai verify`, `note`, `status`, `eval`, `mcp` (stdio MCP) and `serve` (HTTP)
 - **HTTP API**: the JSON API the phone app calls, plus MCP over HTTP at `/mcp`. See [web-api.md](web-api.md).
-- **Phone web app**: capture photos or audio, pick a room or scan a door QR code, see the result card, open evidence, approve or reject updates
+- **Phone web app**: capture photos or audio, pick a room, see the result card, open evidence, approve or reject updates
 - **Skill**: `skills/bankai/SKILL.md` teaches an agent when to call each tool and how to read the results
+
+A full check over MCP, from photo to approved update:
+
+![One check over MCP: the super sends a photo, Amber calls verify_equipment, Bankai reads the records and returns a flagged verdict, the super approves, apply_update writes.](assets/mcp-sequence.png)
 
 ## Memory and trace
 
@@ -53,5 +65,7 @@ Bankai reads structured exports, not PDFs: equipment schedule, drawing register,
 Uploaded photos are stored and read without EXIF, XMP or IPTC metadata (GPS, device, time), and CI fails on any eval photo committed with it.
 
 ## Evaluation
+
+![Eval results on the held-out split: 100% selective accuracy, 97.1% verdict accuracy, 0 fabricated across all 65 cases.](assets/eval-results.png)
 
 `bankai eval` scores Bankai on labelled nameplate photos and verification scenarios, and on synthetic voice notes when the set has them. It reports field accuracy, verdict accuracy, selective accuracy against coverage, fabricated records, and cost and latency per run, with real and synthetic photos on separate rows. CI runs it on the fixture set with scripted models on every pull request. A blind set, written without reading the rules, is scored once before submission.
