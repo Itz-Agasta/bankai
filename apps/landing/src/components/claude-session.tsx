@@ -201,7 +201,6 @@ export function ClaudeSession({ ready }: { ready: boolean }) {
         tabIndex={0}
         role="region"
         aria-label="Claude Code transcript"
-        data-lenis-prevent=""
         className="h-[24rem] overflow-y-auto px-3 py-4 text-xs leading-relaxed wrap-anywhere focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:h-[29rem] sm:px-5 sm:text-sm"
       >
         <div className="sr-only">

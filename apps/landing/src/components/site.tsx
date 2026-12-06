@@ -135,8 +135,8 @@ export function Header() {
             side="bottom"
             showCloseButton={false}
             aria-describedby={undefined}
-            data-lenis-prevent=""
-            className="mobile-menu h-dvh overflow-y-auto border-0 duration-200 data-[state=closed]:duration-200 data-[state=open]:duration-250"
+            className="mobile-menu h-dvh overflow-y-auto overscroll-contain border-0 duration-200 data-[state=closed]:duration-200 data-[state=open]:duration-250"
+            onWheel={(event) => event.stopPropagation()}
             onCloseAutoFocus={(event) => {
               if (!pendingAnchor.current) return;
               const target = document.getElementById(pendingAnchor.current);
