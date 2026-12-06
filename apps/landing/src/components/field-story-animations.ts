@@ -100,18 +100,26 @@ function cabinet(x: number, y: number) {
 }
 
 export function makeDeliveryAnimation() {
+  const cabinetFrontLeft = 393;
+  const cabinetFrontRight = 455;
+  const cabinetFrontTop = 120;
+  const cabinetFrontBottom = 218;
+  const cabinetSideRight = 472;
+  const alertX = (cabinetFrontLeft + cabinetFrontRight) / 2;
+  const alertY = (cabinetFrontTop + cabinetFrontBottom) / 2;
+
   return composition([
     layer(
       "Missing cabinet outline",
       [
         group(
           path([
-            [434, 159],
-            [434, 169],
+            [alertX, alertY - 8],
+            [alertX, alertY + 2],
           ]),
-          dot(434, 175, 2),
           stroke(amber, 2),
         ),
+        group(dot(alertX, alertY + 7, 3), fill(amber)),
         group(
           ...Array.from({ length: 8 }, (_, i) =>
             path([
@@ -123,22 +131,22 @@ export function makeDeliveryAnimation() {
         ),
         group(
           path([
-            [393, 216],
-            [393, 120],
-            [455, 120],
-            [472, 108],
-            [472, 207],
-            [455, 218],
-            [455, 120],
+            [cabinetFrontLeft, cabinetFrontBottom],
+            [cabinetFrontLeft, cabinetFrontTop],
+            [cabinetFrontRight, cabinetFrontTop],
+            [cabinetSideRight, 108],
+            [cabinetSideRight, 207],
+            [cabinetFrontRight, cabinetFrontBottom],
+            [cabinetFrontRight, cabinetFrontTop],
           ]),
           path([
-            [393, 120],
+            [cabinetFrontLeft, cabinetFrontTop],
             [410, 108],
-            [472, 108],
+            [cabinetSideRight, 108],
           ]),
           stroke(amber, 1.7),
         ),
-        group(dot(434, 168, 32), stroke(amber, 1.3), fill(ink)),
+        group(dot(alertX, alertY, 32), stroke(amber, 1.3), fill(ink)),
       ],
       emerge(194, 212),
     ),
@@ -166,14 +174,25 @@ export function makeDeliveryAnimation() {
       ),
       trace(
         [
-          [471, 76],
-          [492, 76],
-          [492, 164],
-          [476, 164],
+          [471, 75],
+          [471, 97],
+          [492, 97],
+          [492, alertY],
+          [cabinetSideRight, alertY],
         ],
         amber,
         199,
         225,
+      ),
+      trace(
+        [
+          [cabinetSideRight + 6, alertY - 4],
+          [cabinetSideRight, alertY],
+          [cabinetSideRight + 6, alertY + 4],
+        ],
+        amber,
+        225,
+        231,
       ),
     ]),
     layer(
