@@ -25,7 +25,7 @@ Each stage feeds the next:
 
 ## Entry points
 
-One core serves every entry point, with the same zod schemas and the same JSON on each.
+One core library runs the pipeline behind every entry point, so a verdict carries the same checks and citations wherever it comes from.
 
 ![One core, four ways in: MCP server, CLI, HTTP API and phone app, SKILL.md.](assets/one-core.png)
 

@@ -75,7 +75,7 @@ Measured with `bankai eval` on 65 labelled scenarios from a cold cache, so every
 |---|---|---|
 | Wrong answers when it answered | 0 of 26 | 0 of 7 |
 | Handed to a person | 8 | 7 |
-| Verdict accuracy (hand-offs count as wrong) | 97.1% | 92.9% |
+| Verdict accuracy (status, unit and failing checks all match the answer key) | 97.1% | 92.9% |
 | Fabricated records | 0 across all 65 | 0 |
 
 <p align="center"><img alt="Eval results: selective accuracy, verdict accuracy, field accuracy, coverage" src="docs/assets/eval-results.png" width="100%"></p>
@@ -139,7 +139,7 @@ For Claude Desktop, add the same command to `claude_desktop_config.json`:
 }
 ```
 
-The server speaks MCP protocol 2026-07-28 and 2025-11-25. Every tool returns `structuredContent` plus the same JSON as text. Errors are one line, `CODE: message`.
+The server speaks MCP protocol 2026-07-28 and 2025-11-25. A successful call returns `structuredContent` plus the same JSON as text. Errors are one line of text, `CODE: message`.
 
 | Tool | What it does | Writes? |
 |---|---|---|
@@ -192,7 +192,7 @@ A photo check (one to three photos of a unit, read in parallel) takes a median 1
 Track 02 rules apply to every input:
 
 - No people in photos or recordings, and no GPS. Bankai strips EXIF, XMP and IPTC metadata before any model sees an image, and CI fails on any eval photo committed with it
-- People appear only as role or device ids (`SUPT-01`, `DRV-17`). The schemas reject names, and names spoken in a voice note become `[name]` before the language model reads the transcript
+- People appear only as role or device ids (`SUPT-01`, `DRV-17`). The schemas reject names, and names the rules recognize in a voice note become `[name]` before the language model reads the transcript, and names the model flags are removed from everything it returns
 - Test voice notes use synthetic voices
 
 ## Docs
