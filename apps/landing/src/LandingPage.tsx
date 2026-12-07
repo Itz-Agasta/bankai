@@ -1,12 +1,14 @@
 import { Closing } from "@/components/site";
 import { Bento } from "@/sections/bento";
 import { Hero } from "@/sections/hero";
+import { Story } from "@/sections/story";
 import { AmberThread, Results, Walkthrough } from "@/sections/stories";
 
 export function LandingPage() {
   return (
     <main className="-mt-[68px]">
       <Hero />
+      <Story />
       <Bento />
       <Walkthrough />
       <AmberThread />
