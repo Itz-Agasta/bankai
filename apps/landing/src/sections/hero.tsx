@@ -93,7 +93,7 @@ export function Hero() {
         <div
           aria-live="polite"
           className={cn(
-            "pointer-events-none absolute right-[max(4vw,16px)] bottom-6 w-[min(360px,calc(100%-32px))] rounded-xl border bg-black/70 px-4 py-3.5 backdrop-blur-md max-[900px]:left-[max(4vw,16px)]",
+            "pointer-events-none absolute right-[max(calc((100vw-1180px)/2),max(4vw,16px))] bottom-6 w-[min(360px,calc(100%-32px))] rounded-xl border bg-black/70 px-4 py-3.5 backdrop-blur-md max-[900px]:left-[max(4vw,16px)]",
             tool.see ? "border-primary/50" : "border-white/10",
           )}
         >
@@ -104,9 +104,6 @@ export function Hero() {
           <div className="text-sm text-muted-foreground">{tool.line}</div>
         </div>
       )}
-      <p className="pointer-events-none absolute bottom-7 left-[max(4vw,16px)] hidden text-sm text-faint min-[900px]:block">
-        Drag the ring to spin it
-      </p>
     </section>
   );
 }

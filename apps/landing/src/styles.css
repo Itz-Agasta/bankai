@@ -41,10 +41,12 @@
 }
 
 @layer components {
+  /* content lines up with the nav's inner edge at every width */
   .page {
-    width: min(1180px, 100%);
+    box-sizing: content-box;
+    max-width: 1144px;
     margin-inline: auto;
-    padding-inline: max(4vw, 16px);
+    padding-inline: calc(max(4vw, 16px) + 18px);
   }
   .btn {
     display: inline-flex;
