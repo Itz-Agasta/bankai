@@ -266,15 +266,19 @@ export const Terminal = ({
     <div
       ref={containerRef}
       className={cn(
-        "z-0 w-full overflow-hidden rounded-xl border border-white/10 bg-[#0b0b0b] text-white/85 shadow-[0_30px_80px_-30px_rgb(0_0_0/0.9)]",
+        "z-0 w-full overflow-hidden rounded-[12px] border border-white/12 bg-[#141414]/80 text-white/85 shadow-[0_40px_120px_-20px_rgb(0_0_0/0.95),inset_0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-2xl backdrop-saturate-150",
         className,
       )}
     >
-      <div className="flex items-center gap-x-2 border-b border-white/8 px-4 py-3">
-        <div className="size-2.5 rounded-full bg-white/15"></div>
-        <div className="size-2.5 rounded-full bg-white/15"></div>
-        <div className="size-2.5 rounded-full bg-white/15"></div>
-        {title && <span className="ml-3 font-mono text-xs text-white/40">{title}</span>}
+      <div className="relative flex items-center gap-x-2 border-b border-black/40 bg-white/[0.03] px-3.5 py-2.5">
+        <div className="size-3 rounded-full bg-[#ff5f57]/85"></div>
+        <div className="size-3 rounded-full bg-[#febc2e]/85"></div>
+        <div className="size-3 rounded-full bg-[#28c840]/85"></div>
+        {title && (
+          <span className="absolute inset-x-0 text-center text-xs font-medium text-white/45">
+            {title}
+          </span>
+        )}
       </div>
       <pre className="p-4 font-mono sm:p-5">
         <code className="grid gap-y-1 overflow-x-auto">{wrappedChildren}</code>

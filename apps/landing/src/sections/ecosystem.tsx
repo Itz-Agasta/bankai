@@ -143,33 +143,14 @@ export function Ecosystem() {
               stroke="rgb(255 255 255 / 0.2)"
               strokeWidth="0.22"
             />
-            {nodes.map((n, i) => {
-              const [x, y] = point(angleOf(i));
-              const on = i === active;
-              return (
-                <line
-                  key={n.name}
-                  x1="50"
-                  y1="50"
-                  x2={x}
-                  y2={y}
-                  className="transition-[stroke,opacity] duration-500"
-                  stroke={n.see ? "var(--color-primary)" : "#fff"}
-                  strokeOpacity={n.see ? (on ? 1 : 0.55) : on ? 0.35 : 0.07}
-                  strokeWidth={n.see ? 0.35 : 0.2}
-                  strokeDasharray={n.see ? undefined : "0.8 0.8"}
-                />
-              );
-            })}
             {!reduced && (
               <path
                 ref={arc}
                 d={arcPath(head.current)}
                 fill="none"
-                stroke={active === BANKAI ? "var(--color-primary)" : "#fff"}
+                stroke="#fff"
                 strokeWidth="0.45"
                 strokeLinecap="round"
-                className="transition-[stroke] duration-500"
               />
             )}
           </svg>

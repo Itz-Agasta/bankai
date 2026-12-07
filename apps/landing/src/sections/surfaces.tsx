@@ -1,6 +1,5 @@
 import { Rise } from "@/components/reveal";
 import { useEffect, useRef, useState } from "react";
-import { VerificationWalkthrough } from "@/components/verification-walkthrough";
 import { useInView, useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { McpTerminal } from "./mcp-terminal";
@@ -19,20 +18,13 @@ const surfaces: Surface[] = [
     body: "Point the phone at a unit or hold to talk. The same verdict, readable at a glance, with the sources one tap away.",
     seconds: 12,
   },
-  {
-    id: "walk",
-    title: "What it catches",
-    body: "Wrong pad, short shipment, a claim in a voice note, an unreadable plate. Four checks from Project Alpha, step by step.",
-    seconds: 16,
-  },
 ];
 
 function Media({ id, reduced }: { id: string; reduced: boolean }) {
-  if (id === "walk") return <VerificationWalkthrough />;
   if (id === "mcp") return <McpTerminal />;
   return (
     <video
-      className="mx-auto w-[250px] rounded-[26px] border border-white/10 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.8)]"
+      className="mx-auto h-[min(540px,100%)] w-auto rounded-[30px] border border-white/15 shadow-[0_40px_100px_-20px_rgb(0_0_0/0.9)]"
       src="/bankai/video/f3-gen3.mp4"
       poster="/bankai/video/f3-gen3.jpg"
       autoPlay={!reduced}
@@ -90,7 +82,9 @@ export function Surfaces() {
                   {s.title}
                 </button>
                 {i === active && (
-                  <p className="-mt-1 pb-5 text-[15px] leading-relaxed text-white/60">{s.body}</p>
+                  <p className="-mt-1 min-h-[96px] pb-5 text-[15px] leading-relaxed text-white/60">
+                    {s.body}
+                  </p>
                 )}
                 {i === active && auto && (
                   <span
@@ -104,21 +98,20 @@ export function Surfaces() {
             ))}
           </ul>
         </div>
-        <div className="relative min-h-[560px] overflow-hidden">
+        <div className="relative h-[560px] overflow-hidden lg:h-auto lg:min-h-[640px]">
           <img
             src="/bankai/hero-site.jpg"
             alt=""
             aria-hidden="true"
             className="absolute inset-0 size-full object-cover"
           />
-          <div className="relative flex h-full items-center p-6 sm:p-12">
-            <div
-              key={active}
-              className="w-full bg-[#0b0b0b] p-4 sm:p-6"
-              style={{ animation: "rise 500ms cubic-bezier(0.44,0,0.56,1) both" }}
-            >
-              <Media id={surfaces[active].id} reduced={reduced} />
-            </div>
+          {/* fixed stage: switching items never changes the section height */}
+          <div
+            key={active}
+            className="absolute inset-0 flex items-center justify-center p-6 sm:p-12"
+            style={{ animation: "rise 500ms cubic-bezier(0.44,0,0.56,1) both" }}
+          >
+            <Media id={surfaces[active].id} reduced={reduced} />
           </div>
         </div>
       </div>
