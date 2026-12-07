@@ -1,3 +1,5 @@
+import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
 import { appUrl, navigation, repository, videoUrl } from "@/content";
 
 function Mark({ className }: { className?: string }) {
@@ -13,9 +15,40 @@ function Mark({ className }: { className?: string }) {
   );
 }
 
+// hides while you scroll down, comes back as soon as you scroll up
+function useHideOnScroll() {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    let last = scrollY;
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const y = scrollY;
+        if (Math.abs(y - last) < 6) return;
+        setHidden(y > last && y > 120);
+        last = y;
+      });
+    };
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      removeEventListener("scroll", onScroll);
+    };
+  }, []);
+  return hidden;
+}
+
 export function Header() {
+  const hidden = useHideOnScroll();
   return (
-    <div className="sticky top-3 z-50 px-[max(4vw,16px)]">
+    <div
+      className={cn(
+        "sticky top-3 z-50 px-[max(4vw,16px)] transition-transform duration-300 ease-[cubic-bezier(0.44,0,0.56,1)] focus-within:translate-y-0 motion-reduce:transition-none",
+        hidden && "-translate-y-[calc(100%+24px)]",
+      )}
+    >
       <nav
         aria-label="Main"
         className="mx-auto mt-3 flex h-14 max-w-[1180px] items-center justify-between gap-5 rounded-[14px] border border-line bg-[#0c0c0c]/70 pr-2.5 pl-4.5 backdrop-blur-xl"

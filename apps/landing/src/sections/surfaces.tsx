@@ -103,7 +103,7 @@ export function Surfaces() {
             src="/bankai/hero-site.jpg"
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 size-full object-cover"
+            className="absolute inset-0 size-full scale-110 object-cover blur-[10px] brightness-[0.55] saturate-[0.9]"
           />
           {/* fixed stage: switching items never changes the section height */}
           <div
