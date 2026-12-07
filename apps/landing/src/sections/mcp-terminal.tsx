@@ -13,7 +13,7 @@ function Line({ k, v, indent = 2 }: { k: string; v: string; indent?: number }) {
   );
 }
 
-// One check as a JSON object, keys as in the Verdict schema (only the failing ones are shown).
+// A failing check, condensed from the real run: result, range and full citation objects are cut to fit.
 function Check({
   name,
   reason,
