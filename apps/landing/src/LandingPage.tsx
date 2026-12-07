@@ -1,7 +1,7 @@
 import { Ecosystem } from "@/sections/ecosystem";
 import { Cta, Numbers } from "@/sections/end";
 import { Hero } from "@/sections/hero";
-import { Intro, ProductFrame, Statement } from "@/sections/light";
+import { Curtain, Intro, ProductFrame, Statement } from "@/sections/light";
 import { Story } from "@/sections/story";
 import { Surfaces } from "@/sections/surfaces";
 
@@ -10,9 +10,11 @@ export function LandingPage() {
     <main className="-mt-[68px]">
       <Hero />
       <Story />
-      <Intro />
-      <ProductFrame />
-      <Statement />
+      <Curtain>
+        <Intro />
+        <ProductFrame />
+        <Statement />
+      </Curtain>
       <Ecosystem />
       <Surfaces />
       <Numbers />

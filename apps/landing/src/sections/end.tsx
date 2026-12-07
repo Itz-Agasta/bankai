@@ -1,3 +1,4 @@
+import { Rise } from "@/components/reveal";
 import { ChevronRight } from "lucide-react";
 import { appUrl, evalUrl, mcpCommand, repository } from "@/content";
 
@@ -13,9 +14,11 @@ export function Numbers() {
     <section id="results" className="scroll-mt-20 bg-white text-[#0a0a0a]">
       <div className="page py-28">
         <div className="flex flex-wrap items-end justify-between gap-6 border-b border-black/15 pb-8">
-          <h2 className="max-w-[18ch] text-[clamp(30px,3.4vw,44px)] leading-[1.06] font-medium tracking-[-0.035em]">
-            When it answers, it's right. When it isn't sure, it says so.
-          </h2>
+          <Rise>
+            <h2 className="max-w-[18ch] text-[clamp(30px,3.4vw,44px)] leading-[1.06] font-medium tracking-[-0.035em]">
+              When it answers, it's right. When it isn't sure, it says so.
+            </h2>
+          </Rise>
           <a
             href={evalUrl}
             className="inline-flex items-center gap-1 text-[15px] text-black/70 hover:text-black"

@@ -29,14 +29,8 @@ export function Story() {
       const rect = el.getBoundingClientRect();
       const travel = rect.height - innerHeight;
       const progress = Math.min(1, Math.max(0, -rect.top / Math.max(1, travel)));
-      const lit = (progress / 0.75) * (story.length + 2);
-      // the last stretch of the scroll turns the page from black to white
-      const fade = Math.min(1, Math.max(0, (progress - 0.8) / 0.18));
-      const v = Math.round(255 * fade);
-      const ink = Math.round(255 - 245 * fade);
-      el.style.backgroundColor = `rgb(${v} ${v} ${v})`;
-      el.style.color = `rgb(${ink} ${ink} ${ink})`;
-      el.style.setProperty("--turn", fade > 0.5 ? "#0e7a4b" : "#3ecf8e");
+      // all words are lit by the time the white intro starts to slide over (see Intro)
+      const lit = (progress / 0.5) * (story.length + 2);
       words.current.forEach((w, i) => {
         if (w) w.style.opacity = String(Math.min(1, Math.max(0.14, lit - i)));
       });
@@ -58,7 +52,7 @@ export function Story() {
     <section
       ref={section}
       aria-label="Why Bankai exists"
-      className={cn("relative bg-black text-white", reduced ? "py-32" : "h-[300vh]")}
+      className={cn("relative bg-black text-white", reduced ? "py-32" : "h-[320vh]")}
     >
       <div className={cn(!reduced && "sticky top-0 flex h-svh items-center")}>
         <p className="page text-[clamp(28px,3.6vw,50px)] leading-[1.22] font-medium tracking-[-0.03em]">
@@ -72,7 +66,7 @@ export function Story() {
                   "transition-opacity duration-150",
                   token.chip &&
                     "mx-0.5 inline-block rounded-lg border border-current/20 bg-current/5 px-2 py-0.5 align-[0.08em] font-mono text-[0.62em] tracking-normal",
-                  token.turn && "text-(--turn,#3ecf8e) transition-colors duration-500",
+                  token.turn && "text-primary",
                 )}
                 style={{ opacity: reduced ? 1 : 0.14 }}
               >
