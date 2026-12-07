@@ -24,7 +24,6 @@ export const tools: Tool[] = [
   { name: "OFCI", role: "Track", line: "Owner-furnished equipment workflows." },
   { name: "Last Mile", role: "Deliver", line: "From supplier confirmation to site arrival." },
   { name: "Atlas", role: "Deliver", line: "Data center build guide. Brought to the pad." },
-  { name: "Voice Agent", role: "Chase", line: "Calls suppliers so the team doesn't have to." },
   { name: "Foreman", role: "Predict", line: "Delay-cascade risk, coming into Amber." },
   {
     name: "Bankai",
