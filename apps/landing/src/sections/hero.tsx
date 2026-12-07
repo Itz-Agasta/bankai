@@ -1,39 +1,38 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { mountGlass } from "@/hero/glass";
 import { captureUrl, videoUrl } from "@/content";
 import { useReducedMotion } from "@/lib/motion";
 
 const photo = "/bankai/hero-site.jpg";
 
 function useGlass(canvas: React.RefObject<HTMLCanvasElement | null>, reduced: boolean) {
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     const element = canvas.current;
     if (!element) return;
-    let dispose: (() => void) | null = null;
-    let cancelled = false;
-    void import("@/hero/glass").then(({ mountGlass }) => {
-      if (!cancelled) dispose = mountGlass(element, photo, reduced);
-    });
-    return () => {
-      cancelled = true;
-      dispose?.();
-    };
+    const dispose = mountGlass(element, photo, reduced);
+    if (!dispose) setFailed(true);
+    return () => dispose?.();
   }, [canvas, reduced]);
+  return failed;
 }
 
 export function Hero() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const reduced = useReducedMotion();
-  useGlass(canvas, reduced);
+  const failed = useGlass(canvas, reduced);
 
   return (
     <section id="top" className="relative isolate flex min-h-[min(100svh,880px)] overflow-hidden">
-      {/* the plain photo shows until the glass shader is ready, and stays if WebGL is off */}
-      <img
-        src={photo}
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 -z-20 size-full object-cover opacity-40"
-      />
+      {/* the plain photo only stands in when WebGL is off; otherwise black until the glass draws */}
+      {failed && (
+        <img
+          src={photo}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 -z-20 size-full object-cover opacity-40"
+        />
+      )}
       <canvas
         ref={canvas}
         aria-hidden="true"

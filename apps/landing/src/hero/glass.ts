@@ -88,8 +88,9 @@ export function mountGlass(canvas: HTMLCanvasElement, src: string, reduced: bool
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
     gl.uniform2f(uSize, image.width, image.height);
     ready = true;
+    render(performance.now());
+    // reveal only after the first frame is on the canvas
     canvas.dataset.ready = "true";
-    if (reduced) draw(performance.now());
   };
   image.src = src;
 
@@ -103,12 +104,15 @@ export function mountGlass(canvas: HTMLCanvasElement, src: string, reduced: bool
   const start = performance.now();
   let frame = 0;
   let running = true;
-  const draw = (now: number) => {
+  const render = (now: number) => {
     lean.x += (lean.tx - lean.x) * 0.04;
     lean.y += (lean.ty - lean.y) * 0.04;
     gl.uniform1f(uT, reduced ? 0 : (now - start) / 1000);
     gl.uniform2f(uLean, lean.x, lean.y);
     if (ready) gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  const draw = (now: number) => {
+    render(now);
     if (running && !reduced) frame = requestAnimationFrame(draw);
   };
   let inView = true;
@@ -132,7 +136,7 @@ export function mountGlass(canvas: HTMLCanvasElement, src: string, reduced: bool
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(uRes, canvas.width, canvas.height);
     gl.uniform1f(uRib, Math.max(14, canvas.width / 72));
-    if (reduced && ready) draw(performance.now());
+    if (reduced && ready) render(performance.now());
   };
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
