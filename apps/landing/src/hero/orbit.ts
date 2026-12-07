@@ -1,10 +1,8 @@
 import {
-  BoxGeometry,
+  BufferAttribute,
   BufferGeometry,
-  EdgesGeometry,
-  Fog,
+  EllipseCurve,
   Group,
-  IcosahedronGeometry,
   Line,
   LineBasicMaterial,
   LineDashedMaterial,
@@ -14,21 +12,58 @@ import {
   PerspectiveCamera,
   Scene,
   SphereGeometry,
+  type Sprite,
   Vector3,
   WebGLRenderer,
 } from "three";
-import { tools } from "@/content";
+import { bankaiCalls, tools } from "@/content";
 import { createBands } from "./bands";
-import { slabTexture } from "./slab-texture";
+import { createCore, glow } from "./core";
+import { label } from "./label";
 
-type Options = { reduced: boolean; onFront: (index: number) => void };
+export type Phase = "call" | "answer" | "idle";
+type Options = {
+  reduced: boolean;
+  card: HTMLElement;
+  onCall: (index: number, phase: Phase) => void;
+};
 
-const RADIUS = 3.5;
-const SLAB = new BoxGeometry(1.9, 1.15, 0.06);
 const GREEN = 0x3ecf8e;
+const RINGS = [
+  { r: 2.2, tilt: 1.02, roll: 0.35, speed: 0.11 },
+  { r: 3.1, tilt: 1.18, roll: -0.22, speed: 0.07 },
+  { r: 4.0, tilt: 1.08, roll: 0.12, speed: 0.05 },
+];
+// [ring, start angle] per tool, in `tools` order. Bankai (last) rides the middle orbit.
+const SEATS = [
+  [0, 0],
+  [0, Math.PI],
+  [1, 0.4],
+  [2, 1.2],
+  [2, 3.4],
+  [2, 5.2],
+  [1, 3.6],
+];
+// Bankai call loop, in seconds from the start of each cycle.
+const CALL_OUT = 0.8;
+const ANSWER_BACK = 2.4;
+const CYCLE = 6;
 
-// Kaya's tools orbit Amber's core; Bankai drops into the one empty slot.
-export function mountOrbit(canvas: HTMLCanvasElement, { reduced, onFront }: Options) {
+function circle(radius: number, dashed: boolean, color = 0xffffff, opacity = 0.14) {
+  const pts = new EllipseCurve(0, 0, radius, radius, 0, Math.PI * 2).getPoints(180);
+  const material = dashed
+    ? new LineDashedMaterial({ color, dashSize: 0.1, gapSize: 0.1, transparent: true, opacity })
+    : new LineBasicMaterial({ color, transparent: true, opacity });
+  const line = new Line(
+    new BufferGeometry().setFromPoints(pts.map((p) => new Vector3(p.x, p.y, 0))),
+    material,
+  );
+  line.computeLineDistances();
+  return line;
+}
+
+// Amber at the centre calls Kaya's tools; Bankai joins the empty seat and answers with citations.
+export function mountOrbit(canvas: HTMLCanvasElement, { reduced, card, onCall }: Options) {
   let renderer: WebGLRenderer;
   try {
     renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "low-power" });
@@ -40,86 +75,89 @@ export function mountOrbit(canvas: HTMLCanvasElement, { reduced, onFront }: Opti
 
   const bands = createBands();
   const scene = new Scene();
-  scene.fog = new Fog(0x000000, 10, 15.5);
-  const camera = new PerspectiveCamera(36, 1, 0.1, 50);
-  const ring = new Group();
-  scene.add(ring);
+  const camera = new PerspectiveCamera(36, 1, 0.1, 60);
+  camera.position.set(0, 0.8, 11);
+  camera.lookAt(0, 0, 0);
+  const system = new Group();
+  scene.add(system);
+  const core = createCore();
+  system.add(core.orb);
+  const coreTag = label("Amber", false);
+  coreTag.scale.set(1.3, 0.325, 1);
+  scene.add(coreTag);
 
-  const core = new Group();
-  core.add(
-    new LineSegments(
-      new EdgesGeometry(new IcosahedronGeometry(0.72, 1)),
-      new LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 }),
-    ),
-    new Mesh(new IcosahedronGeometry(0.44, 2), new MeshBasicMaterial({ color: 0x0c0c0c })),
-  );
-  ring.add(core);
-
-  const slabs = tools.map((tool, i) => {
-    const angle = (i / tools.length) * Math.PI * 2;
-    const slot = new Vector3(Math.sin(angle) * RADIUS, 0, Math.cos(angle) * RADIUS);
-    const side = new MeshBasicMaterial({ color: tool.see ? 0x06140d : 0x0b0b0b });
-    const face = new MeshBasicMaterial({ map: slabTexture(tool) });
-    const group = new Group();
-    group.add(
-      new Mesh(SLAB, [side, side, side, side, face, side]),
-      new LineSegments(
-        new EdgesGeometry(SLAB),
-        new LineBasicMaterial({
-          color: tool.see ? GREEN : 0x5a5a5a,
-          transparent: true,
-          opacity: tool.see ? 1 : 0.7,
-        }),
-      ),
-    );
-    group.position.copy(slot);
-    const link = new Line(
-      new BufferGeometry().setFromPoints([new Vector3(), slot.clone().multiplyScalar(0.8)]),
-      new LineBasicMaterial({
-        color: tool.see ? GREEN : 0x333333,
-        transparent: true,
-        opacity: tool.see ? 0 : 0.9,
-      }),
-    );
-    ring.add(link, group);
-    return { tool, group, slot, link };
+  const rings = RINGS.map((cfg, i) => {
+    const g = new Group();
+    g.rotation.set(cfg.tilt, 0, cfg.roll);
+    g.add(circle(cfg.r, i === 1));
+    system.add(g);
+    return g;
   });
 
-  const bankai = slabs[slabs.length - 1];
-  const ghost = new LineSegments(
-    new EdgesGeometry(SLAB),
-    new LineDashedMaterial({
-      color: GREEN,
-      dashSize: 0.08,
-      gapSize: 0.08,
-      transparent: true,
-      opacity: 0.6,
-    }),
-  );
-  ghost.computeLineDistances();
-  ghost.position.copy(bankai.slot);
-  ring.add(ghost);
-  const pulse = new Mesh(new SphereGeometry(0.05, 12, 12), new MeshBasicMaterial({ color: GREEN }));
-  pulse.visible = false;
-  ring.add(pulse);
+  const nodes = tools.map((tool, i) => {
+    const [ring, seat] = SEATS[i];
+    const see = !!tool.see;
+    const node = new Group();
+    node.add(
+      new Mesh(
+        new SphereGeometry(see ? 0.12 : 0.075, 16, 16),
+        new MeshBasicMaterial({ color: see ? GREEN : 0xffffff }),
+      ),
+      glow(see ? "#3ECF8E" : "#ffffff", see ? 1.1 : 0.6, see ? 0.7 : 0.35),
+    );
+    rings[ring].add(node);
+    const tag = label(tool.name, see);
+    tag.scale.set(1.1, 0.275, 1);
+    scene.add(tag);
+    return { node, ring, seat, tag, see, world: new Vector3() };
+  });
+  const BANKAI = nodes.length - 1;
+  const bankai = nodes[BANKAI];
+  const ghost = circle(0.32, true, GREEN, 0.8);
+  rings[bankai.ring].add(ghost);
 
-  let narrow = false;
+  // Links from Amber to Kaya's tools, rewritten each frame as the nodes move.
+  const linkGeo = new BufferGeometry();
+  linkGeo.setAttribute("position", new BufferAttribute(new Float32Array(BANKAI * 6), 3));
+  const links = new LineSegments(
+    linkGeo,
+    new LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16 }),
+  );
+  const bankaiLink = new Line(
+    new BufferGeometry().setFromPoints([new Vector3(), new Vector3()]),
+    new LineBasicMaterial({ color: GREEN, transparent: true, opacity: 0 }),
+  );
+  scene.add(links, bankaiLink);
+
+  type Packet = { sprite: Sprite; target: number; out: boolean; start: number; dur: number };
+  const packets: Packet[] = [];
+  const send = (target: number, out: boolean, now: number, dur: number) => {
+    const see = nodes[target].see;
+    const sprite = glow(see ? "#3ECF8E" : "#ffffff", see ? 0.7 : 0.42);
+    scene.add(sprite);
+    packets.push({ sprite, target, out, start: now, dur });
+  };
+
+  let width = 1;
+  let height = 1;
   const resize = () => {
-    const { width, height } = canvas.getBoundingClientRect();
-    if (!width || !height) return;
+    const r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    width = r.width;
+    height = r.height;
     renderer.setSize(width, height, false);
-    narrow = width < 900;
+    const narrow = width < 900;
     camera.aspect = width / height;
-    camera.fov = narrow ? 50 : 36;
+    camera.fov = narrow ? 52 : 36;
     camera.updateProjectionMatrix();
-    ring.position.set(narrow ? 0 : 3.6, narrow ? -3.4 : -0.25, narrow ? 0 : -0.6);
-    ring.scale.setScalar(narrow ? 0.78 : 0.86);
+    system.position.set(narrow ? 0 : 3.1, narrow ? -3.5 : 0, 0);
+    system.scale.setScalar(narrow ? 0.5 : 0.62);
   };
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
   resize();
 
-  let rotation = reduced ? -Math.atan2(bankai.slot.x, bankai.slot.z) : 0.6;
+  let spin = 0;
   let velocity = 0;
   let dragging = false;
   let lastX = 0;
@@ -132,7 +170,7 @@ export function mountOrbit(canvas: HTMLCanvasElement, { reduced, onFront }: Opti
     if (!dragging) return;
     velocity = (e.clientX - lastX) * 0.004;
     lastX = e.clientX;
-    rotation += velocity;
+    spin += velocity;
   };
   const up = () => (dragging = false);
   canvas.addEventListener("pointerdown", down);
@@ -140,56 +178,123 @@ export function mountOrbit(canvas: HTMLCanvasElement, { reduced, onFront }: Opti
   canvas.addEventListener("pointerup", up);
   canvas.addEventListener("pointercancel", up);
 
-  let front = -1;
+  const corePos = new Vector3();
+  const screen = new Vector3();
+  const lift = new Vector3();
+  const start = performance.now();
   let frame = 0;
   let running = true;
-  const world = new Vector3();
-  const start = performance.now();
+  let nextChatter = 0.8;
+  let cycleStart = 3;
+  let step = 0;
+  let callIndex = -1;
+  let phase: Phase = "idle";
+
+  const setPhase = (next: Phase) => {
+    if (next === phase) return;
+    phase = next;
+    card.dataset.phase = next;
+    onCall(callIndex, next);
+  };
 
   const tick = (now: number) => {
     const t = (now - start) / 1000;
+    const motion = reduced ? 0 : t;
     if (!dragging) {
-      velocity *= 0.95;
-      rotation += velocity + (reduced ? 0 : 0.0016);
+      velocity *= 0.94;
+      spin += velocity;
     }
-    ring.rotation.y = rotation;
+    system.rotation.y = spin + motion * 0.04;
 
-    const k = reduced ? 1 : Math.min(1, Math.max(0, (t - 1.4) / 1.1));
-    const eased = 1 - (1 - k) ** 3;
-    bankai.group.position.set(bankai.slot.x, (1 - eased) * 4.5, bankai.slot.z);
-    bankai.group.visible = k > 0;
-    (ghost.material as LineDashedMaterial).opacity = 0.6 * (1 - eased);
-    (bankai.link.material as LineBasicMaterial).opacity = eased;
-    if (eased >= 1 && !reduced) {
-      pulse.visible = true;
-      pulse.position.copy(bankai.slot).multiplyScalar(0.8 * (1 - ((t * 0.6) % 1)));
-    }
-    core.rotation.set(0.3, -rotation + (reduced ? 0 : t * 0.15), 0);
+    // Bankai joins its empty seat after the system settles.
+    const join = reduced ? 1 : Math.min(1, Math.max(0, (t - 1.2) / 0.8));
+    bankai.node.scale.setScalar((1 - (1 - join) ** 3) * (1 + 0.6 * Math.sin(Math.PI * join)));
+    bankai.node.visible = join > 0;
+    (ghost.material as LineDashedMaterial).opacity = 0.8 * (1 - join);
+    (bankaiLink.material as LineBasicMaterial).opacity = 0.55 * join;
 
-    camera.position.set(0, 1.6, 11);
-    camera.lookAt(0, narrow ? -1.8 : 0, 0);
-    for (const s of [...slabs.map((x) => x.group), ghost]) {
-      s.getWorldPosition(world);
-      s.lookAt(camera.position.x, world.y, camera.position.z);
-    }
-
-    let best = -1;
-    let bestZ = -Infinity;
-    slabs.forEach((s, i) => {
-      if (!s.group.visible) return;
-      s.group.getWorldPosition(world);
-      if (world.z > bestZ) {
-        bestZ = world.z;
-        best = i;
+    core.orb.getWorldPosition(corePos);
+    coreTag.position.set(corePos.x, corePos.y + 0.75, corePos.z);
+    lift.set(0, 0.5 * system.scale.x, 0);
+    const pos = linkGeo.attributes.position as BufferAttribute;
+    nodes.forEach((n, i) => {
+      const cfg = RINGS[n.ring];
+      const a = n.seat + motion * cfg.speed;
+      n.node.position.set(Math.cos(a) * cfg.r, Math.sin(a) * cfg.r, 0);
+      n.node.getWorldPosition(n.world);
+      n.tag.position.copy(n.world).add(lift);
+      n.tag.visible = n.node.visible;
+      if (i === BANKAI) {
+        ghost.position.copy(n.node.position);
+        return;
       }
+      pos.setXYZ(i * 2, corePos.x, corePos.y, corePos.z);
+      pos.setXYZ(i * 2 + 1, n.world.x, n.world.y, n.world.z);
     });
-    if (best !== front && best >= 0) {
-      front = best;
-      onFront(best);
+    pos.needsUpdate = true;
+    bankaiLink.geometry.setFromPoints([corePos, bankai.world]);
+
+    if (!reduced) {
+      if (t > nextChatter) {
+        send(Math.floor(Math.random() * BANKAI), true, t, 0.7);
+        nextChatter = t + 0.6 + Math.random() * 0.9;
+      }
+      const c = t - cycleStart;
+      if (step === 0 && c >= 0) {
+        callIndex = (callIndex + 1) % bankaiCalls.length;
+        send(BANKAI, true, t, CALL_OUT);
+        step = 1;
+      } else if (step === 1 && c >= CALL_OUT) {
+        setPhase("call");
+        step = 2;
+      } else if (step === 2 && c >= ANSWER_BACK) {
+        send(BANKAI, false, t, CALL_OUT);
+        step = 3;
+      } else if (step === 3 && c >= ANSWER_BACK + CALL_OUT) {
+        setPhase("answer");
+        step = 4;
+      } else if (step === 4 && c >= CYCLE - 0.4) {
+        setPhase("idle");
+        cycleStart = t + 0.4;
+        step = 0;
+      }
+    } else if (phase === "idle") {
+      callIndex = 0;
+      setPhase("answer");
     }
 
-    const { width, height } = renderer.domElement;
-    bands.set(reduced ? 8 : t, width / height / 1.6);
+    let busy = phase === "call" ? 1 : 0;
+    for (let i = packets.length - 1; i >= 0; i--) {
+      const p = packets[i];
+      const k = (t - p.start) / p.dur;
+      if (k >= 1) {
+        scene.remove(p.sprite);
+        p.sprite.material.dispose();
+        packets.splice(i, 1);
+        if (p.out && p.target !== BANKAI) send(p.target, false, t, p.dur);
+        continue;
+      }
+      const e = k * k * (3 - 2 * k);
+      const far = nodes[p.target].world;
+      p.sprite.position.lerpVectors(p.out ? corePos : far, p.out ? far : corePos, e);
+      if (p.target === BANKAI) busy = 1;
+    }
+    core.update(motion, busy);
+
+    // pin the call card beside Bankai, on the side away from Amber
+    screen.copy(corePos).project(camera);
+    const coreX = (screen.x * 0.5 + 0.5) * width;
+    screen.copy(bankai.world).project(camera);
+    const x = (screen.x * 0.5 + 0.5) * width;
+    const y = (-screen.y * 0.5 + 0.5) * height;
+    const left = x < coreX ? x - card.offsetWidth - 24 : x + 24;
+    // never over the headline column on wide screens
+    const floor = width >= 900 ? width * 0.5 : 8;
+    const clamped = Math.min(Math.max(left, floor), width - card.offsetWidth - 8);
+    card.style.transform = `translate(${Math.round(clamped)}px, ${Math.round(y - card.offsetHeight - 16)}px)`;
+
+    const { width: w, height: h } = renderer.domElement;
+    bands.set(reduced ? 8 : t, w / h / 1.6);
     renderer.clear();
     renderer.render(bands.scene, bands.camera);
     renderer.render(scene, camera);

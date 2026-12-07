@@ -1,40 +1,79 @@
 import { useEffect, useRef, useState } from "react";
-import { captureUrl, tools, videoUrl } from "@/content";
+import { bankaiCalls, captureUrl, tools, videoUrl } from "@/content";
+import type { Phase } from "@/hero/orbit";
 import { useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-function useOrbit(canvas: React.RefObject<HTMLCanvasElement | null>, reduced: boolean) {
-  const [front, setFront] = useState(tools.length - 1);
+function useOrbit(
+  canvas: React.RefObject<HTMLCanvasElement | null>,
+  card: React.RefObject<HTMLDivElement | null>,
+  reduced: boolean,
+) {
+  const [call, setCall] = useState<{ index: number; phase: Phase }>({ index: 0, phase: "idle" });
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const element = canvas.current;
-    if (!element) return;
+    const cardElement = card.current;
+    if (!element || !cardElement) return;
     let dispose: (() => void) | null = null;
     let cancelled = false;
-    const fonts = Promise.all([
-      document.fonts.load('600 76px "Inter Variable"'),
-      document.fonts.load('500 30px "Geist Mono Variable"'),
-    ]).catch(() => undefined);
+    const fonts = document.fonts.load('600 56px "Inter Variable"').catch(() => undefined);
     void Promise.all([import("@/hero/orbit"), fonts]).then(([{ mountOrbit }]) => {
       if (cancelled) return;
-      dispose = mountOrbit(element, { reduced, onFront: setFront });
+      dispose = mountOrbit(element, {
+        reduced,
+        card: cardElement,
+        onCall: (index, phase) => setCall({ index, phase }),
+      });
       if (!dispose) setFailed(true);
     });
     return () => {
       cancelled = true;
       dispose?.();
     };
-  }, [canvas, reduced]);
+  }, [canvas, card, reduced]);
 
-  return { front, failed };
+  return { call, failed };
+}
+
+function CallCard({ index, phase }: { index: number; phase: Phase }) {
+  const c = bankaiCalls[Math.max(0, index)];
+  const ok = c.status === "confirmed";
+  return (
+    <>
+      <div className="flex items-center gap-2 text-faint">
+        <span className="size-1.5 rounded-full bg-primary" />
+        Amber, calling bankai
+      </div>
+      <div className="mt-1.5 text-white">
+        {c.tool}
+        <span className="text-faint">({c.args})</span>
+      </div>
+      {phase === "answer" ? (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <span
+            className={cn(
+              "rounded-md px-1.5 py-0.5",
+              ok ? "bg-primary/15 text-primary" : "bg-flag/15 text-flag",
+            )}
+          >
+            {c.status}
+          </span>
+          <span className="text-muted-foreground">{c.detail}</span>
+        </div>
+      ) : (
+        <div className="mt-2 text-faint">reading records…</div>
+      )}
+    </>
+  );
 }
 
 export function Hero() {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const card = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
-  const { front, failed } = useOrbit(canvas, reduced);
-  const tool = tools[front];
+  const { call, failed } = useOrbit(canvas, card, reduced);
 
   return (
     <section
@@ -45,7 +84,7 @@ export function Hero() {
         ref={canvas}
         hidden={failed}
         className="absolute inset-0 -z-10 size-full cursor-grab touch-pan-y active:cursor-grabbing"
-        aria-label="Kaya's tools orbiting Amber. Drag to spin. Bankai is the tool that sees the site."
+        aria-label="Amber, Kaya's agent, at the centre, calling Kaya's tools on its orbits. Bankai joins the empty seat and answers with cited verdicts."
       />
       <div
         aria-hidden="true"
@@ -78,6 +117,15 @@ export function Hero() {
         </div>
       </div>
 
+      <div
+        ref={card}
+        aria-hidden="true"
+        data-phase="idle"
+        className="pointer-events-none absolute top-0 left-0 w-[290px] rounded-xl border border-primary/30 bg-black/80 px-3.5 py-3 font-mono text-xs leading-relaxed opacity-0 shadow-[0_20px_60px_-20px_rgb(62_207_142/0.4)] backdrop-blur-md transition-opacity duration-300 data-[phase=answer]:opacity-100 data-[phase=call]:opacity-100 max-[900px]:hidden"
+      >
+        <CallCard index={call.index} phase={call.phase} />
+      </div>
+
       {failed ? (
         <ul className="page mt-14 grid grid-cols-2 gap-2 min-[900px]:absolute min-[900px]:top-1/2 min-[900px]:right-0 min-[900px]:mt-0 min-[900px]:w-[440px] min-[900px]:-translate-y-1/2">
           {tools.map((t) => (
@@ -90,19 +138,17 @@ export function Hero() {
           ))}
         </ul>
       ) : (
-        <div
-          aria-live="polite"
-          className={cn(
-            "pointer-events-none absolute right-[max(calc((100vw-1180px)/2),max(4vw,16px))] bottom-6 w-[min(360px,calc(100%-32px))] rounded-xl border bg-black/70 px-4 py-3.5 backdrop-blur-md max-[900px]:left-[max(4vw,16px)]",
-            tool.see ? "border-primary/50" : "border-white/10",
-          )}
-        >
-          <div className={cn("font-mono text-xs", tool.see ? "text-primary" : "text-faint")}>
-            {tool.see ? "See, the missing step" : `Kaya, ${tool.role.toLowerCase()}`}
-          </div>
-          <div className="mt-1 font-medium">{tool.name}</div>
-          <div className="text-sm text-muted-foreground">{tool.line}</div>
-        </div>
+        <p className="pointer-events-none absolute right-[max(calc((100vw-1180px)/2+18px),calc(max(4vw,16px)+18px))] bottom-7 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-faint max-[900px]:left-[max(4vw,16px)]">
+          <span className="flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-white/80" />
+            Kaya's tools
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-primary" />
+            Bankai
+          </span>
+          <span>Light along a link is a tool call from Amber</span>
+        </p>
       )}
     </section>
   );
