@@ -1,6 +1,6 @@
 # Bankai design system
 
-The look of every Bankai screen: the phone app, the desktop evidence view and, later, the landing page. Read this before you write or change UI. If something here and a screen disagree, this file wins; change it here first.
+The look of every Bankai screen: the phone app, the desktop evidence view and the landing page (its own section below). Read this before you write or change UI. If something here and a screen disagree, this file wins; change it here first.
 
 Direction: **native and quiet**. It should feel like a well-made iPhone app (think a premium wallet app), not a website: one big hero card, filled grouped lists, a floating tab bar, large titles, soft tints. The people who use it are site engineers on a phone and developers judging it on a laptop. Both want the verdict and its evidence fast.
 
@@ -121,3 +121,13 @@ Icons: Lucide, stroke 1.7 to 2.2, 16 to 22px. No emoji.
 ## Stack
 
 React and Vite in `apps/web`, Tailwind CSS v4 with these tokens as CSS variables (`@theme inline`), shadcn/ui only for the sheet, restyled to these tokens; small controls like the segmented control are our own. Types come from `@bankai/schemas`. Add a third-party component only when it does a job our own parts can't, and restyle it to this file.
+
+## Landing page (`apps/landing`)
+
+The landing is a pitch to Kaya's team, so it gets its own look; the app rules above still hold for anything that shows a verdict.
+
+- Black `#000`, white text at 100, 60 and 45 percent, green `#3ECF8E` for the brand and Bankai's slot, amber `#F5B455` only for a flagged state. Inter for everything, Geist Mono only for record ids, tool names and commands.
+- One memorable thing: the hero ring (three.js) where Kaya's tools orbit Amber and Bankai drops into the empty See slot, over our own green band shader. Everything else stays quiet.
+- Bento cells: `#0A0A0A`, 16 px radius, a line drawing that runs off the cell edge, a small icon by the title, grey copy with the key phrase in white. A green rim follows the pointer; nothing tilts or sparkles.
+- Section headings are short: one plain statement, then a grey follow-on. No bracket eyebrows, no centred hero, no pricing or testimonials.
+- Every number and record id comes from `EVAL_REPORT.md` or `data/projects/alpha`. A future feature is labelled as one.

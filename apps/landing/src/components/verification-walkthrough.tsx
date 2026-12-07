@@ -18,7 +18,7 @@ export function VerificationWalkthrough() {
           <TabsTrigger
             key={story.id}
             value={story.id}
-            className="min-h-11 border-[#26372f] font-mono text-xs data-[state=active]:border-primary/50 data-[state=active]:text-primary after:hidden"
+            className="min-h-11 border-line font-mono text-xs data-[state=active]:border-primary/50 data-[state=active]:text-primary after:hidden"
           >
             {story.label}
           </TabsTrigger>
@@ -131,11 +131,11 @@ function StoryPlayer({ story }: { story: WalkthroughStory }) {
   return (
     <figure
       ref={figure}
-      className="overflow-hidden border border-[#26372f] bg-[#0c1511]"
+      className="overflow-hidden border border-line bg-cell"
       aria-label={story.label + " walkthrough"}
     >
       <p className="sr-only">{story.summary}</p>
-      <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 border-b border-[#26372f] px-4 sm:px-6">
+      <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 border-b border-line px-4 sm:px-6">
         <span className="font-mono text-xs text-[#a4c9b6]">Project Alpha / {story.label}</span>
         {!reducedMotion && !unavailable && (
           <button
@@ -151,7 +151,7 @@ function StoryPlayer({ story }: { story: WalkthroughStory }) {
       </div>
       <div className={unavailable ? undefined : "grid min-[760px]:grid-cols-[1.85fr_1fr]"}>
         <div
-          className="relative aspect-[560/330] min-w-0 overflow-hidden bg-[radial-gradient(ellipse_at_40%_44%,#152920,#0a1510_75%)]"
+          className="relative aspect-[560/330] min-w-0 overflow-hidden bg-[radial-gradient(ellipse_at_40%_44%,#0d2219,#050806_75%)]"
           hidden={unavailable}
           aria-hidden="true"
         >
@@ -172,7 +172,7 @@ function StoryPlayer({ story }: { story: WalkthroughStory }) {
             </div>
           )}
         </div>
-        <figcaption className="flex min-h-44 flex-col justify-center border-t border-[#26372f] px-5 py-6 sm:px-8 min-[760px]:border-t-0 min-[760px]:border-l">
+        <figcaption className="flex min-h-44 flex-col justify-center border-t border-line px-5 py-6 sm:px-8 min-[760px]:border-t-0 min-[760px]:border-l">
           <ol className="mb-5 flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs">
             {scenes.map(({ label }, index) => (
               <li
