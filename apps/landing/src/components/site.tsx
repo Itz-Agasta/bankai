@@ -26,8 +26,9 @@ function useHideOnScroll() {
       frame = requestAnimationFrame(() => {
         frame = 0;
         const y = scrollY;
-        if (Math.abs(y - last) < 6) return;
-        setHidden(y > last && y > 120);
+        const atBottom = y + innerHeight >= document.documentElement.scrollHeight - 8;
+        if (Math.abs(y - last) < 6 && !atBottom) return;
+        setHidden(y > last && y > 120 && !atBottom);
         last = y;
       });
     };
