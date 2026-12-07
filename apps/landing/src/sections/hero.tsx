@@ -2,11 +2,7 @@ import { useEffect, useRef } from "react";
 import { captureUrl, videoUrl } from "@/content";
 import { useReducedMotion } from "@/lib/motion";
 
-// review toggle while we pick a photo: ?bg=a shows the yard, default is the close-up
-const photo =
-  new URLSearchParams(location.search).get("bg") === "a"
-    ? "/bankai/hero-site-a.jpg"
-    : "/bankai/hero-site.jpg";
+const photo = "/bankai/hero-site.jpg";
 
 function useGlass(canvas: React.RefObject<HTMLCanvasElement | null>, reduced: boolean) {
   useEffect(() => {
