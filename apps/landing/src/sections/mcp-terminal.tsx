@@ -13,6 +13,35 @@ function Line({ k, v, indent = 2 }: { k: string; v: string; indent?: number }) {
   );
 }
 
+// One check as a JSON object, keys as in the Verdict schema (only the failing ones are shown).
+function Check({
+  name,
+  reason,
+  citations,
+  last = false,
+}: {
+  name: string;
+  reason: string;
+  citations: string;
+  last?: boolean;
+}) {
+  return (
+    <AnimatedSpan className="text-[12.5px]">
+      <span style={{ paddingLeft: "4ch" }}>
+        {"{ "}
+        <span className={key}>"name"</span>: <span className={str}>"{name}"</span>,
+      </span>
+      <span style={{ paddingLeft: "6ch" }}>
+        <span className={key}>"reason"</span>: <span className={str}>"{reason}"</span>,
+      </span>
+      <span style={{ paddingLeft: "6ch" }}>
+        <span className={key}>"citations"</span>: <span className={str}>[{citations}]</span>
+        {last ? " }" : " },"}
+      </span>
+    </AnimatedSpan>
+  );
+}
+
 // The real Claude Code run against Bankai's MCP server for GEN-1 (eval scenario s018).
 export function McpTerminal() {
   return (
@@ -38,25 +67,23 @@ export function McpTerminal() {
         </span>
       </AnimatedSpan>
       <AnimatedSpan className="text-[12.5px] text-white/45">
-        <span style={{ paddingLeft: "2ch" }}>"failing_checks": [</span>
+        <span style={{ paddingLeft: "2ch" }}>"checks": [</span>
       </AnimatedSpan>
-      <Line k="location" v={'"belongs at PAD-B (E-201 rev C)"'} indent={4} />
-      <Line k="cites" v={'["equipment_schedule.csv#GEN-1", "drawing:E-201@revC"]'} indent={6} />
-      <Line
-        k="revision"
-        v={'"matches E-201 rev B, superseded on 2026-10-02 by rev C"'}
-        indent={4}
+      <Check
+        name="location"
+        reason="belongs at PAD-B (E-201 rev C)"
+        citations='"equipment_schedule.csv#GEN-1", "drawing:E-201@revC"'
       />
-      <Line k="cites" v={'["drawing:E-201@revB", "drawing:E-201@revC"]'} indent={6} />
-      <Line
-        k="schedule_impact"
-        v={'"5 activities blocked; Energization slips 2 days (range 1 to 4)"'}
-        indent={4}
+      <Check
+        name="revision"
+        reason="matches E-201 rev B, superseded on 2026-10-02 by rev C"
+        citations='"drawing:E-201@revB", "drawing:E-201@revC"'
       />
-      <Line
-        k="cites"
-        v={'["schedule_activity:A10", "A20", "A30", "A80", "A90", "C40"]'}
-        indent={6}
+      <Check
+        name="schedule_impact"
+        reason="5 activities blocked; Energization slips 2 days (range 1 to 4)"
+        citations='"schedule_activity:A10", "A20", "A30", "A80", "A90", "C40"'
+        last
       />
       <AnimatedSpan className="text-[12.5px] text-white/60">{"  ]\n}"}</AnimatedSpan>
     </Terminal>

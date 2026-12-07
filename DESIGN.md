@@ -126,9 +126,9 @@ React and Vite in `apps/web`, Tailwind CSS v4 with these tokens as CSS variables
 
 The landing is a pitch to Kaya's team, so it gets its own look; the app rules above still hold for anything that shows a verdict.
 
-- Rhythm, after Planhat: a dark photo hero, then sections alternate white and black. The scroll story after the hero is the one orchestrated moment: its words light up, then the page turns from black to white.
+- Rhythm, after Planhat: a dark photo hero, then grouped bands of white and black (black story, white product and brief, black ecosystem and ways in, white numbers). The scroll story after the hero is the one orchestrated moment: its words light up, then the page turns from black to white.
 - Hero: our own photo (gpt-image, no people, no text) seen through a fluted-glass shader (`src/hero/glass.ts`). The same photo frames product shots and the CTA panel.
-- Colour: black `#000`, white, ink `#0a0a0a`; green `#3ECF8E` (on white use `#0e7a4b`) for Bankai only; amber only for a flagged state. Inter for everything, Geist Mono for record ids, steps and commands.
-- Product shots are real screen recordings of the hosted app and of an MCP client, never mockups.
+- Colour: black `#000`, white, ink `#0a0a0a`; green `#3ECF8E` (on white use `#0e7a4b`) for Bankai only; amber only for a flagged state (window chrome like the terminal's traffic lights is exempt). Inter for everything, Geist Mono for record ids, steps and commands.
+- Product shots are real screen recordings of the hosted app, never mockups. The MCP terminal replays a real run's output, condensed and labelled as such.
 - No customer quotes or testimonials exist, so none appear. The big quote is Kaya's own Track 02 brief.
-- Every number and record id comes from `EVAL_REPORT.md` or `data/projects/alpha`. A future feature is labelled as one.
+- Every number and record id comes from `EVAL_REPORT.md`, the README's live cost receipt, or `data/projects/alpha`. A future feature is labelled as one.

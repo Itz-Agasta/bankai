@@ -12,6 +12,7 @@ import {
 import {
   motion,
   useInView,
+  useReducedMotion,
   type DOMMotionComponents,
   type HTMLMotionProps,
   type MotionProps,
@@ -74,6 +75,7 @@ export const AnimatedSpan = ({
 
   const sequence = useSequence();
   const itemIndex = useItemIndex();
+  const reduced = useReducedMotion();
   const [hasStarted, setHasStarted] = useState(false);
   useEffect(() => {
     if (!sequence || itemIndex === null) return;
@@ -89,16 +91,15 @@ export const AnimatedSpan = ({
   return (
     <motion.div
       ref={elementRef}
-      initial={{ opacity: 0, y: -5 }}
+      initial={reduced ? false : { opacity: 0, y: -5 }}
       animate={shouldAnimate ? { opacity: 1, y: 0 } : { opacity: 0, y: -5 }}
       transition={{ duration: 0.3, delay: sequence ? 0 : delay / 1000 }}
       className={cn("grid text-sm font-normal tracking-tight", className)}
-      onAnimationComplete={() => {
-        if (!sequence) return;
-        if (itemIndex === null) return;
-        sequence.completeItem(itemIndex);
-      }}
       {...props}
+      onAnimationComplete={(definition) => {
+        if (sequence && itemIndex !== null) sequence.completeItem(itemIndex);
+        props.onAnimationComplete?.(definition);
+      }}
     >
       {children}
     </motion.div>
@@ -129,6 +130,7 @@ export const TypingAnimation = ({
 
   const MotionComponent = motionElements[Component] as TerminalTypingMotionComponent;
 
+  const reduced = useReducedMotion();
   const [displayedText, setDisplayedText] = useState<string>("");
   const [started, setStarted] = useState(false);
   const elementRef = useRef<HTMLElement | null>(null);
@@ -212,7 +214,7 @@ export const TypingAnimation = ({
       className={cn("text-sm font-normal tracking-tight", className)}
       {...props}
     >
-      {displayedText}
+      {reduced ? children : displayedText}
     </MotionComponent>
   );
 };
@@ -229,7 +231,7 @@ export const Terminal = ({
   children,
   className,
   title,
-  sequence = true,
+  sequence: sequenced = true,
   startOnView = true,
 }: TerminalProps) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -238,6 +240,9 @@ export const Terminal = ({
     once: true,
   });
 
+  // reduced motion: every line shows at once, no typing
+  const reduced = useReducedMotion();
+  const sequence = sequenced && !reduced;
   const [activeIndex, setActiveIndex] = useState(0);
   const sequenceHasStarted = sequence ? !startOnView || isInView : false;
 

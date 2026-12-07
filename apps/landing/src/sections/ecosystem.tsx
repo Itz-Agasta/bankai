@@ -115,7 +115,7 @@ export function Ecosystem() {
               );
             })}
           </ol>
-          <div className="mt-14 min-h-[112px] border-t border-white/15 pt-6" aria-live="polite">
+          <div className="mt-14 min-h-[112px] border-t border-white/15 pt-6">
             <div
               key={node.name}
               style={{ animation: "rise 400ms cubic-bezier(0.44,0,0.56,1) both" }}
@@ -133,7 +133,7 @@ export function Ecosystem() {
           </div>
         </div>
 
-        <div className="relative mx-auto aspect-square w-full max-w-[520px]">
+        <div className="relative mx-auto aspect-square w-[85%] max-w-[520px] sm:w-full">
           <svg viewBox="0 0 100 100" aria-hidden="true" className="absolute inset-0 size-full">
             <circle
               cx="50"

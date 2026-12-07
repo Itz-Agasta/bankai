@@ -47,9 +47,9 @@ export function ProductFrame() {
   const reduced = useReducedMotion();
   return (
     <section id="product" className="scroll-mt-20 bg-white pb-28 text-[#0a0a0a]">
-      <div className="page">
+      <figure className="page">
         <ScaleIn>
-          <figure className="relative overflow-hidden">
+          <div className="relative overflow-hidden">
             <img
               src="/bankai/hero-site.jpg"
               alt=""
@@ -58,7 +58,7 @@ export function ProductFrame() {
             />
             <div className="relative m-4 grid items-center gap-10 bg-[#0b0b0b] p-6 text-white sm:m-8 sm:p-10 md:m-12 md:grid-cols-[auto_1fr] lg:gap-16 lg:p-14">
               <video
-                className="mx-auto w-[260px] rounded-[28px] border border-white/10 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.8)] sm:w-[300px]"
+                className="mx-auto w-full max-w-[260px] rounded-[28px] border border-white/10 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.8)] sm:max-w-[300px]"
                 src="/bankai/video/f1-gen1.mp4"
                 poster="/bankai/video/f1-gen1.jpg"
                 autoPlay={!reduced}
@@ -86,12 +86,12 @@ export function ProductFrame() {
                 </ol>
               </div>
             </div>
-          </figure>
+          </div>
         </ScaleIn>
         <figcaption className="mt-3 text-sm text-black/50">
           The live app, recorded on our hosted demo. Nothing on this page is mocked up.
         </figcaption>
-      </div>
+      </figure>
     </section>
   );
 }

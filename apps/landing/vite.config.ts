@@ -6,11 +6,4 @@ import { defineConfig } from "vite";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
-  build: {
-    rolldownOptions: {
-      output: {
-        codeSplitting: { groups: [{ name: "gsap", test: /[\\/]node_modules[\\/]gsap[\\/]/ }] },
-      },
-    },
-  },
 });

@@ -38,8 +38,8 @@ void main() {
   c /= 7.0;
 
   // rib shading: dark seams, a soft highlight on one side of each rib
-  float seam = smoothstep(0.0, 0.08, f) * smoothstep(1.0, 0.92, f);
-  float sheen = pow(1.0 - abs(f - 0.32) * 2.2, 6.0) * 0.18;
+  float seam = smoothstep(0.0, 0.08, f) * (1.0 - smoothstep(0.92, 1.0, f));
+  float sheen = pow(max(0.0, 1.0 - abs(f - 0.32) * 2.2), 6.0) * 0.18;
   c = c * (0.62 + 0.38 * seam) + sheen * vec3(0.75, 1.0, 0.88);
 
   // keep the left side quiet for the headline, and a little grain
@@ -84,24 +84,14 @@ export function mountGlass(canvas: HTMLCanvasElement, src: string, reduced: bool
   const image = new Image();
   image.onload = () => {
     gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
     gl.uniform2f(uSize, image.width, image.height);
     ready = true;
     canvas.dataset.ready = "true";
+    if (reduced) draw(performance.now());
   };
   image.src = src;
-
-  const resize = () => {
-    const scale = Math.min(devicePixelRatio, 1.5);
-    canvas.width = Math.round(canvas.clientWidth * scale);
-    canvas.height = Math.round(canvas.clientHeight * scale);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform2f(uRes, canvas.width, canvas.height);
-    gl.uniform1f(uRib, Math.max(14, canvas.width / 72));
-  };
-  const observer = new ResizeObserver(resize);
-  observer.observe(canvas);
-  resize();
 
   const lean = { x: 0, y: 0, tx: 0, ty: 0 };
   const pointer = (e: PointerEvent) => {
@@ -119,18 +109,35 @@ export function mountGlass(canvas: HTMLCanvasElement, src: string, reduced: bool
     gl.uniform1f(uT, reduced ? 0 : (now - start) / 1000);
     gl.uniform2f(uLean, lean.x, lean.y);
     if (ready) gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (running) frame = requestAnimationFrame(draw);
+    if (running && !reduced) frame = requestAnimationFrame(draw);
   };
-  const setRunning = (next: boolean) => {
+  let inView = true;
+  const update = () => {
+    const next = inView && !document.hidden;
     if (next === running) return;
     running = next;
     if (running) frame = requestAnimationFrame(draw);
     else cancelAnimationFrame(frame);
   };
-  const visibility = () => setRunning(!document.hidden);
-  document.addEventListener("visibilitychange", visibility);
-  const seen = new IntersectionObserver(([entry]) => setRunning(entry.isIntersecting));
+  document.addEventListener("visibilitychange", update);
+  const seen = new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    update();
+  });
   seen.observe(canvas);
+  const resize = () => {
+    const scale = Math.min(devicePixelRatio, 1.5);
+    canvas.width = Math.round(canvas.clientWidth * scale);
+    canvas.height = Math.round(canvas.clientHeight * scale);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform1f(uRib, Math.max(14, canvas.width / 72));
+    if (reduced && ready) draw(performance.now());
+  };
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
+  resize();
+
   frame = requestAnimationFrame(draw);
 
   return () => {
@@ -139,6 +146,6 @@ export function mountGlass(canvas: HTMLCanvasElement, src: string, reduced: bool
     observer.disconnect();
     seen.disconnect();
     removeEventListener("pointermove", pointer);
-    document.removeEventListener("visibilitychange", visibility);
+    document.removeEventListener("visibilitychange", update);
   };
 }

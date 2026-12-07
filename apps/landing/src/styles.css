@@ -9,7 +9,6 @@
   --color-primary: #3ecf8e;
   --color-primary-foreground: #03140b;
   --color-flag: #f5b455;
-  --color-cell: #0a0a0a;
   --color-line: rgb(255 255 255 / 0.08);
   --color-muted-foreground: rgb(255 255 255 / 0.6);
   --color-faint: rgb(255 255 255 / 0.45);
@@ -78,69 +77,6 @@
   .btn-ghost:hover {
     border-color: rgb(255 255 255 / 0.3);
   }
-  .cell {
-    position: relative;
-    overflow: hidden;
-    border-radius: 16px;
-    border: 1px solid var(--color-line);
-    background: var(--color-cell);
-    transition: border-color 200ms;
-  }
-  .cell:hover {
-    border-color: rgb(255 255 255 / 0.12);
-  }
-  /* a soft green rim that follows the pointer */
-  .cell::before {
-    position: absolute;
-    z-index: 20;
-    inset: -1px;
-    padding: 1px;
-    border-radius: inherit;
-    content: "";
-    pointer-events: none;
-    background: radial-gradient(
-      260px circle at var(--mx, 50%) var(--my, -200px),
-      rgb(62 207 142 / 0.7),
-      transparent 70%
-    );
-    mask:
-      linear-gradient(#000 0 0) content-box exclude,
-      linear-gradient(#000 0 0);
-    opacity: 0;
-    transition: opacity 250ms;
-  }
-  .cell::after {
-    position: absolute;
-    inset: 0;
-    content: "";
-    pointer-events: none;
-    background: radial-gradient(
-      420px circle at var(--mx, 50%) var(--my, -200px),
-      rgb(62 207 142 / 0.06),
-      transparent 70%
-    );
-    opacity: 0;
-    transition: opacity 250ms;
-  }
-  .cell:hover::before,
-  .cell:hover::after {
-    opacity: 1;
-  }
-  .cell-copy b {
-    color: #fff;
-    font-weight: 400;
-  }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 10px;
-    border-radius: 7px;
-    border: 1px solid rgb(255 255 255 / 0.1);
-    font-family: var(--font-mono);
-    font-size: 12px;
-    white-space: nowrap;
-  }
 }
 
 @keyframes rise {
@@ -168,7 +104,10 @@
   html {
     scroll-behavior: auto;
   }
-  .hero-in {
-    animation: none;
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

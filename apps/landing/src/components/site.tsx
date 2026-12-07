@@ -54,13 +54,13 @@ export function Header() {
         aria-label="Main"
         className="mx-auto mt-3 flex h-14 max-w-[1180px] items-center justify-between gap-5 rounded-[14px] border border-line bg-[#0c0c0c]/70 pr-2.5 pl-4.5 backdrop-blur-xl"
       >
-        <a href="#top" className="flex items-center gap-2.5 text-[15px] font-semibold">
+        <a href="/#top" className="flex items-center gap-2.5 text-[15px] font-semibold">
           <Mark className="size-5" />
           Bankai
         </a>
         <div className="hidden gap-6 text-sm md:flex">
           {navigation.map(([label, id]) => (
-            <a key={id} href={`#${id}`} className="text-muted-foreground hover:text-white">
+            <a key={id} href={`/#${id}`} className="text-muted-foreground hover:text-white">
               {label}
             </a>
           ))}
