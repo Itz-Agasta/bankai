@@ -126,8 +126,9 @@ React and Vite in `apps/web`, Tailwind CSS v4 with these tokens as CSS variables
 
 The landing is a pitch to Kaya's team, so it gets its own look; the app rules above still hold for anything that shows a verdict.
 
-- Black `#000`, white text at 100, 60 and 45 percent, green `#3ECF8E` for the brand and Bankai's slot, amber `#F5B455` only for a flagged state. Inter for everything, Geist Mono only for record ids, tool names and commands.
-- One memorable thing: the hero ring (three.js) where Kaya's tools orbit Amber and Bankai drops into the empty See slot, over our own green band shader. Everything else stays quiet.
-- Bento cells: `#0A0A0A`, 16 px radius, a line drawing that runs off the cell edge, a small icon by the title, grey copy with the key phrase in white. A green rim follows the pointer; nothing tilts or sparkles.
-- Section headings are short: one plain statement, then a grey follow-on. No bracket eyebrows, no centred hero, no pricing or testimonials.
+- Rhythm, after Planhat: a dark photo hero, then sections alternate white and black. The scroll story after the hero is the one orchestrated moment: its words light up, then the page turns from black to white.
+- Hero: our own photo (gpt-image, no people, no text) seen through a fluted-glass shader (`src/hero/glass.ts`). The same photo frames product shots and the CTA panel.
+- Colour: black `#000`, white, ink `#0a0a0a`; green `#3ECF8E` (on white use `#0e7a4b`) for Bankai only; amber only for a flagged state. Inter for everything, Geist Mono for record ids, steps and commands.
+- Product shots are real screen recordings of the hosted app and of an MCP client, never mockups.
+- No customer quotes or testimonials exist, so none appear. The big quote is Kaya's own Track 02 brief.
 - Every number and record id comes from `EVAL_REPORT.md` or `data/projects/alpha`. A future feature is labelled as one.

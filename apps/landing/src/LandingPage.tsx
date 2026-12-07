@@ -1,19 +1,22 @@
-import { Closing } from "@/components/site";
-import { Bento } from "@/sections/bento";
+import { Ecosystem } from "@/sections/ecosystem";
+import { Cta, Numbers } from "@/sections/end";
 import { Hero } from "@/sections/hero";
+import { Intro, ProductFrame, Statement } from "@/sections/light";
 import { Story } from "@/sections/story";
-import { AmberThread, Results, Walkthrough } from "@/sections/stories";
+import { Surfaces } from "@/sections/surfaces";
 
 export function LandingPage() {
   return (
     <main className="-mt-[68px]">
       <Hero />
       <Story />
-      <Bento />
-      <Walkthrough />
-      <AmberThread />
-      <Results />
-      <Closing />
+      <Intro />
+      <ProductFrame />
+      <Statement />
+      <Ecosystem />
+      <Surfaces />
+      <Numbers />
+      <Cta />
     </main>
   );
 }

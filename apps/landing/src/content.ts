@@ -7,15 +7,7 @@ export const mcpCommand = "claude mcp add --transport http bankai https://bankai
 
 export const navigation = [
   ["Product", "product"],
-  ["Watch a check", "walkthrough"],
-  ["With Amber", "amber"],
+  ["Where it fits", "ecosystem"],
+  ["Ways in", "surfaces"],
   ["Results", "results"],
-] as const;
-
-export const mcpTools = [
-  "verify_equipment",
-  "check_delivery",
-  "process_site_note",
-  "explain",
-  "apply_update",
 ] as const;

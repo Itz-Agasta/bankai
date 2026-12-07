@@ -43,7 +43,7 @@ export function Hero() {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-black to-transparent"
       />
-      <div className="page flex w-full flex-col justify-center pt-28 pb-24">
+      <div className="page flex flex-1 flex-col justify-center pt-28 pb-24">
         <p className="hero-in text-sm text-white/70" style={{ animationDelay: "40ms" }}>
           The See step for Kaya's Amber
         </p>
