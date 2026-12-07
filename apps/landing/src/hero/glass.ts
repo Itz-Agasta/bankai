@@ -1,0 +1,144 @@
+// A photo seen through fluted glass: vertical ribs refract and smear the image,
+// the picture drifts slowly and leans toward the pointer. Plain WebGL, one quad.
+const vertex = `
+attribute vec2 p;
+varying vec2 v;
+void main() { v = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
+
+const fragment = `
+precision mediump float;
+varying vec2 v;
+uniform sampler2D img;
+uniform vec2 res;
+uniform vec2 size;
+uniform float t;
+uniform vec2 lean;
+uniform float rib;
+
+float hash(vec2 q) { return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
+
+void main() {
+  // cover-fit the image, with a slow drift and a little pointer parallax
+  vec2 scale = vec2(res.x / res.y, 1.0) / vec2(size.x / size.y, 1.0);
+  float s = max(scale.x, scale.y);
+  vec2 uv = (v - 0.5) * scale / s * 0.92 + 0.5;
+  uv += vec2(-0.14 + sin(t * 0.05) * 0.02, cos(t * 0.04) * 0.012) + lean * 0.015;
+
+  // ribs: each one bends the picture like a cylinder lens
+  float px = v.x * res.x;
+  float f = fract(px / rib);
+  float bend = (f - 0.5);
+  uv.x += bend * 0.032 + sin(px / rib * 0.7 + t * 0.15) * 0.002;
+
+  // vertical smear inside the glass
+  vec3 c = vec3(0.0);
+  for (int k = -3; k <= 3; k++) {
+    c += texture2D(img, uv + vec2(0.0, float(k) * 0.006 * (0.6 + abs(bend)))).rgb;
+  }
+  c /= 7.0;
+
+  // rib shading: dark seams, a soft highlight on one side of each rib
+  float seam = smoothstep(0.0, 0.08, f) * smoothstep(1.0, 0.92, f);
+  float sheen = pow(1.0 - abs(f - 0.32) * 2.2, 6.0) * 0.18;
+  c = c * (0.62 + 0.38 * seam) + sheen * vec3(0.75, 1.0, 0.88);
+
+  // keep the left side quiet for the headline, and a little grain
+  float quiet = smoothstep(0.12, 0.7, v.x);
+  c *= mix(0.22, 1.0, quiet) * mix(0.55, 1.0, smoothstep(0.0, 0.35, v.y));
+  c += (hash(v * res + t) - 0.5) * 0.035;
+  gl_FragColor = vec4(c, 1.0);
+}`;
+
+function shader(gl: WebGLRenderingContext, type: number, source: string) {
+  const s = gl.createShader(type)!;
+  gl.shaderSource(s, source);
+  gl.compileShader(s);
+  return s;
+}
+
+export function mountGlass(canvas: HTMLCanvasElement, src: string, reduced: boolean) {
+  const gl = canvas.getContext("webgl", { antialias: false, alpha: false });
+  if (!gl) return null;
+  const program = gl.createProgram()!;
+  gl.attachShader(program, shader(gl, gl.VERTEX_SHADER, vertex));
+  gl.attachShader(program, shader(gl, gl.FRAGMENT_SHADER, fragment));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  gl.useProgram(program);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const p = gl.getAttribLocation(program, "p");
+  gl.enableVertexAttribArray(p);
+  gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+  const u = (name: string) => gl.getUniformLocation(program, name);
+  const [uRes, uSize, uT, uLean, uRib] = ["res", "size", "t", "lean", "rib"].map(u);
+
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array(3));
+  let ready = false;
+  const image = new Image();
+  image.onload = () => {
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
+    gl.uniform2f(uSize, image.width, image.height);
+    ready = true;
+    canvas.dataset.ready = "true";
+  };
+  image.src = src;
+
+  const resize = () => {
+    const scale = Math.min(devicePixelRatio, 1.5);
+    canvas.width = Math.round(canvas.clientWidth * scale);
+    canvas.height = Math.round(canvas.clientHeight * scale);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform1f(uRib, Math.max(14, canvas.width / 72));
+  };
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
+  resize();
+
+  const lean = { x: 0, y: 0, tx: 0, ty: 0 };
+  const pointer = (e: PointerEvent) => {
+    lean.tx = (e.clientX / innerWidth - 0.5) * 2;
+    lean.ty = (e.clientY / innerHeight - 0.5) * -2;
+  };
+  if (!reduced) addEventListener("pointermove", pointer);
+
+  const start = performance.now();
+  let frame = 0;
+  let running = true;
+  const draw = (now: number) => {
+    lean.x += (lean.tx - lean.x) * 0.04;
+    lean.y += (lean.ty - lean.y) * 0.04;
+    gl.uniform1f(uT, reduced ? 0 : (now - start) / 1000);
+    gl.uniform2f(uLean, lean.x, lean.y);
+    if (ready) gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (running) frame = requestAnimationFrame(draw);
+  };
+  const setRunning = (next: boolean) => {
+    if (next === running) return;
+    running = next;
+    if (running) frame = requestAnimationFrame(draw);
+    else cancelAnimationFrame(frame);
+  };
+  const visibility = () => setRunning(!document.hidden);
+  document.addEventListener("visibilitychange", visibility);
+  const seen = new IntersectionObserver(([entry]) => setRunning(entry.isIntersecting));
+  seen.observe(canvas);
+  frame = requestAnimationFrame(draw);
+
+  return () => {
+    running = false;
+    cancelAnimationFrame(frame);
+    observer.disconnect();
+    seen.disconnect();
+    removeEventListener("pointermove", pointer);
+    document.removeEventListener("visibilitychange", visibility);
+  };
+}
