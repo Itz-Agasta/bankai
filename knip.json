@@ -16,6 +16,10 @@
       "entry": ["test/**/*.test.ts"],
       "project": ["src/**/*.{ts,tsx}", "test/**/*.ts"],
       "ignoreDependencies": ["tailwindcss", "geist", "tw-animate-css"]
+    },
+    "apps/landing": {
+      "project": ["src/**/*.{ts,tsx}"],
+      "ignoreDependencies": ["tailwindcss", "tw-animate-css"]
     }
   }
 }
