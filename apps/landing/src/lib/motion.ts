@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
 
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
@@ -30,31 +30,4 @@ export function useInView(ref: RefObject<HTMLElement | null>, rootMargin = "0px"
   }, [ref, rootMargin]);
 
   return inView || !("IntersectionObserver" in window);
-}
-
-export function useScrollReveals(ref: RefObject<HTMLElement | null>) {
-  useLayoutEffect(() => {
-    if (!("IntersectionObserver" in window)) return;
-    const elements = ref.current?.querySelectorAll<HTMLElement>("[data-reveal]");
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.setAttribute("data-revealed", "true");
-          observer.unobserve(entry.target);
-        }
-      },
-      { rootMargin: "0px 0px -32px" },
-    );
-
-    elements?.forEach((element) => {
-      element.setAttribute("data-revealed", "false");
-      observer.observe(element);
-    });
-    return () => {
-      observer.disconnect();
-      elements?.forEach((element) => element.removeAttribute("data-revealed"));
-    };
-  }, [ref]);
 }

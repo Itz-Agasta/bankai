@@ -1,6 +1,6 @@
 # Bankai design system
 
-The look of every Bankai screen: the phone app, the desktop evidence view and, later, the landing page. Read this before you write or change UI. If something here and a screen disagree, this file wins; change it here first.
+The look of every Bankai screen: the phone app, the desktop evidence view and the landing page (its own section below). Read this before you write or change UI. If something here and a screen disagree, this file wins; change it here first.
 
 Direction: **native and quiet**. It should feel like a well-made iPhone app (think a premium wallet app), not a website: one big hero card, filled grouped lists, a floating tab bar, large titles, soft tints. The people who use it are site engineers on a phone and developers judging it on a laptop. Both want the verdict and its evidence fast.
 
@@ -121,3 +121,14 @@ Icons: Lucide, stroke 1.7 to 2.2, 16 to 22px. No emoji.
 ## Stack
 
 React and Vite in `apps/web`, Tailwind CSS v4 with these tokens as CSS variables (`@theme inline`), shadcn/ui only for the sheet, restyled to these tokens; small controls like the segmented control are our own. Types come from `@bankai/schemas`. Add a third-party component only when it does a job our own parts can't, and restyle it to this file.
+
+## Landing page (`apps/landing`)
+
+The landing is a pitch to Kaya's team, so it gets its own look; the app rules above still hold for anything that shows a verdict.
+
+- Rhythm, after Planhat: a dark photo hero, then grouped bands of white and black (black story, white product and brief, black ecosystem and ways in, white numbers). The scroll story after the hero is the one orchestrated moment: its words light up, then the page turns from black to white.
+- Hero: our own photo (gpt-image, no people, no text) seen through a fluted-glass shader (`src/hero/glass.ts`). The same photo frames product shots and the CTA panel.
+- Colour: black `#000`, white, ink `#0a0a0a`; green `#3ECF8E` (on white use `#0e7a4b`) for Bankai only; amber only for a flagged state (window chrome like the terminal's traffic lights is exempt). Inter for everything, Geist Mono for record ids, steps and commands.
+- Product shots are real screen recordings of the hosted app, never mockups. The MCP terminal replays a real run's output, condensed and labelled as such.
+- No customer quotes or testimonials exist, so none appear. The big quote is Kaya's own Track 02 brief.
+- Every number and record id comes from `EVAL_REPORT.md`, the README's live cost receipt, or `data/projects/alpha`. A future feature is labelled as one.
