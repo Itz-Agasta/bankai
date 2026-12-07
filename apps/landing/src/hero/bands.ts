@@ -7,15 +7,16 @@ uniform float t;
 uniform float aspect;
 float h(float n) { return fract(sin(n * 127.1) * 43758.5453); }
 void main() {
-  float x = v.x * aspect * 26.0;
+  float x = v.x * aspect * 26.0 + t * 0.06;
   float id = floor(x);
   float f = fract(x);
   float w = 0.25 + 0.7 * h(id);
   float column = smoothstep(0.0, 0.5 * w, f) * smoothstep(1.0, 1.0 - 0.5 * w, f);
-  float edge = 1.05 - 0.75 * v.x + 0.06 * sin(v.x * 7.0 + t * 0.25);
-  float drip = (h(id + 3.0) - 0.5) * 0.35 + 0.04 * sin(t * 0.5 + id * 1.7);
+  float edge = 1.05 - 0.75 * v.x + 0.08 * sin(v.x * 5.0 + t * 0.6);
+  float drip = (h(id + 3.0) - 0.5) * 0.35 + 0.12 * sin(t * (0.5 + h(id + 5.0)) + id * 1.7);
   float reach = smoothstep(edge - 0.05, edge + 0.45, v.y + drip);
-  float glow = column * reach * (0.45 + 0.55 * h(id + 9.0));
+  float shimmer = 0.75 + 0.25 * sin(t * (0.8 + h(id + 11.0)) + id);
+  float glow = column * reach * (0.45 + 0.55 * h(id + 9.0)) * shimmer;
   vec3 c = vec3(0.02, 0.12, 0.07) * reach + vec3(0.24, 0.81, 0.56) * glow * 0.85;
   c *= smoothstep(0.05, 0.55, v.x);
   gl_FragColor = vec4(c, 1.0);
