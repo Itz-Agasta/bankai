@@ -11,6 +11,7 @@
 </p>
 
 <p align="center">
+  <a href="https://bankai.vyse.site">Website</a> •
   <a href="https://bankai-app.vyse.site">Try the app</a> •
   <a href="https://www.youtube.com/watch?v=EsohyGyXmjw">Demo video</a> •
   <a href="#connect-it-to-claude-or-any-mcp-client">MCP server</a> •
