@@ -1,5 +1,6 @@
 // A photo seen through fluted glass: vertical ribs refract and smear the image,
 // the picture drifts slowly and leans toward the pointer. Plain WebGL, one quad.
+// On big screens a looping clip of the same shot (rain, flicker) replaces the still once it plays.
 const vertex = `
 attribute vec2 p;
 varying vec2 v;
@@ -56,7 +57,18 @@ function shader(gl: WebGLRenderingContext, type: number, source: string) {
   return s;
 }
 
-export function mountGlass(canvas: HTMLCanvasElement, src: string, reduced: boolean) {
+// phones, Save-Data and reduced motion keep the still: the loop is decoration, not content
+function wantsVideo(reduced: boolean) {
+  const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+  return !reduced && !saveData && matchMedia("(min-width: 768px) and (pointer: fine)").matches;
+}
+
+export function mountGlass(
+  canvas: HTMLCanvasElement,
+  src: string,
+  reduced: boolean,
+  loop?: string,
+) {
   const gl = canvas.getContext("webgl", { antialias: false, alpha: false });
   if (!gl) return null;
   const program = gl.createProgram()!;
@@ -91,8 +103,41 @@ export function mountGlass(canvas: HTMLCanvasElement, src: string, reduced: bool
     render(performance.now());
     // reveal only after the first frame is on the canvas
     canvas.dataset.ready = "true";
+    if (loop && wantsVideo(reduced)) startVideo(loop);
   };
   image.src = src;
+
+  // the clip's first frame is the still, so swapping textures doesn't show
+  let video: HTMLVideoElement | null = null;
+  const startVideo = (url: string) => {
+    const v = document.createElement("video");
+    v.muted = true;
+    v.loop = true;
+    v.playsInline = true;
+    v.preload = "auto";
+    v.src = url;
+    const upload = () => {
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v);
+    };
+    // upload only when the video has a new frame (24 fps), not on every animation frame
+    const onFrame = () => {
+      if (!video) return;
+      upload();
+      v.requestVideoFrameCallback(onFrame);
+    };
+    if (!("requestVideoFrameCallback" in v)) return;
+    v.addEventListener(
+      "playing",
+      () => {
+        gl.uniform2f(uSize, v.videoWidth, v.videoHeight);
+        v.requestVideoFrameCallback(onFrame);
+      },
+      { once: true },
+    );
+    video = v;
+    if (running) v.play().catch(() => (video = null));
+  };
 
   const lean = { x: 0, y: 0, tx: 0, ty: 0 };
   const pointer = (e: PointerEvent) => {
@@ -120,8 +165,13 @@ export function mountGlass(canvas: HTMLCanvasElement, src: string, reduced: bool
     const next = inView && !document.hidden;
     if (next === running) return;
     running = next;
-    if (running) frame = requestAnimationFrame(draw);
-    else cancelAnimationFrame(frame);
+    if (running) {
+      frame = requestAnimationFrame(draw);
+      video?.play().catch(() => {});
+    } else {
+      cancelAnimationFrame(frame);
+      video?.pause();
+    }
   };
   document.addEventListener("visibilitychange", update);
   const seen = new IntersectionObserver(([entry]) => {
@@ -146,6 +196,12 @@ export function mountGlass(canvas: HTMLCanvasElement, src: string, reduced: bool
 
   return () => {
     running = false;
+    if (video) {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      video = null;
+    }
     cancelAnimationFrame(frame);
     observer.disconnect();
     seen.disconnect();

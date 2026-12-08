@@ -3,7 +3,8 @@ import { mountGlass } from "@/hero/glass";
 import { captureUrl, videoUrl } from "@/content";
 import { useReducedMotion } from "@/lib/motion";
 
-const photo = "/bankai/hero-site.jpg";
+const photo = "/bankai/hero-loop.jpg";
+const loop = "/bankai/video/hero-loop.mp4";
 const headline = "Kaya gets it to the pad. Bankai sees it land.".split(" ");
 // ease-out on the delays themselves: early words wait longer between each other than late ones
 const wordDelay = (i: number) => {
@@ -16,7 +17,7 @@ function useGlass(canvas: React.RefObject<HTMLCanvasElement | null>, reduced: bo
   useEffect(() => {
     const element = canvas.current;
     if (!element) return;
-    const dispose = mountGlass(element, photo, reduced);
+    const dispose = mountGlass(element, photo, reduced, loop);
     if (!dispose) setFailed(true);
     return () => dispose?.();
   }, [canvas, reduced]);
