@@ -1,8 +1,8 @@
 // A photo seen through fluted glass: vertical ribs refract and smear the image,
 // the picture drifts slowly and leans toward the pointer. Plain WebGL, one quad.
 // On big screens a looping clip of the same shot (rain, flicker) replaces the still once it plays.
-// Rain sits on the far side of the glass, so the ribs slice and smear it like the yard behind it:
-// wet patches only bend and lift the picture a little more than the dry glass around them.
+// The right side of the pane is wet: beads of rain and a few runs, each one a small lens that
+// carries the colour of the light behind it, like looking out of a window at night.
 const vertex = `
 attribute vec2 p;
 varying vec2 v;
@@ -24,32 +24,51 @@ uniform float rib;
 
 float hash(vec2 q) { return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
 
-// a splash on the outer surface, at most one per grid cell: xy is the offset from its centre
-// in radii, z a soft mask (water edges blur through the ribs, so no hard rim)
-vec3 bead(vec2 p, float cell, float density, float seed) {
+// one bead per grid cell, most of them small: xy is the offset from its centre in radii, z the mask
+vec4 beads(vec2 p, float cell, float density, float seed) {
   vec2 id = floor(p / cell);
-  if (hash(id + seed) > density) return vec3(0.0);
-  vec2 o = (vec2(hash(id + seed + 1.3), hash(id + seed + 7.1)) - 0.5) * 0.4;
-  float r = mix(0.14, 0.3, hash(id + seed + 3.7));
-  vec2 d = (fract(p / cell) - 0.5 - o) / r;
-  d.y *= 0.8;
-  return vec3(d, smoothstep(1.0, 0.2, length(d)));
+  vec2 o = (vec2(hash(id + seed + 1.3), hash(id + seed + 7.1)) - 0.5) * 0.55;
+  float r = mix(0.07, 0.3, pow(hash(id + seed + 3.7), 2.2));
+  vec2 d = fract(p / cell) - 0.5 - o;
+  d.x *= mix(0.8, 1.25, hash(id + seed + 5.5));
+  d /= r;
+  float m = step(hash(id + seed), density) * smoothstep(1.0, 0.72, length(d));
+  return vec4(d, m, r * cell);
 }
 
-// a slow trickle running down the outside: its sideways wobble and strength
-vec2 trickle(vec2 p) {
-  float w = 90.0;
+// a drop that runs down the pane in a wavy line, leaving a clear channel and a few beads behind
+// x: channel offset (signed), y: channel strength, z: cleared band, w: unused
+vec4 run(vec2 p, out vec4 head) {
+  head = vec4(0.0);
+  float w = 74.0;
   float col = floor(p.x / w);
-  if (hash(vec2(col, 11.0)) > 0.18) return vec2(0.0);
-  float span = res.y + 500.0;
-  float speed = mix(18.0, 45.0, hash(vec2(col, 23.0)));
-  float head = span - mod(t * speed + hash(vec2(col, 5.0)) * span, span) - 250.0;
-  float x = (col + 0.3 + 0.4 * hash(vec2(col, 2.0))) * w + sin(p.y * 0.02 + col) * 6.0;
-  float above = p.y - head;
-  float m = smoothstep(-12.0, 0.0, above) * (1.0 - smoothstep(0.0, 380.0, above));
-  float dx = (p.x - x) / 7.0;
-  m *= exp(-dx * dx);
-  return vec2(dx * m, m);
+  if (hash(vec2(col, 11.0)) > 0.4) return vec4(0.0);
+  float span = 1500.0;
+  float speed = mix(26.0, 70.0, hash(vec2(col, 23.0)));
+  float y = span - mod(t * speed + 30.0 * sin(t * 0.8 + col * 3.1) + hash(vec2(col, 5.0)) * span, span) - 300.0;
+  float cx = (col + 0.5) * w;
+  float pathX = cx + sin(p.y * 0.031 + col) * 7.0 + sin(p.y * 0.11 + col * 2.0) * 1.5;
+  float headX = cx + sin(y * 0.031 + col) * 7.0 + sin(y * 0.11 + col * 2.0) * 1.5;
+  float r = mix(4.5, 7.5, hash(vec2(col, 31.0)));
+  vec2 d = (p - vec2(headX, y)) / r;
+  d.y *= 0.8;
+  head = vec4(d, smoothstep(1.0, 0.72, length(d)), r);
+  float above = p.y - y;
+  float fade = step(0.0, above) * (1.0 - smoothstep(40.0, 420.0, above));
+  float dx = p.x - pathX;
+  float channel = exp(-dx * dx / 3.0) * fade;
+  float clear = exp(-dx * dx / 60.0) * fade;
+  return vec4(dx / 1.7, channel, clear, 0.0);
+}
+
+// the scene softly out of focus, as it looks through water instead of the ribs
+vec3 soft(vec2 uv) {
+  vec3 c = texture2D(img, uv).rgb * 0.4;
+  c += texture2D(img, uv + vec2(0.004, 0.003)).rgb * 0.15;
+  c += texture2D(img, uv + vec2(-0.004, 0.003)).rgb * 0.15;
+  c += texture2D(img, uv + vec2(0.003, -0.004)).rgb * 0.15;
+  c += texture2D(img, uv + vec2(-0.003, -0.004)).rgb * 0.15;
+  return c;
 }
 
 void main() {
@@ -58,22 +77,13 @@ void main() {
   float s = max(scale.x, scale.y);
   vec2 uv = (v - 0.5) * scale / s * 0.92 + 0.5;
   uv += vec2(-0.14 + sin(t * 0.05) * 0.02, cos(t * 0.04) * 0.012) + lean * 0.015;
+  vec2 base = uv;
 
   // ribs: each one bends the picture like a cylinder lens
   float px = v.x * res.x;
   float f = fract(px / rib);
   float bend = (f - 0.5);
   uv.x += bend * 0.032 + sin(px / rib * 0.7 + t * 0.15) * 0.002;
-
-  // water on the far side, seen through the same rib: each rib shows it shifted
-  vec2 q = vec2(px + bend * rib * 1.6, v.y * res.y);
-  vec3 drop = bead(q, 70.0, 0.32, 0.0);
-  vec3 small = bead(q, 34.0, 0.22, 17.0);
-  if (small.z > drop.z) drop = small;
-  vec2 run = trickle(q);
-  float wet = smoothstep(0.3, 0.75, v.x);
-  float water = max(drop.z, run.y) * wet;
-  uv += (drop.xy * drop.z * vec2(0.012, 0.018) + vec2(run.x * 0.01, 0.0)) * wet;
 
   // vertical smear inside the glass
   vec3 c = vec3(0.0);
@@ -87,8 +97,28 @@ void main() {
   float sheen = pow(max(0.0, 1.0 - abs(f - 0.32) * 2.2), 6.0) * 0.18;
   c = c * (0.62 + 0.38 * seam) + sheen * vec3(0.75, 1.0, 0.88);
 
-  // wet glass catches a little more of the floodlight
-  c = mix(c, c * 1.18 + vec3(0.012, 0.02, 0.016), water * 0.55);
+  // rain on the pane, in screen space so it stays put while the scene drifts
+  float wet = smoothstep(0.36, 0.8, v.x);
+  if (wet > 0.0) {
+    vec2 p = v * res / max(1.0, res.y / 900.0);
+    vec4 head;
+    vec4 r = run(p, head);
+    // a run wipes the glass a little clearer, and its channel bends the light sideways
+    c = mix(c, soft(base) * 0.9, r.z * 0.45 * wet);
+    c = mix(c, soft(base + vec2(r.x * 0.006, 0.0)) * 1.15, r.y * 0.7 * wet);
+    vec4 b = beads(p, 20.0, 0.5, 0.0);
+    vec4 b2 = beads(p, 36.0, 0.34, 17.0);
+    if (b2.z > b.z) b = b2;
+    vec4 b3 = beads(p, 64.0, 0.2, 41.0);
+    if (b3.z > b.z) b = b3;
+    if (head.z > b.z) b = head;
+    // a bead shows the light behind it, flipped and a bit closer; dark edge, bright crescent low down
+    float l = length(b.xy);
+    vec3 drop = soft(base - b.xy * b.w * 0.0014) * 1.18;
+    drop *= 1.0 - 0.32 * smoothstep(0.55, 1.0, l);
+    drop += drop * smoothstep(0.35, 0.9, l) * max(-b.y, 0.0) * 0.9;
+    c = mix(c, drop, b.z * wet);
+  }
 
   // keep the left side quiet for the headline, and a little grain
   float quiet = smoothstep(0.12, 0.7, v.x);
