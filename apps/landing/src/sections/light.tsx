@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Rise, ScaleIn, Words } from "@/components/reveal";
+import { MaskLine, Rise, ScaleIn, Words } from "@/components/reveal";
 import { useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -29,11 +29,10 @@ export function Intro() {
   return (
     <section className="bg-white text-[#0a0a0a]">
       <div className="page grid items-end gap-10 pt-36 pb-16 lg:grid-cols-[1.2fr_1fr]">
-        <Rise>
-          <h2 className="max-w-[14ch] text-[clamp(38px,5vw,68px)] leading-[1.02] font-medium tracking-[-0.04em]">
-            Amber's eyes and ears on the job site.
-          </h2>
-        </Rise>
+        <h2 className="max-w-[14ch] text-[clamp(38px,5vw,68px)] leading-[1.02] font-medium tracking-[-0.04em]">
+          <MaskLine>Amber's eyes and</MaskLine>
+          <MaskLine delay={0.08}>ears on the job site.</MaskLine>
+        </h2>
         <Words
           className="max-w-[30rem] text-lg leading-relaxed text-black/70"
           text="A site engineer photographs a unit or talks through a walk. Bankai links it to the purchase order, the approved submittal, the drawing revision in force and the schedule, then answers with a verdict and a source for every claim."
@@ -117,12 +116,10 @@ export function Statement() {
       <div className="page">
         <blockquote>
           <div className="text-[clamp(44px,7.4vw,112px)] leading-[0.98] font-medium tracking-[-0.045em]">
-            <Rise>
-              <span className="block">“Amber can't see</span>
-            </Rise>
-            <Rise delay={0.12}>
-              <span className="block pl-[18%]">the job site.”</span>
-            </Rise>
+            <MaskLine>“Amber can't see</MaskLine>
+            <MaskLine delay={0.1} className="pl-[18%]">
+              the job site.”
+            </MaskLine>
           </div>
           <footer className="mt-6 pl-[18%] text-[15px] text-black/60">
             Kaya AI Grand Challenge, Track 02 brief

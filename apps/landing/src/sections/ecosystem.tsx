@@ -83,8 +83,9 @@ export function Ecosystem() {
 
   return (
     <section ref={section} id="ecosystem" className="scroll-mt-20 bg-black text-white">
-      <div className="page grid gap-14 py-32 lg:grid-cols-[1fr_1fr] lg:items-center">
-        <div className="flex flex-col">
+      <div className="page grid gap-14 py-32 lg:grid-cols-2 lg:gap-y-0">
+        {/* on phones the detail sits under the ring, next to the node you tapped */}
+        <div className="flex flex-col lg:col-start-1 lg:row-start-1 lg:self-end">
           <Rise>
             <h2 className="max-w-[16ch] text-[clamp(32px,3.6vw,48px)] leading-[1.06] font-medium tracking-[-0.035em]">
               One agent, every tool it needs. One of them looks.
@@ -115,25 +116,9 @@ export function Ecosystem() {
               );
             })}
           </ol>
-          <div className="mt-14 min-h-[112px] border-t border-white/15 pt-6">
-            <div
-              key={node.name}
-              style={{ animation: "rise 400ms cubic-bezier(0.44,0,0.56,1) both" }}
-            >
-              <div className="flex items-baseline gap-3">
-                <h3 className={cn("text-[17px] font-medium", node.see && "text-primary")}>
-                  {node.name}
-                </h3>
-                <span className="font-mono text-xs text-white/45">{node.step}</span>
-              </div>
-              <p className="mt-2 max-w-[44ch] text-[15px] leading-relaxed text-white/60">
-                {node.line}
-              </p>
-            </div>
-          </div>
         </div>
 
-        <div className="relative mx-auto aspect-square w-[85%] max-w-[520px] sm:w-full">
+        <div className="relative mx-auto aspect-square w-[85%] max-w-[520px] self-center sm:w-full lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <svg viewBox="0 0 100 100" aria-hidden="true" className="absolute inset-0 size-full">
             <circle
               cx="50"
@@ -171,7 +156,7 @@ export function Ecosystem() {
                 onClick={() => pick(i)}
                 aria-pressed={on}
                 aria-label={`${n.name}, ${n.step}`}
-                className="group absolute flex -translate-x-1/2 -translate-y-1/2 items-center p-2"
+                className="group press absolute flex -translate-x-1/2 -translate-y-1/2 items-center p-2"
                 style={{ left: `${x}%`, top: `${y}%` }}
               >
                 <span
@@ -198,6 +183,19 @@ export function Ecosystem() {
               </button>
             );
           })}
+        </div>
+        <div className="min-h-[112px] border-t border-white/15 pt-6 lg:col-start-1 lg:row-start-2 lg:mt-14 lg:self-start">
+          <div key={node.name} className="swap">
+            <div className="flex items-baseline gap-3">
+              <h3 className={cn("text-[17px] font-medium", node.see && "text-primary")}>
+                {node.name}
+              </h3>
+              <span className="font-mono text-xs text-white/45">{node.step}</span>
+            </div>
+            <p className="mt-2 max-w-[44ch] text-[15px] leading-relaxed text-white/60">
+              {node.line}
+            </p>
+          </div>
         </div>
       </div>
     </section>

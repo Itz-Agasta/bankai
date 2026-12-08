@@ -15,6 +15,23 @@ const story: Token[] = [
   ..."Bankai is the step that looks.".split(" ").map((text) => ({ text, turn: true })),
 ];
 
+const glyphs = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789";
+
+// a record id resolves from noise into its real text, left to right, like a plate being read
+function decode(el: HTMLElement, text: string, alive: () => boolean) {
+  const start = performance.now();
+  const step = (now: number) => {
+    if (!alive()) return;
+    const p = Math.min(1, (now - start) / 520);
+    const shown = Math.floor(p * text.length);
+    el.textContent = [...text]
+      .map((c, j) => (j < shown || c === " " || c === "-" ? c : glyphs[(Math.random() * 34) | 0]))
+      .join("");
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 export function Story() {
   const section = useRef<HTMLElement>(null);
   const words = useRef<(HTMLSpanElement | null)[]>([]);
@@ -24,6 +41,8 @@ export function Story() {
     const el = section.current;
     if (!el || reduced) return;
     let frame = 0;
+    let alive = true;
+    const decoded = new Set<number>();
     const paint = () => {
       frame = 0;
       const rect = el.getBoundingClientRect();
@@ -32,7 +51,12 @@ export function Story() {
       // all words are lit by the time the white intro starts to slide over (see Intro)
       const lit = (progress / 0.5) * (story.length + 2);
       words.current.forEach((w, i) => {
-        if (w) w.style.opacity = String(Math.min(1, Math.max(0.14, lit - i)));
+        if (!w) return;
+        w.style.opacity = String(Math.min(1, Math.max(0.14, lit - i)));
+        if (story[i].chip && lit - i > 0.4 && !decoded.has(i)) {
+          decoded.add(i);
+          decode(w.lastElementChild as HTMLElement, story[i].text, () => alive);
+        }
       });
     };
     const onScroll = () => {
@@ -42,6 +66,12 @@ export function Story() {
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onScroll);
     return () => {
+      alive = false;
+      decoded.forEach((i) => {
+        const w = words.current[i];
+        const shown = w?.lastElementChild;
+        if (shown) shown.textContent = story[i].text;
+      });
       cancelAnimationFrame(frame);
       removeEventListener("scroll", onScroll);
       removeEventListener("resize", onScroll);
@@ -70,7 +100,15 @@ export function Story() {
                 )}
                 style={{ opacity: reduced ? 1 : 0.14 }}
               >
-                {token.text}
+                {token.chip ? (
+                  // screen readers get the id; the decode plays on a hidden copy
+                  <>
+                    <span className="sr-only">{token.text}</span>
+                    <span aria-hidden="true">{token.text}</span>
+                  </>
+                ) : (
+                  token.text
+                )}
               </span>{" "}
             </Fragment>
           ))}

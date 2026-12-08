@@ -1,8 +1,11 @@
 import { Rise } from "@/components/reveal";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useInView, useReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { McpTerminal } from "./mcp-terminal";
+
+const ease = [0.23, 1, 0.32, 1] as const;
 
 type Surface = { id: string; title: string; body: string; seconds: number };
 const surfaces: Surface[] = [
@@ -81,11 +84,21 @@ export function Surfaces() {
                 >
                   {s.title}
                 </button>
-                {i === active && (
-                  <p className="-mt-1 min-h-[96px] pb-5 text-[15px] leading-relaxed text-white/60">
-                    {s.body}
-                  </p>
-                )}
+                <AnimatePresence initial={false}>
+                  {i === active && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: reduced ? 0 : 0.28, ease }}
+                      className="-mt-1 overflow-hidden"
+                    >
+                      <p className="min-h-[96px] pb-5 text-[15px] leading-relaxed text-white/60">
+                        {s.body}
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
                 {i === active && auto && (
                   <span
                     key={`${s.id}-${active}`}
@@ -98,7 +111,7 @@ export function Surfaces() {
             ))}
           </ul>
         </div>
-        <div className="relative h-[560px] overflow-hidden lg:h-auto lg:min-h-[640px]">
+        <div className="relative h-[680px] overflow-hidden sm:h-[560px] lg:h-auto lg:min-h-[640px]">
           <img
             src="/bankai/hero-site.jpg"
             alt=""
@@ -106,13 +119,30 @@ export function Surfaces() {
             className="absolute inset-0 size-full scale-110 object-cover blur-[10px] brightness-[0.55] saturate-[0.9]"
           />
           {/* fixed stage: switching items never changes the section height */}
-          <div
-            key={active}
-            className="absolute inset-0 flex items-center justify-center p-6 sm:p-12"
-            style={{ animation: "rise 500ms cubic-bezier(0.44,0,0.56,1) both" }}
-          >
-            <Media id={surfaces[active].id} reduced={reduced} />
-          </div>
+          <AnimatePresence initial={false}>
+            <motion.div
+              key={active}
+              className="absolute inset-0 flex items-center justify-center p-6 sm:p-12"
+              initial={{
+                opacity: 0,
+                y: reduced ? 0 : 16,
+                filter: reduced ? "blur(0px)" : "blur(4px)",
+              }}
+              animate={{
+                opacity: 1,
+                y: 0,
+                filter: "blur(0px)",
+                transition: { duration: 0.45, ease },
+              }}
+              exit={{
+                opacity: 0,
+                filter: reduced ? "blur(0px)" : "blur(4px)",
+                transition: { duration: 0.2, ease },
+              }}
+            >
+              <Media id={surfaces[active].id} reduced={reduced} />
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
     </section>
