@@ -10,9 +10,9 @@ function Mark({ className }: { className?: string }) {
       <path
         fill="currentColor"
         fillRule="evenodd"
-        d="M96 40H216V160H96Z M122 66V134H190V66Z M40 96H160V216H40Z"
+        d="M104 48H208V152H104Z M128 72V128H184V72Z M48 104H152V208H48Z M72 128V184H128V128Z"
       />
-      <path fill="var(--color-primary)" d="M122 96H160V134H122Z" />
+      <path fill="var(--color-primary)" d="M104 104H152V152H104Z" />
     </svg>
   );
 }
