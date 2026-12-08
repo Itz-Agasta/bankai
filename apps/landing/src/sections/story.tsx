@@ -55,7 +55,7 @@ export function Story() {
         w.style.opacity = String(Math.min(1, Math.max(0.14, lit - i)));
         if (story[i].chip && lit - i > 0.4 && !decoded.has(i)) {
           decoded.add(i);
-          decode(w, story[i].text, () => alive);
+          decode(w.lastElementChild as HTMLElement, story[i].text, () => alive);
         }
       });
     };
@@ -69,7 +69,8 @@ export function Story() {
       alive = false;
       decoded.forEach((i) => {
         const w = words.current[i];
-        if (w) w.textContent = story[i].text;
+        const shown = w?.lastElementChild;
+        if (shown) shown.textContent = story[i].text;
       });
       cancelAnimationFrame(frame);
       removeEventListener("scroll", onScroll);
@@ -99,7 +100,15 @@ export function Story() {
                 )}
                 style={{ opacity: reduced ? 1 : 0.14 }}
               >
-                {token.text}
+                {token.chip ? (
+                  // screen readers get the id; the decode plays on a hidden copy
+                  <>
+                    <span className="sr-only">{token.text}</span>
+                    <span aria-hidden="true">{token.text}</span>
+                  </>
+                ) : (
+                  token.text
+                )}
               </span>{" "}
             </Fragment>
           ))}

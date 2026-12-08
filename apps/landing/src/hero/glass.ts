@@ -35,12 +35,12 @@ vec4 beads(vec2 p, float cell, float density, float seed) {
   vec2 id = floor(p / cell);
   vec2 o = (vec2(hash(id + seed + 1.3), hash(id + seed + 7.1)) - 0.5) * 0.55;
   float life = fract(t * mix(0.015, 0.05, hash(id + seed + 9.2)) + hash(id + seed + 4.4));
-  float size = smoothstep(0.0, 0.02, life) * smoothstep(1.0, 0.02, life);
+  float size = smoothstep(0.0, 0.02, life) * (1.0 - smoothstep(0.02, 1.0, life));
   float r = mix(0.07, 0.3, pow(hash(id + seed + 3.7), 2.2)) * size + 0.0001;
   vec2 d = (fract(p / cell) - 0.5 - o) / r;
   d.y *= 0.8;
   if (d.y < 0.0) d.y *= 1.35;
-  float m = step(hash(id + seed), density) * step(0.02, size) * smoothstep(1.0, 0.72, length(d));
+  float m = step(hash(id + seed), density) * step(0.02, size) * (1.0 - smoothstep(0.72, 1.0, length(d)));
   return vec4(d, m, r * cell);
 }
 
@@ -65,7 +65,7 @@ float run(vec2 p, out vec4 head, out vec4 bead) {
   vec2 d = (p - vec2(headX, y)) / r;
   d.y *= 0.75;
   if (d.y < 0.0) d.y *= 1.35;
-  head = vec4(d, smoothstep(1.0, 0.72, length(d)), r);
+  head = vec4(d, 1.0 - smoothstep(0.72, 1.0, length(d)), r);
   float above = p.y - y;
   float fade = step(0.0, above) * (1.0 - smoothstep(30.0, 420.0, above));
   // the trail breaks up into a line of small beads
@@ -76,7 +76,7 @@ float run(vec2 p, out vec4 head, out vec4 bead) {
   float br = mix(1.2, 2.8, hash(vec2(seg, col))) * (1.0 - above / 420.0);
   vec2 bd = (p - vec2(bx, by)) / max(br, 0.01);
   bd.y *= 0.8;
-  bead = vec4(bd, fade * step(0.4, hash(vec2(seg, col + 3.0))) * smoothstep(1.0, 0.7, length(bd)), br);
+  bead = vec4(bd, fade * step(0.4, hash(vec2(seg, col + 3.0))) * (1.0 - smoothstep(0.7, 1.0, length(bd))), br);
   float dx = p.x - pathX;
   return exp(-dx * dx / 60.0) * fade;
 }
@@ -194,7 +194,9 @@ export function mountGlass(
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array(3));
   let ready = false;
   const image = new Image();
+  let disposed = false;
   image.onload = () => {
+    if (disposed) return;
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, image);
@@ -203,7 +205,7 @@ export function mountGlass(
     render(performance.now());
     // reveal only after the first frame is on the canvas
     canvas.dataset.ready = "true";
-    if (loop && wantsVideo(reduced)) startVideo(loop);
+    if (loop && !disposed && wantsVideo(reduced)) startVideo(loop);
   };
   image.src = src;
 
@@ -214,6 +216,7 @@ export function mountGlass(
     v.muted = true;
     v.loop = true;
     v.playsInline = true;
+    if (!("requestVideoFrameCallback" in v)) return;
     v.preload = "auto";
     v.src = url;
     const upload = () => {
@@ -226,7 +229,6 @@ export function mountGlass(
       upload();
       v.requestVideoFrameCallback(onFrame);
     };
-    if (!("requestVideoFrameCallback" in v)) return;
     v.addEventListener(
       "playing",
       () => {
@@ -236,7 +238,7 @@ export function mountGlass(
       { once: true },
     );
     video = v;
-    if (running) v.play().catch(() => (video = null));
+    if (running) v.play().catch(() => {});
   };
 
   const lean = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -295,6 +297,7 @@ export function mountGlass(
   frame = requestAnimationFrame(draw);
 
   return () => {
+    disposed = true;
     running = false;
     if (video) {
       video.pause();

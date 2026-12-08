@@ -123,14 +123,22 @@ export function Surfaces() {
             <motion.div
               key={active}
               className="absolute inset-0 flex items-center justify-center p-6 sm:p-12"
-              initial={{ opacity: 0, y: reduced ? 0 : 16, filter: "blur(4px)" }}
+              initial={{
+                opacity: 0,
+                y: reduced ? 0 : 16,
+                filter: reduced ? "blur(0px)" : "blur(4px)",
+              }}
               animate={{
                 opacity: 1,
                 y: 0,
                 filter: "blur(0px)",
                 transition: { duration: 0.45, ease },
               }}
-              exit={{ opacity: 0, filter: "blur(4px)", transition: { duration: 0.2, ease } }}
+              exit={{
+                opacity: 0,
+                filter: reduced ? "blur(0px)" : "blur(4px)",
+                transition: { duration: 0.2, ease },
+              }}
             >
               <Media id={surfaces[active].id} reduced={reduced} />
             </motion.div>

@@ -8,7 +8,10 @@ const digits = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 // A zero counts down from 9, everything else counts up from 0.
 export function Roll({ value, delay = 0 }: { value: string; delay?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const seen = useInView(ref, { once: true, margin: "0px 0px -12% 0px" });
+  // without IntersectionObserver the real values show straight away
+  const seen =
+    useInView(ref, { once: true, margin: "0px 0px -12% 0px" }) ||
+    !("IntersectionObserver" in window);
   const reduced = useReducedMotion();
   let n = 0;
 
