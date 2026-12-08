@@ -132,3 +132,4 @@ The landing is a pitch to Kaya's team, so it gets its own look; the app rules ab
 - Product shots are real screen recordings of the hosted app, never mockups. The MCP terminal replays a real run's output, condensed and labelled as such.
 - No customer quotes or testimonials exist, so none appear. The big quote is Kaya's own Track 02 brief.
 - Every number and record id comes from `EVAL_REPORT.md`, the README's live cost receipt, or `data/projects/alpha`. A future feature is labelled as one.
+- Motion follows Emil Kowalski's rules: anything pressable scales to 0.97 in 160 ms on `--ease-out` (`cubic-bezier(0.23, 1, 0.32, 1)`); hover effects only on fine pointers; entrances play once per visit, staggered with shrinking gaps; content swapped in place crossfades with a short blur. Reduced motion keeps fades and drops all movement.
