@@ -96,7 +96,7 @@ void main() {
   vec2 scale = vec2(res.x / res.y, 1.0) / vec2(size.x / size.y, 1.0);
   float s = max(scale.x, scale.y);
   vec2 uv = (v - 0.5) * scale / s * 0.92 + 0.5;
-  uv += vec2(-0.14 + sin(t * 0.05) * 0.02, cos(t * 0.04) * 0.012) + lean * 0.015;
+  uv += vec2(-0.17 + sin(t * 0.05) * 0.02, cos(t * 0.04) * 0.012) + lean * 0.015;
   vec2 base = uv;
 
   // ribs: each one bends the picture like a cylinder lens
