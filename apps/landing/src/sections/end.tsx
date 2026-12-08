@@ -1,13 +1,22 @@
+import { CopyButton } from "@/components/copy";
 import { Rise } from "@/components/reveal";
+import { Roll } from "@/components/roll";
 import { ChevronRight } from "lucide-react";
 import { appUrl, evalUrl, mcpCommand, repository } from "@/content";
 
 const numbers = [
-  { value: "0", unit: "/26", label: "Wrong answers among the held-out cases it answered" },
-  { value: "8", label: "Held-out cases sent to a person instead of guessed" },
-  { value: "0", label: "Invented values, across every split" },
+  {
+    value: "0",
+    unit: "/26",
+    roll: true,
+    label: "Wrong answers among the held-out cases it answered",
+  },
+  { value: "8", roll: true, label: "Held-out cases sent to a person instead of guessed" },
+  { value: "0", roll: true, label: "Invented values, across every split" },
   { value: "~1¢", label: "Per two-photo check, 8.5 s, measured live" },
 ];
+// uneven gaps so the row lands as a wave, not a metronome
+const stagger = [0, 0.08, 0.14, 0.18];
 
 export function Numbers() {
   return (
@@ -28,14 +37,18 @@ export function Numbers() {
           </a>
         </div>
         <div className="grid gap-x-8 gap-y-14 pt-14 sm:grid-cols-2 lg:grid-cols-4">
-          {numbers.map((n) => (
-            <div key={n.label}>
+          {numbers.map((n, i) => (
+            <Rise key={n.label} delay={stagger[i]}>
               <div className="text-[clamp(56px,6vw,88px)] leading-none font-medium tracking-[-0.05em]">
-                {n.value}
-                {n.unit && <span className="text-black/35">{n.unit}</span>}
+                {n.roll ? <Roll value={n.value} delay={stagger[i]} /> : n.value}
+                {n.unit && (
+                  <span className="text-black/35">
+                    <Roll value={n.unit} delay={stagger[i] + 0.1} />
+                  </span>
+                )}
               </div>
               <p className="mt-5 max-w-[24ch] text-sm leading-snug text-black/60">{n.label}</p>
-            </div>
+            </Rise>
           ))}
         </div>
         <p className="mt-14 text-sm text-black/50">
@@ -78,9 +91,12 @@ export function Cta() {
         <p className="mt-3 max-w-[38ch] text-[17px] leading-relaxed text-white/70">
           One command adds Bankai's MCP server to Claude Code. Any MCP client works the same way.
         </p>
-        <code className="mt-8 block rounded-lg border border-white/12 bg-white/5 px-4 py-3 font-mono text-[13px] break-all text-white/85">
-          <span className="text-primary">$</span> {mcpCommand}
-        </code>
+        <div className="mt-8 flex items-center gap-3 rounded-lg border border-white/12 bg-white/5 py-2 pr-2 pl-4">
+          <code className="min-w-0 flex-1 font-mono text-[13px] [overflow-wrap:anywhere] text-white/85">
+            <span className="text-primary">$</span> {mcpCommand}
+          </code>
+          <CopyButton text={mcpCommand} />
+        </div>
         <a
           href={repository}
           className="group mt-auto flex items-center justify-between pt-12 text-sm font-medium"

@@ -5,7 +5,7 @@ const str = "text-[#7ee2b0]";
 
 function Line({ k, v, indent = 2 }: { k: string; v: string; indent?: number }) {
   return (
-    <AnimatedSpan className="text-[12.5px]">
+    <AnimatedSpan className="text-[11px] sm:text-[12.5px]">
       <span style={{ paddingLeft: `${indent}ch` }}>
         <span className={key}>"{k}"</span>: <span className={str}>{v}</span>
       </span>
@@ -26,7 +26,7 @@ function Check({
   last?: boolean;
 }) {
   return (
-    <AnimatedSpan className="text-[12.5px]">
+    <AnimatedSpan className="text-[11px] sm:text-[12.5px]">
       <span style={{ paddingLeft: "4ch" }}>
         {"{ "}
         <span className={key}>"name"</span>: <span className={str}>"{name}"</span>,
@@ -46,18 +46,20 @@ function Check({
 export function McpTerminal() {
   return (
     <Terminal title="claude code · bankai mcp" className="text-left">
-      <TypingAnimation duration={18} className="text-[12.5px] text-white">
+      <TypingAnimation duration={18} className="text-[11px] sm:text-[12.5px] text-white">
         {'> claude -p "Check GEN-1 at PAD-A with the photos in alpha/site."'}
       </TypingAnimation>
-      <AnimatedSpan className="text-[12.5px] text-white/60">
+      <AnimatedSpan className="text-[11px] sm:text-[12.5px] text-white/60">
         <span>
           <span className="text-primary">●</span> bankai · verify_equipment
         </span>
       </AnimatedSpan>
-      <AnimatedSpan className="text-[12.5px] text-white/35">{"  done in 13.3 s"}</AnimatedSpan>
-      <AnimatedSpan className="text-[12.5px] text-white/60">{"{"}</AnimatedSpan>
+      <AnimatedSpan className="text-[11px] sm:text-[12.5px] text-white/35">
+        {"  done in 13.3 s"}
+      </AnimatedSpan>
+      <AnimatedSpan className="text-[11px] sm:text-[12.5px] text-white/60">{"{"}</AnimatedSpan>
       <Line k="status" v={'"flagged",'} />
-      <AnimatedSpan className="text-[12.5px]">
+      <AnimatedSpan className="text-[11px] sm:text-[12.5px]">
         <span style={{ paddingLeft: "2ch" }}>
           <span className={key}>"install_readiness"</span>: {"{ "}
           <span className={key}>"status"</span>: <span className="text-flag">"blocked"</span>,{" "}
@@ -66,7 +68,7 @@ export function McpTerminal() {
           {" },"}
         </span>
       </AnimatedSpan>
-      <AnimatedSpan className="text-[12.5px] text-white/45">
+      <AnimatedSpan className="text-[11px] sm:text-[12.5px] text-white/45">
         <span style={{ paddingLeft: "2ch" }}>"checks": [</span>
       </AnimatedSpan>
       <Check
@@ -85,7 +87,7 @@ export function McpTerminal() {
         citations='"schedule_activity:A10", "A20", "A30", "A80", "A90", "C40"'
         last
       />
-      <AnimatedSpan className="text-[12.5px] text-white/60">{"  ]\n}"}</AnimatedSpan>
+      <AnimatedSpan className="text-[11px] sm:text-[12.5px] text-white/60">{"  ]\n}"}</AnimatedSpan>
     </Terminal>
   );
 }

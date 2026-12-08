@@ -285,7 +285,7 @@ export const Terminal = ({
           </span>
         )}
       </div>
-      <pre className="p-4 font-mono sm:p-5">
+      <pre className="p-4 font-mono whitespace-pre-wrap [overflow-wrap:anywhere] sm:p-5 sm:whitespace-pre">
         <code className="grid gap-y-1 overflow-x-auto">{wrappedChildren}</code>
       </pre>
     </div>

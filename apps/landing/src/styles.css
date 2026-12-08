@@ -13,6 +13,7 @@
   --color-faint: rgb(255 255 255 / 0.45);
   --color-border: rgb(255 255 255 / 0.08);
   --color-ring: #3ecf8e;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @layer base {
@@ -28,6 +29,10 @@
   a,
   button {
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  a {
+    transition: color 150ms ease;
   }
   :focus-visible {
     outline: 2px solid var(--color-ring);
@@ -58,23 +63,33 @@
     font-weight: 500;
     white-space: nowrap;
     transition:
-      background-color 150ms,
-      border-color 150ms;
+      background-color 150ms ease,
+      border-color 150ms ease,
+      transform 160ms var(--ease-out);
+  }
+  .btn:active,
+  .press:active {
+    transform: scale(0.97);
+  }
+  .press {
+    transition: transform 160ms var(--ease-out);
   }
   .btn-primary {
     background: var(--color-primary);
     color: var(--color-primary-foreground);
-  }
-  .btn-primary:hover {
-    background: color-mix(in srgb, var(--color-primary) 88%, #fff);
   }
   .btn-ghost {
     border: 1px solid rgb(255 255 255 / 0.14);
     background: rgb(0 0 0 / 0.4);
     color: #fff;
   }
-  .btn-ghost:hover {
-    border-color: rgb(255 255 255 / 0.3);
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover {
+      background: color-mix(in srgb, var(--color-primary) 88%, #fff);
+    }
+    .btn-ghost:hover {
+      border-color: rgb(255 255 255 / 0.3);
+    }
   }
 }
 
@@ -99,14 +114,47 @@
   animation: rise 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+/* hero headline: words come in one after another, gaps shrinking so it reads as one wave */
+@keyframes word {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(6px);
+  }
+}
+.word {
+  display: inline-block;
+  animation: word 800ms var(--ease-out) both;
+}
+
+/* content that swaps in place when you pick another item */
+.swap {
+  animation: rise 400ms cubic-bezier(0.44, 0, 0.56, 1) both;
+}
+
+/* reduced motion: things still fade, nothing travels */
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
+  .hero-in,
+  .word,
+  .swap {
+    animation: fade 300ms ease both !important;
+  }
   *,
   ::before,
   ::after {
-    animation: none !important;
-    transition: none !important;
+    transition-property: opacity, color, background-color, border-color !important;
+  }
+  .btn:active,
+  .press:active {
+    transform: none;
   }
 }

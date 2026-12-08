@@ -1,5 +1,6 @@
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useRef, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 // Planhat's one easing, used for every entrance on the page.
 const ease = [0.44, 0, 0.56, 1] as const;
@@ -63,5 +64,32 @@ export function ScaleIn({ children, className }: { children: ReactNode; classNam
     <motion.div ref={ref} className={className} style={reduced ? undefined : { scale }}>
       {children}
     </motion.div>
+  );
+}
+
+// a line of a big heading slides up from behind its own baseline, like a title card
+export function MaskLine({
+  children,
+  className,
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const reduced = useReducedMotion();
+  return (
+    // the padding keeps descenders (j, g) out of the clip
+    <span className={cn("-mb-[0.12em] block overflow-hidden pb-[0.12em]", className)}>
+      <motion.span
+        className="block"
+        initial={reduced ? { opacity: 0 } : { y: "110%" }}
+        whileInView={reduced ? { opacity: 1 } : { y: "0%" }}
+        viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+        transition={{ duration: reduced ? 0.3 : 0.9, ease: [0.23, 1, 0.32, 1], delay }}
+      >
+        {children}
+      </motion.span>
+    </span>
   );
 }
