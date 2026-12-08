@@ -1,8 +1,7 @@
 // A photo seen through fluted glass: vertical ribs refract and smear the image,
 // the picture drifts slowly and leans toward the pointer. Plain WebGL, one quad.
 // On big screens a looping clip of the same shot (rain, flicker) replaces the still once it plays.
-// The right side of the pane is wet: beads of rain and a few runs, each one a small lens that
-// carries the colour of the light behind it, like looking out of a window at night.
+// The right side of the pane is wet: beads of rain and a few runs on the outer face.
 const vertex = `
 attribute vec2 p;
 varying vec2 v;
@@ -24,41 +23,62 @@ uniform float rib;
 
 float hash(vec2 q) { return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
 
+// Physics: rain sits on the smooth outer face; the ribs are on
+// the inner face we look through. Ribs bend light sideways only and the bend grows with distance,
+// so the far yard dissolves while water on the glass stays nearly sharp, shifted a little per rib,
+// with the ribs' seams still faintly over it. A drop is a strong lens: it shows a flipped view of
+// the scene, dark at the rim, bright low down. Drops are taller than wide with a flat bottom,
+// land fast and evaporate slowly; runs stick and slip, keep to one wetted track and break into beads.
+
 // one bead per grid cell, most of them small: xy is the offset from its centre in radii, z the mask
 vec4 beads(vec2 p, float cell, float density, float seed) {
   vec2 id = floor(p / cell);
   vec2 o = (vec2(hash(id + seed + 1.3), hash(id + seed + 7.1)) - 0.5) * 0.55;
-  float r = mix(0.07, 0.3, pow(hash(id + seed + 3.7), 2.2));
-  vec2 d = fract(p / cell) - 0.5 - o;
-  d.x *= mix(0.8, 1.25, hash(id + seed + 5.5));
-  d /= r;
-  float m = step(hash(id + seed), density) * smoothstep(1.0, 0.72, length(d));
+  float life = fract(t * mix(0.015, 0.05, hash(id + seed + 9.2)) + hash(id + seed + 4.4));
+  float size = smoothstep(0.0, 0.02, life) * smoothstep(1.0, 0.02, life);
+  float r = mix(0.07, 0.3, pow(hash(id + seed + 3.7), 2.2)) * size + 0.0001;
+  vec2 d = (fract(p / cell) - 0.5 - o) / r;
+  d.y *= 0.8;
+  if (d.y < 0.0) d.y *= 1.35;
+  float m = step(hash(id + seed), density) * step(0.02, size) * smoothstep(1.0, 0.72, length(d));
   return vec4(d, m, r * cell);
 }
 
-// a drop that runs down the pane in a wavy line, leaving a clear channel and a few beads behind
-// x: channel offset (signed), y: channel strength, z: cleared band, w: unused
-vec4 run(vec2 p, out vec4 head) {
+// a drop running down its own wetted track in jerks. returns the cleared band in x;
+// head is the running drop, bead the nearest droplet it left behind
+float run(vec2 p, out vec4 head, out vec4 bead) {
   head = vec4(0.0);
+  bead = vec4(0.0);
   float w = 74.0;
   float col = floor(p.x / w);
-  if (hash(vec2(col, 11.0)) > 0.4) return vec4(0.0);
+  if (hash(vec2(col, 11.0)) > 0.4) return 0.0;
   float span = 1500.0;
-  float speed = mix(26.0, 70.0, hash(vec2(col, 23.0)));
-  float y = span - mod(t * speed + 30.0 * sin(t * 0.8 + col * 3.1) + hash(vec2(col, 5.0)) * span, span) - 300.0;
+  float lap = span / mix(30.0, 75.0, hash(vec2(col, 23.0)));
+  float steps = fract(t / lap + hash(vec2(col, 5.0))) * 16.0;
+  // stick for most of each step, then slip
+  float pos = (floor(steps) + smoothstep(0.55, 1.0, fract(steps))) / 16.0;
+  float y = span * (1.0 - pos) - 300.0;
   float cx = (col + 0.5) * w;
   float pathX = cx + sin(p.y * 0.031 + col) * 7.0 + sin(p.y * 0.11 + col * 2.0) * 1.5;
   float headX = cx + sin(y * 0.031 + col) * 7.0 + sin(y * 0.11 + col * 2.0) * 1.5;
   float r = mix(4.5, 7.5, hash(vec2(col, 31.0)));
   vec2 d = (p - vec2(headX, y)) / r;
-  d.y *= 0.8;
+  d.y *= 0.75;
+  if (d.y < 0.0) d.y *= 1.35;
   head = vec4(d, smoothstep(1.0, 0.72, length(d)), r);
   float above = p.y - y;
-  float fade = step(0.0, above) * (1.0 - smoothstep(40.0, 420.0, above));
+  float fade = step(0.0, above) * (1.0 - smoothstep(30.0, 420.0, above));
+  // the trail breaks up into a line of small beads
+  float seg = floor(above / 11.0);
+  float by = y + (seg + 0.5) * 11.0;
+  float bx = cx + sin(by * 0.031 + col) * 7.0 + sin(by * 0.11 + col * 2.0) * 1.5;
+  bx += (hash(vec2(col, seg)) - 0.5) * 3.0;
+  float br = mix(1.2, 2.8, hash(vec2(seg, col))) * (1.0 - above / 420.0);
+  vec2 bd = (p - vec2(bx, by)) / max(br, 0.01);
+  bd.y *= 0.8;
+  bead = vec4(bd, fade * step(0.4, hash(vec2(seg, col + 3.0))) * smoothstep(1.0, 0.7, length(bd)), br);
   float dx = p.x - pathX;
-  float channel = exp(-dx * dx / 3.0) * fade;
-  float clear = exp(-dx * dx / 60.0) * fade;
-  return vec4(dx / 1.7, channel, clear, 0.0);
+  return exp(-dx * dx / 60.0) * fade;
 }
 
 // the scene softly out of focus, as it looks through water instead of the ribs
@@ -97,26 +117,29 @@ void main() {
   float sheen = pow(max(0.0, 1.0 - abs(f - 0.32) * 2.2), 6.0) * 0.18;
   c = c * (0.62 + 0.38 * seam) + sheen * vec3(0.75, 1.0, 0.88);
 
-  // rain on the pane, in screen space so it stays put while the scene drifts
+  // rain on the outer face: nearly sharp, shifted a little by the rib it is seen through
   float wet = smoothstep(0.36, 0.8, v.x);
   if (wet > 0.0) {
     vec2 p = v * res / max(1.0, res.y / 900.0);
+    p.x += bend * 3.0;
     vec4 head;
-    vec4 r = run(p, head);
-    // a run wipes the glass a little clearer, and its channel bends the light sideways
-    c = mix(c, soft(base) * 0.9, r.z * 0.45 * wet);
-    c = mix(c, soft(base + vec2(r.x * 0.006, 0.0)) * 1.15, r.y * 0.7 * wet);
+    vec4 trail;
+    float clear = run(p, head, trail);
+    c = mix(c, soft(base) * 0.9, clear * 0.4 * wet);
     vec4 b = beads(p, 20.0, 0.5, 0.0);
     vec4 b2 = beads(p, 36.0, 0.34, 17.0);
     if (b2.z > b.z) b = b2;
     vec4 b3 = beads(p, 64.0, 0.2, 41.0);
     if (b3.z > b.z) b = b3;
+    if (trail.z > b.z) b = trail;
     if (head.z > b.z) b = head;
-    // a bead shows the light behind it, flipped and a bit closer; dark edge, bright crescent low down
+    // a lens: flipped view of the scene around it, dark rim, bright crescent low down
     float l = length(b.xy);
-    vec3 drop = soft(base - b.xy * b.w * 0.0014) * 1.18;
-    drop *= 1.0 - 0.32 * smoothstep(0.55, 1.0, l);
+    vec3 drop = soft(base - b.xy * 0.03) * 1.15;
+    drop *= 1.0 - 0.45 * smoothstep(0.6, 1.0, l);
     drop += drop * smoothstep(0.35, 0.9, l) * max(-b.y, 0.0) * 0.9;
+    // still behind the ribbed inner face, so its seams and sheen stay faintly on top
+    drop = drop * mix(1.0, 0.62 + 0.38 * seam, 0.5) + sheen * vec3(0.75, 1.0, 0.88) * 0.5;
     c = mix(c, drop, b.z * wet);
   }
 
