@@ -1,13 +1,19 @@
 // A photo seen through fluted glass: vertical ribs refract and smear the image,
 // the picture drifts slowly and leans toward the pointer. Plain WebGL, one quad.
 // On big screens a looping clip of the same shot (rain, flicker) replaces the still once it plays.
+// Rain sits on the far side of the glass, so the ribs slice and smear it like the yard behind it:
+// wet patches only bend and lift the picture a little more than the dry glass around them.
 const vertex = `
 attribute vec2 p;
 varying vec2 v;
 void main() { v = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
 
 const fragment = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 varying vec2 v;
 uniform sampler2D img;
 uniform vec2 res;
@@ -17,6 +23,34 @@ uniform vec2 lean;
 uniform float rib;
 
 float hash(vec2 q) { return fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453); }
+
+// a splash on the outer surface, at most one per grid cell: xy is the offset from its centre
+// in radii, z a soft mask (water edges blur through the ribs, so no hard rim)
+vec3 bead(vec2 p, float cell, float density, float seed) {
+  vec2 id = floor(p / cell);
+  if (hash(id + seed) > density) return vec3(0.0);
+  vec2 o = (vec2(hash(id + seed + 1.3), hash(id + seed + 7.1)) - 0.5) * 0.4;
+  float r = mix(0.14, 0.3, hash(id + seed + 3.7));
+  vec2 d = (fract(p / cell) - 0.5 - o) / r;
+  d.y *= 0.8;
+  return vec3(d, smoothstep(1.0, 0.2, length(d)));
+}
+
+// a slow trickle running down the outside: its sideways wobble and strength
+vec2 trickle(vec2 p) {
+  float w = 90.0;
+  float col = floor(p.x / w);
+  if (hash(vec2(col, 11.0)) > 0.18) return vec2(0.0);
+  float span = res.y + 500.0;
+  float speed = mix(18.0, 45.0, hash(vec2(col, 23.0)));
+  float head = span - mod(t * speed + hash(vec2(col, 5.0)) * span, span) - 250.0;
+  float x = (col + 0.3 + 0.4 * hash(vec2(col, 2.0))) * w + sin(p.y * 0.02 + col) * 6.0;
+  float above = p.y - head;
+  float m = smoothstep(-12.0, 0.0, above) * (1.0 - smoothstep(0.0, 380.0, above));
+  float dx = (p.x - x) / 7.0;
+  m *= exp(-dx * dx);
+  return vec2(dx * m, m);
+}
 
 void main() {
   // cover-fit the image, with a slow drift and a little pointer parallax
@@ -31,6 +65,16 @@ void main() {
   float bend = (f - 0.5);
   uv.x += bend * 0.032 + sin(px / rib * 0.7 + t * 0.15) * 0.002;
 
+  // water on the far side, seen through the same rib: each rib shows it shifted
+  vec2 q = vec2(px + bend * rib * 1.6, v.y * res.y);
+  vec3 drop = bead(q, 70.0, 0.32, 0.0);
+  vec3 small = bead(q, 34.0, 0.22, 17.0);
+  if (small.z > drop.z) drop = small;
+  vec2 run = trickle(q);
+  float wet = smoothstep(0.3, 0.75, v.x);
+  float water = max(drop.z, run.y) * wet;
+  uv += (drop.xy * drop.z * vec2(0.012, 0.018) + vec2(run.x * 0.01, 0.0)) * wet;
+
   // vertical smear inside the glass
   vec3 c = vec3(0.0);
   for (int k = -3; k <= 3; k++) {
@@ -42,6 +86,9 @@ void main() {
   float seam = smoothstep(0.0, 0.08, f) * (1.0 - smoothstep(0.92, 1.0, f));
   float sheen = pow(max(0.0, 1.0 - abs(f - 0.32) * 2.2), 6.0) * 0.18;
   c = c * (0.62 + 0.38 * seam) + sheen * vec3(0.75, 1.0, 0.88);
+
+  // wet glass catches a little more of the floodlight
+  c = mix(c, c * 1.18 + vec3(0.012, 0.02, 0.016), water * 0.55);
 
   // keep the left side quiet for the headline, and a little grain
   float quiet = smoothstep(0.12, 0.7, v.x);
